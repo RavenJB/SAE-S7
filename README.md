@@ -18,4 +18,5 @@ La machine physique utilisée pour Windows Server est `server-42`.
 
 ## Suivi du projet
 
-[Chronologie des travaux](docs/chronologie.md)
+- [Rôles et tâches](docs/roles-et-taches.md) : répartition proposée et détail de chaque tâche.
+- [Chronologie des travaux](docs/chronologie.md)
