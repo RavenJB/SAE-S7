@@ -23,7 +23,7 @@ Crée un pont Linux par segment, sans port physique, IP ni passerelle sur le pon
 
 Utilise `ADM-01` pour ouvrir l’interface du pare-feu. Si cette VM est indisponible, déplace temporairement `PC-01` sur `vmbr40` et configure `10.20.40.10/27`. Remets ensuite sa carte sur `vmbr10` et réactive le DHCP.
 
-Le [pack d’essai VMware et VirtualBox](M10-vms/README.md) détaille les réglages des systèmes invités. Réserve la DMZ et le NAS à l’intégration des services. À ce moment-là, confirme le masque de la DMZ (`/27` dans le plan M3, `/24` dans le pack) et harmonise l’emplacement du NAS. Dans Packet Tracer, le NAS est sur le VLAN 50 à `10.20.50.10`. Le pack le place sur le VLAN serveurs. [Plan M3](M3-choix-solutions.md#proposition-darchitecture-réseau-liée-à-ces-choix) · [Fiche pfSense](M10-vms/pfSense-CE.md)
+Une fois les VM installées, suis le [démarrage rapide sur Proxmox](M10-vms/README.md#démarrage-rapide-sur-proxmox) pour configurer les systèmes invités. Réserve la DMZ et le NAS à l’intégration des services. À ce moment-là, confirme le masque de la DMZ (`/27` dans le plan M3, `/24` dans le pack) et harmonise l’emplacement du NAS. Dans Packet Tracer, le NAS est sur le VLAN 50 à `10.20.50.10`. Le pack le place sur le VLAN serveurs. [Plan M3](M3-choix-solutions.md#proposition-darchitecture-réseau-liée-à-ces-choix) · [Fiche pfSense](M10-vms/pfSense-CE.md)
 
 ## Flux autorisés
 

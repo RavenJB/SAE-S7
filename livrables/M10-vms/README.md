@@ -4,6 +4,54 @@ Le profil `Socle` prépare le premier scénario M10. Le profil `Complet` ajoute 
 
 Les scripts sont rangés dans [`powershell/`](powershell/) et [`bash/`](bash/). Les deux scripts de création lisent le même inventaire, [`machines.conf`](machines.conf), à la racine du pack.
 
+## Démarrage rapide sur Proxmox
+
+Crée et installe les quatre VM dans Proxmox, puis raccorde leurs cartes aux ponts isolés de la [fiche M10](../M10-premier-test-maquette.md#correspondance-entre-packet-tracer-et-proxmox). Pour Windows 11 Pro, prévois UEFI, Secure Boot et TPM 2.0. Si tu utilises VirtIO, monte aussi l’ISO des pilotes Windows.
+
+Copie chaque script de configuration dans la VM concernée, par exemple via une ISO de transfert, puis ouvre la console de la VM dans le dossier du script. Sur Windows, utilise Windows PowerShell 5.1 en administrateur.
+
+### 1. Pare-feu et poste d’administration
+
+Démarre `FW-01`. Associe ses cartes WAN, ADM, UTIL et SRV par adresse MAC et configure leurs IP d’après la fiche M10. Sur `ADM-01`, utilise Debian avec un environnement graphique et NetworkManager actif. Copie [Configurer-Linux.sh](bash/Configurer-Linux.sh), repère la carte avec `ip -br link` et remplace `ens18` par son nom si besoin.
+
+```bash
+sudo bash Configurer-Linux.sh ADM-01 ens18
+```
+
+Depuis `ADM-01`, ouvre `https://10.20.40.1`, puis configure le DHCP et les règles de filtrage. Suis les étapes de la [fiche pfSense](pfSense-CE.md#dhcp-et-filtrage-du-premier-test).
+
+### 2. Contrôleur de domaine
+
+Sur Windows Server, nomme la machine `DC-01` et redémarre si tu viens de la renommer. Copie [M10-configurer-ad.ps1](powershell/M10-configurer-ad.ps1). Repère l’index de la carte reliée à `vmbr20` avec `Get-NetAdapter`.
+
+```powershell
+# Remplace 5 par l’index (ifIndex) de la carte serveurs.
+.\M10-configurer-ad.ps1 -Etape Reseau -InterfaceIndex 5 -NomWindows DC-01
+.\M10-configurer-ad.ps1 -Etape Promotion -NomWindows DC-01
+```
+
+Si l’installation du rôle AD DS demande un redémarrage, relance ensuite l’étape `Promotion`. Une fois la promotion terminée et le serveur redémarré, ouvre une session avec le compte d’administration du domaine et lance la recette. Le script contrôle le DNS et te demande un mot de passe fictif pour créer `test.m10`.
+
+```powershell
+.\M10-configurer-ad.ps1 -Etape Recette -NomWindows DC-01
+```
+
+### 3. Poste Windows
+
+Sur Windows 11 Pro, laisse la carte reliée à `vmbr10` en DHCP. Copie [Configurer-PC01.ps1](powershell/Configurer-PC01.ps1), puis lance la jonction avec un compte habilité.
+
+```powershell
+.\Configurer-PC01.ps1 -Etape Jonction -NomWindows (hostname)
+```
+
+Après le redémarrage, relance Windows PowerShell en administrateur et exécute la recette.
+
+```powershell
+.\Configurer-PC01.ps1 -Etape Recette
+```
+
+Ouvre ensuite une session avec `VALDORE\test.m10` et lance `whoami`. Garde la sortie du script et le refus HTTPS dans le journal pfSense. La [liste des preuves M10](../M10-premier-test-maquette.md#résultats-attendus-et-preuves) détaille les autres sorties à conserver.
+
 ## Sur l’hôte VMware Workstation Pro
 
 Utiliser un poste Windows x64 autorisé avec VMware Workstation Pro 17 ou ultérieur et Git Bash. Lancer les commandes depuis `M10-vms/`. Préparer les ISO officielles et les comptes fictifs de la maquette. Debian est l’image d’essai pour les rôles Linux génériques. Installer un environnement graphique sur `ADM-01`, `LINUX-01`, `TEL-01` et `EXT-01`. Préparer une image Debian avec **NetworkManager** actif et les cartes gérées par celui-ci pour le script Linux.
@@ -26,18 +74,7 @@ Avant l’installation de **Windows 11 Pro sur `PC-01`**, ouvrir la VM éteinte.
 
 Faire valider tout raccordement externe par l’équipe enseignante. Sur un poste équipé de VirtualBox 7.2, le [script PowerShell VirtualBox](powershell/Creer-VMs.ps1) utilise le même inventaire. Depuis `M10-vms/`, afficher le plan avec `.\powershell\Creer-VMs.ps1 -Profil Socle -WhatIf`. [Contraintes du sujet](../../docs/SAE_Cyber_Valdore_Services.md#41-contraintes-imposées)
 
-## Faire passer le premier test M10
-
-1. **FW-01 et ADM-01.** Démarrer pfSense CE et affecter les interfaces à partir de la console. Copier [Configurer-Linux.sh](bash/Configurer-Linux.sh) dans `ADM-01`. Relever le nom de la carte avec `ip -br link`, puis lancer `sudo bash Configurer-Linux.sh ADM-01 enp0s3` en adaptant `enp0s3`. Ouvrir ensuite `https://10.20.40.1` et appliquer les paramètres de la [fiche pfSense](pfSense-CE.md).
-2. **DC-01.** Installer Windows Server en version d’évaluation. Nommer Windows `DC-01` avant la promotion. Copier le [script AD](powershell/M10-configurer-ad.ps1) dans la VM. Dans Windows PowerShell 5.1 administrateur, utiliser `Get-NetAdapter` pour identifier l’index de la carte `SRV`. Exécuter `-Etape Reseau -InterfaceIndex <index> -NomWindows DC-01`, puis `-Etape Promotion -NomWindows DC-01`. Après redémarrage, utiliser `-Etape Recette -NomWindows DC-01` pour contrôler DNS et préparer `test.m10`.
-3. **PC-01.** Installer l’édition Windows 11 Pro et laisser sa carte en DHCP sur `UTIL`. Copier [Configurer-PC01.ps1](powershell/Configurer-PC01.ps1) dans la VM. Depuis Windows PowerShell 5.1 administrateur, relever le nom courant avec `hostname` et utiliser la commande ci-dessous. Elle vérifie le bail et le DNS AD, joint `ad.valdore-services.fr`, attribue `PC-01` et redémarre la VM. [Jonction Microsoft](https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/manage/join-computer-to-domain)
-
-```powershell
-# Remplacer NOM_INITIAL par le nom affiché par hostname.
-.\Configurer-PC01.ps1 -Etape Jonction -NomWindows 'NOM_INITIAL'
-```
-
-Après redémarrage, exécuter `.\Configurer-PC01.ps1 -Etape Recette` en administrateur. Ouvrir ensuite une session avec `VALDORE\test.m10`, exécuter `whoami` et garder la sortie et l’entrée du journal pfSense qui montre le blocage de l’administration depuis `UTIL`. La recette sur le matériel du sujet vérifiera aussi le passage des VLAN et le routage via les équipements Cisco prêtés. [Preuves attendues](../M10-premier-test-maquette.md#résultats-attendus-et-preuves)
+Une fois les VM installées sur VMware ou VirtualBox, reprends la [configuration depuis les consoles](#1-pare-feu-et-poste-dadministration). Les cartes utilisent alors les segments internes de l’hyperviseur choisi. [Jonction Microsoft](https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/manage/join-computer-to-domain)
 
 ## Préparer les autres VM
 
