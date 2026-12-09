@@ -1,44 +1,59 @@
 # M10 – Fiche du premier test de la maquette
 
-Configuration proposée pour le [premier scénario](../docs/maquette-et-tests.md#premier-scénario-à-reproduire). Utiliser trois réseaux virtuels isolés et des comptes fictifs. Le pare-feu sert de passerelle entre les VLAN.
+Le [premier test M10](../docs/maquette-et-tests.md#premier-scénario-à-reproduire) reprend les zones utilisateurs, serveurs et administration de la [maquette Packet Tracer](Valdore-Services.pkt). Sur Proxmox, `FW-01` route et filtre les échanges entre ces zones. L’essai utilise des réseaux virtuels isolés et des comptes fictifs.
 
 ## Adressage et rôles
 
-Domaine AD proposé `ad.valdore-services.fr` (NetBIOS `VALDORE`). `DC-01` héberge AD DS et le DNS de la zone. Son client DNS pointe vers sa propre adresse.
+`DC-01` (Windows Server) héberge AD DS et le DNS du domaine proposé `ad.valdore-services.fr` (NetBIOS `VALDORE`). Configure `10.20.20.10` comme DNS sur le serveur et distribue cette même adresse à `PC-01` (Windows 11 Pro) par DHCP.
 
-| VLAN | Sous-réseau | Pare-feu | Machine et configuration |
-| --- | --- | --- | --- |
-| 10 · Utilisateurs | `10.20.10.0/24` | `10.20.10.1` | `PC-01` (Windows 11 Pro) reçoit un bail du pare-feu dans la plage `10.20.10.50` à `10.20.10.199`, avec `10.20.10.1` comme passerelle et `10.20.20.10` comme DNS. |
-| 20 · Serveurs | `10.20.20.0/24` | `10.20.20.1` | `DC-01` (Windows Server) utilise l’adresse fixe `10.20.20.10` et la passerelle `10.20.20.1`. |
-| 40 · Administration | `10.20.40.0/27` | `10.20.40.1` | Pour le contrôle d’administration, raccorder temporairement `PC-01` à ce VLAN et lui attribuer `10.20.40.10/27`. |
+### Correspondance entre Packet Tracer et Proxmox
+
+| VM ou interface | Équipement Packet Tracer | VLAN ou segment | IPv4 et préfixe | Passerelle par défaut | Pont Proxmox proposé |
+| --- | --- | --- | --- | --- | --- |
+| `FW-01` · WAN | `FW-SITE-IOS` | Liaison vers `R-OPERATEUR` | `203.0.113.2/29` | Aucune pour l’essai isolé | `vmbr90` |
+| `FW-01` · ADM (`LAN` sur pfSense) | `FW-SITE-IOS` | 40 · Administration | `10.20.40.1/27` | Aucune | `vmbr40` |
+| `FW-01` · UTIL | `FW-SITE-IOS` | 10 · Utilisateurs | `10.20.10.1/24` | Aucune | `vmbr10` |
+| `FW-01` · SRV | `FW-SITE-IOS` | 20 · Serveurs | `10.20.20.1/24` | Aucune | `vmbr20` |
+| `FW-01` · DMZ (intégration des services) | `FW-SITE-IOS` | 30 · DMZ | `10.20.30.1`, préfixe à confirmer | Aucune | `vmbr30`, à créer à l’intégration |
+| `ADM-01` | `PC-ADMIN` | 40 · Administration | `10.20.40.10/27` | Aucune pour l’accès local au pare-feu | `vmbr40` |
+| `DC-01` | `DC-01-DNS` | 20 · Serveurs | `10.20.20.10/24` | `10.20.20.1` | `vmbr20` |
+| `PC-01` | `PC-WINDOWS` | 10 · Utilisateurs | DHCP de `10.20.10.50` à `10.20.10.199`, en `/24` | `10.20.10.1` via DHCP | `vmbr10` |
+
+Crée un pont Linux par segment, sans port physique, IP ni passerelle sur le pont lui-même. Raccorde chaque carte au pont de sa zone et laisse le champ de tag VLAN vide. Le WAN reste isolé pour cet essai. Lors du raccordement au routeur de l’Internet simulé, sa passerelle prévue est `203.0.113.1`. Le choix des ports et des tags 802.1Q se fera lors du raccordement au Catalyst. Tout accès au réseau de l’établissement ou à Internet requiert l’accord de l’équipe enseignante.
+
+Utilise `ADM-01` pour ouvrir l’interface du pare-feu. Si cette VM est indisponible, déplace temporairement `PC-01` sur `vmbr40` et configure `10.20.40.10/27`. Remets ensuite sa carte sur `vmbr10` et réactive le DHCP.
+
+Le [pack d’essai VMware et VirtualBox](M10-vms/README.md) détaille les réglages des systèmes invités. Réserve la DMZ et le NAS à l’intégration des services. À ce moment-là, confirme le masque de la DMZ (`/27` dans le plan M3, `/24` dans le pack) et harmonise l’emplacement du NAS. Dans Packet Tracer, le NAS est sur le VLAN 50 à `10.20.50.10`. Le pack le place sur le VLAN serveurs. [Plan M3](M3-choix-solutions.md#proposition-darchitecture-réseau-liée-à-ces-choix) · [Fiche pfSense](M10-vms/pfSense-CE.md)
 
 ## Flux autorisés
 
-- `PC-01` → pare-feu sur le VLAN 10 pour DHCP (UDP client `68`, serveur `67`, avec réponse en sens inverse).
-- VLAN 10 → `DC-01` uniquement pour DNS et AD. Autoriser `53`, `88`, `389` et `464` en TCP/UDP, `123` en UDP, `135`, `445` et `49152–65535` en TCP pour la jonction et l’ouverture de session sur des versions Windows récentes. [Ports AD selon Microsoft](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/config-firewall-for-ad-domains-and-trusts)
-- VLAN 40 → `10.20.40.1` en HTTPS (`443/TCP`), avec un compte d’administration nominatif. Refuser et journaliser l’accès à l’administration du pare-feu depuis le VLAN 10. Bloquer les autres flux par défaut. Avec pfSense CE, affecter `LAN` à l’administration et remplacer les règles permissives par défaut. [Règle anti-verrouillage pfSense](https://docs.netgate.com/pfsense/en/latest/config/advanced-admin.html#anti-lockout)
+- Active le DHCP sur le VLAN 10. Le client utilise le port UDP `68` et le pare-feu le port UDP `67`.
+- Depuis le VLAN 10, ouvre uniquement les ports DNS et AD vers `DC-01` pour joindre le domaine et ouvrir une session. Autorise `53`, `88`, `389` et `464` en TCP/UDP, `123` en UDP, ainsi que `135`, `445` et `49152–65535` en TCP. [Ports AD selon Microsoft](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/config-firewall-for-ad-domains-and-trusts)
+- Depuis le VLAN 40, autorise l’administration en HTTPS (`443/TCP`) sur `10.20.40.1` avec un compte nominatif. Depuis le VLAN 10, bloque cet accès et enregistre le refus dans le journal. Garde le refus par défaut pour les autres flux. Avec pfSense CE, affecte `LAN` à l’administration et remplace les règles permissives par défaut. [Règle anti-verrouillage pfSense](https://docs.netgate.com/pfsense/en/latest/config/advanced-admin.html#anti-lockout)
 
 ## Résultats attendus et preuves
 
+Ces contrôles restent à exécuter sur Proxmox.
+
 | Action | Résultat attendu et preuve à conserver |
 | --- | --- |
-| Ouvrir `https://10.20.40.1` depuis le VLAN 40. | Interface accessible. Conserver une capture après connexion. |
-| Rebrancher `PC-01` sur le VLAN 10 et réactiver le DHCP. | `ipconfig /all` montre un bail dans la plage prévue, la passerelle et le DNS attendus. |
+| Ouvrir `https://10.20.40.1` depuis le VLAN 40. | L’interface s’ouvre. Conserver une capture après connexion. |
+| Démarrer `PC-01` en DHCP sur `vmbr10`. | Conserver la sortie de `ipconfig /all` avec un bail dans la plage prévue, la passerelle `10.20.10.1` et le DNS `10.20.20.10`. |
 | Exécuter `Resolve-DnsName dc-01.ad.valdore-services.fr`. | Le nom renvoie `10.20.20.10`. Conserver la sortie. |
 | Créer le compte standard `test.m10` dans AD. Joindre le poste au domaine avec un compte autorisé, redémarrer et ouvrir une session avec `test.m10`. | `whoami` affiche `valdore\test.m10`. Conserver la sortie. |
 | Tester `Test-NetConnection 10.20.40.1 -Port 443` depuis le VLAN 10. | `TcpTestSucceeded` vaut `False`. Conserver la sortie et le blocage dans le journal du pare-feu. |
 
-Source dans le sujet · [§5.11 — Plan de déploiement et cahier de recette](../docs/SAE_Cyber_Valdore_Services.md#511-mission-m10--planifier-déployer-et-recetter-bc-43) et [§4.4 — Critères de validation](../docs/SAE_Cyber_Valdore_Services.md#44-critères-de-validation).
+Le cahier des charges fixe les [scénarios de validation (§4.4)](../docs/SAE_Cyber_Valdore_Services.md#44-critères-de-validation) et les [livrables de M10 (§5.11)](../docs/SAE_Cyber_Valdore_Services.md#511-mission-m10--planifier-déployer-et-recetter-bc-43).
 
 ## Cahier de recette réseau du 9 décembre 2026
 
-Les trois contrôles ci-dessous ont été exécutés dans Cisco Packet Tracer 9.0.1 sur la [maquette Valdoré Services](Valdore-Services.pkt), version `b07cc8c`. La recette sur les VM, notamment la jonction au domaine et le contrôle de l’interface d’administration du pare-feu, reste à réaliser.
+Le 9 décembre, l’équipe a réalisé les essais DHCP, HTTPS et filtrage dans Cisco Packet Tracer 9.0.1 sur la [maquette Valdoré Services](Valdore-Services.pkt), version `b07cc8c`.
 
 | Test et procédure | Résultat attendu | Résultat observé | Verdict |
 | --- | --- | --- | --- |
-| **DHCP** · Sur `PC-WINDOWS` (VLAN 10), ouvrir *Desktop → IP Configuration* et relever les paramètres en mode DHCP. | Adresse de `10.20.10.50` à `10.20.10.199`, masque `/24`, passerelle `10.20.10.1`, DNS `10.20.20.10`. | Adresse `10.20.10.50`, masque `255.255.255.0`, passerelle et DNS conformes. | Réussi |
-| **HTTPS public** · Depuis le navigateur de `CLIENT-EXTERNE`, ouvrir `https://www.valdore-services.fr`. | Le nom public permet de joindre le serveur web de la DMZ en HTTPS. | Le navigateur affiche la page « Packet Tracer 5.x » à l’URL demandée. | Réussi |
-| **Filtrage inter-VLAN** · Envoyer un paquet ICMP au NAS (`10.20.50.10`, VLAN 50) depuis `PC-ADMIN` (VLAN 40), puis depuis `PC-LINUX` (VLAN 10). Répéter depuis chaque poste. | Le NAS répond à l’administration. Le ping depuis le VLAN utilisateurs échoue. | Dans l’ordre de la capture, les paquets 0 et 2 de l’administration échouent puis réussissent respectivement. Les paquets 1 et 3 du poste utilisateur échouent tous les deux. | Réussi au second essai pour l’administration, blocage observé aux deux essais pour les utilisateurs |
+| DHCP. Sur `PC-WINDOWS` (VLAN 10), ouvrir *Desktop → IP Configuration* et relever les paramètres en mode DHCP. | Adresse de `10.20.10.50` à `10.20.10.199`, masque `/24`, passerelle `10.20.10.1`, DNS `10.20.20.10`. | Le poste reçoit `10.20.10.50` avec le masque `255.255.255.0`, la passerelle et le DNS attendus. | Réussi |
+| HTTPS public. Depuis `CLIENT-EXTERNE`, ouvrir `https://www.valdore-services.fr`. | Le nom public mène au serveur web de la DMZ en HTTPS. | Le navigateur affiche la page « Packet Tracer 5.x » à l’adresse demandée. | Réussi |
+| Filtrage inter-VLAN. Tester deux pings vers le NAS (`10.20.50.10`, VLAN 50) depuis chacun des postes `PC-ADMIN` (VLAN 40) et `PC-LINUX` (VLAN 10). | Le NAS répond à `PC-ADMIN`. Le ping depuis `PC-LINUX` échoue. | Le premier ping de `PC-ADMIN` échoue (paquet 0), puis le second passe (paquet 2). Les deux pings de `PC-LINUX` échouent (paquets 1 et 3). | Accès admin confirmé au second essai. Utilisateurs bloqués aux deux essais. |
 
 ### Captures des essais
 
