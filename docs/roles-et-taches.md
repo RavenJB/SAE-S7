@@ -218,7 +218,7 @@ Ces tâches n'ont pas de prérequis technique :
 
 - **Rôle** : 5 · **Exigences** : M10 · **Prérequis** : 08 · **Durée** : 2 h
 - **Échéance** : au début du déploiement.
-- **À faire** : reprendre l'[ordre général](#ordre-général). Pour chaque étape, indiquer les prérequis, la durée estimée, le responsable et le point de contrôle (par exemple « le poste du VLAN 10 joint sa passerelle »). Rédiger dans `docs/missions/M10-plan-deploiement.md`.
+- **À faire** : reprendre l'[ordre général](#ordre-général). Pour chaque étape, indiquer les prérequis, la durée estimée, le responsable et le point de contrôle (par exemple « le poste du VLAN 10 joint sa passerelle »). Rédiger dans `livrables/M10-plan-deploiement.md`.
 - **Fini quand** : le plan est relu par les cinq rôles et chaque étape a un point de contrôle.
 
 ### Tâche 10 – Choisir le référentiel de sécurité
