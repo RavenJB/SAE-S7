@@ -9,4 +9,5 @@ Le [plan de maquette et de test](docs/maquette-et-tests.md) décrit l’environn
 
 ## Suivi du projet
 
-[Chronologie des travaux](docs/chronologie.md)
+- [Rôles et tâches](docs/roles-et-taches.md) : répartition proposée et détail de chaque tâche.
+- [Chronologie des travaux](docs/chronologie.md)
