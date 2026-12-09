@@ -29,3 +29,21 @@ Domaine AD proposé `ad.valdore-services.fr` (NetBIOS `VALDORE`). `DC-01` héber
 | Tester `Test-NetConnection 10.20.40.1 -Port 443` depuis le VLAN 10. | `TcpTestSucceeded` vaut `False`. Conserver la sortie et le blocage dans le journal du pare-feu. |
 
 Source dans le sujet · [§5.11 — Plan de déploiement et cahier de recette](../docs/SAE_Cyber_Valdore_Services.md#511-mission-m10--planifier-déployer-et-recetter-bc-43) et [§4.4 — Critères de validation](../docs/SAE_Cyber_Valdore_Services.md#44-critères-de-validation).
+
+## Cahier de recette réseau du 9 décembre 2026
+
+Les trois contrôles ci-dessous ont été exécutés dans Cisco Packet Tracer 9.0.1 sur la [maquette Valdoré Services](Valdore-Services.pkt), version `b07cc8c`. La recette sur les VM, notamment la jonction au domaine et le contrôle de l’interface d’administration du pare-feu, reste à réaliser.
+
+| Test et procédure | Résultat attendu | Résultat observé | Verdict |
+| --- | --- | --- | --- |
+| **DHCP** · Sur `PC-WINDOWS` (VLAN 10), ouvrir *Desktop → IP Configuration* et relever les paramètres en mode DHCP. | Adresse de `10.20.10.50` à `10.20.10.199`, masque `/24`, passerelle `10.20.10.1`, DNS `10.20.20.10`. | Adresse `10.20.10.50`, masque `255.255.255.0`, passerelle et DNS conformes. | Réussi |
+| **HTTPS public** · Depuis le navigateur de `CLIENT-EXTERNE`, ouvrir `https://www.valdore-services.fr`. | Le nom public permet de joindre le serveur web de la DMZ en HTTPS. | Le navigateur affiche la page « Packet Tracer 5.x » à l’URL demandée. | Réussi |
+| **Filtrage inter-VLAN** · Envoyer un paquet ICMP au NAS (`10.20.50.10`, VLAN 50) depuis `PC-ADMIN` (VLAN 40), puis depuis `PC-LINUX` (VLAN 10). Répéter depuis chaque poste. | Le NAS répond à l’administration. Le ping depuis le VLAN utilisateurs échoue. | Dans l’ordre de la capture, les paquets 0 et 2 de l’administration échouent puis réussissent respectivement. Les paquets 1 et 3 du poste utilisateur échouent tous les deux. | Réussi au second essai pour l’administration, blocage observé aux deux essais pour les utilisateurs |
+
+### Captures des essais
+
+![PC-WINDOWS en mode DHCP avec son adresse, son masque, sa passerelle et son DNS](preuves-m10/01-dhcp.png)
+
+![Page HTTPS du site public affichée sur CLIENT-EXTERNE](preuves-m10/02-https.png)
+
+![Quatre essais ICMP vers le NAS dans la liste des événements Packet Tracer](preuves-m10/03-filtrage.png)
