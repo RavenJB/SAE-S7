@@ -1,10 +1,10 @@
 # Configuration de `FW-01` dans pfSense CE
 
-Utiliser la console et le configurateur Web de la VM du SAE. L’installateur Netgate actuel télécharge pfSense CE en ligne. Faire l’installation sur une connexion autorisée, ou demander une image CE déjà installée. Une fois l’installation terminée, remettre les cartes sur les réseaux internes créés par le script avant de démarrer la maquette. [Installation Netgate](https://docs.netgate.com/pfsense/en/latest/install/install-pfsense.html)
+Utiliser la console et le configurateur Web de la VM du SAE. L’installateur Netgate actuel télécharge pfSense CE en ligne. Faire l’installation sur une connexion autorisée, ou demander une image CE déjà installée. Une fois l’installation terminée, raccorder les cartes aux réseaux isolés avant de démarrer la maquette. [Installation Netgate](https://docs.netgate.com/pfsense/en/latest/install/install-pfsense.html)
 
 ## Affecter les interfaces
 
-Dans la console de pfSense, associer les cartes par ordre et par adresse MAC. Les réseaux ci-dessous portent par défaut le préfixe `SAE-S7-`. Le script VMware les raccorde à des segments LAN isolés.
+Pour l’essai sur un seul hôte, associer les cartes par ordre et adresse MAC. Sur VMware et VirtualBox, les segments portent par défaut le préfixe `SAE-S7-`. Sur Proxmox, utiliser les ponts de la [fiche du premier essai](../M10-premier-test-maquette.md#correspondance-entre-packet-tracer-et-proxmox).
 
 | Carte de la VM | Segment LAN | Interface pfSense | IPv4 statique |
 | --- | --- | --- | --- |
@@ -12,9 +12,11 @@ Dans la console de pfSense, associer les cartes par ordre et par adresse MAC. Le
 | 2 | `ADM` | `LAN` | `10.20.40.1/27` |
 | 3 | `UTIL` | `OPT1`, renommer `UTIL` | `10.20.10.1/24` |
 | 4 | `SRV` | `OPT2`, renommer `SRV` | `10.20.20.1/24` |
-| 5 | `DMZ` | `OPT3`, renommer `DMZ` | `10.20.30.1/24` |
+| 5, hors premier essai Proxmox | `DMZ` | `OPT3`, renommer `DMZ` | `10.20.30.1/27` |
+| 6, profil `Complet` | `BAK` | `OPT4`, renommer `BAK` | `10.20.50.1/27` |
+| 7, profil `Complet` | `GEST` | `OPT5`, renommer `GEST` | `10.20.60.1/27` |
 
-Dans le profil `Socle`, la passerelle WAN reste vide et le segment `WAN` reste isolé. Pour le profil `Complet`, `RTR-01` et les clients externes utilisent uniquement les réseaux documentaires du sujet. Les VLAN 802.1Q seront configurés sur le Catalyst lors de l’intégration physique. [Affectation des interfaces pfSense](https://docs.netgate.com/pfsense/en/latest/install/assign-interfaces.html)
+Dans le profil `Socle`, la passerelle WAN reste vide et le segment `WAN` reste isolé. Sur Proxmox, les quatre premières cartes suffisent pour cet essai. Avec le profil `Complet`, `RTR-01` et les clients externes utilisent les réseaux de l’Internet simulé. [Affectation des interfaces pfSense](https://docs.netgate.com/pfsense/en/latest/install/assign-interfaces.html)
 
 ## DHCP et filtrage du premier test
 
@@ -30,4 +32,12 @@ Dans le profil `Socle`, la passerelle WAN reste vide et le segment `WAN` reste i
 | `UTIL` | Autoriser | `UTIL net` | `DC_M10` | UDP `AD_UDP` |
 | `LAN` | Autoriser | `10.20.40.10` | `LAN address` | TCP `443` |
 
-La configuration M10 laisse le WAN sans redirection entrante. Le profil `Complet` ajoute les VM et leurs réseaux. Les ouvertures de flux par service, OpenVPN, le DNS public simulé et les redirections WAN se configurent lors de l’intégration de leurs services. Exporter ensuite la configuration depuis **Diagnostics → Backup & Restore** pour pouvoir la réappliquer à la même version. Stocker l’export avec les secrets hors du dépôt, garder uniquement une version expurgée sous Git. [Sauvegarde pfSense](https://docs.netgate.com/pfsense/en/latest/backup/backup.html)
+Le premier essai laisse le WAN sans redirection entrante. Exporter la configuration depuis **Diagnostics → Backup & Restore** avant de passer à l’intégration. Stocker l’export avec les secrets hors du dépôt et versionner uniquement une copie expurgée. [Sauvegarde pfSense](https://docs.netgate.com/pfsense/en/latest/backup/backup.html)
+
+## Intégrer les autres VLAN
+
+Sur Proxmox raccordé au Catalyst, conserver une carte WAN séparée et créer les VLAN 10, 20, 30, 40, 50 et 60 sur la carte LAN en trunk. Affecter `LAN` au VLAN 40 d’administration et `UTIL` au VLAN 10. Les passerelles sont celles du [plan réseau](../M10-plan-reseau.md#vlan-et-adresses). [Interfaces VLAN pfSense](https://docs.netgate.com/pfsense/en/latest/vlan/configuration.html)
+
+Sur `UTIL`, garder la plage DHCP dynamique `10.20.10.50` à `10.20.10.199`. Ajouter une attribution fixe de `10.20.10.11` pour l’adresse MAC de `LINUX-01`. Le poste Linux conserve ainsi l’adresse de Packet Tracer tout en obtenant sa configuration par DHCP. [Attributions DHCP statiques](https://docs.netgate.com/pfsense/en/latest/services/dhcp/ipv4.html#static-mappings)
+
+Lors de la publication HTTPS simulée, configurer `www.valdore-services.fr` à `10.20.30.10` côté DNS interne et à `203.0.113.2` sur `DNS-EXT-01`. Ouvrir les flux et les redirections à mesure que les services correspondants sont prêts.

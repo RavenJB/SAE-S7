@@ -3,7 +3,7 @@ set -euo pipefail
 export LC_ALL=C
 
 usage() {
-    printf 'Usage: sudo bash %s ROLE CARTE [CARTE_EXT pour RTR-01]\n' "$0" >&2
+    printf 'Usage: sudo bash %s ROLE CARTE [CARTE_EXT pour RTR-01 | --integration pour ADM-01]\n' "$0" >&2
     exit 2
 }
 
@@ -13,30 +13,41 @@ fail() {
 }
 
 [[ $# -ge 2 && $# -le 3 ]] || usage
+role=${1^^}
+nic=$2
+[[ $nic =~ ^[[:alnum:]_-]+$ ]] || usage
+case "$role" in
+    ADM-01) [[ $# -eq 2 || ( $# -eq 3 && $3 == --integration ) ]] || usage ;;
+    RTR-01) [[ $# -eq 3 && $3 =~ ^[[:alnum:]_-]+$ && $3 != "$nic" ]] || usage ;;
+    *) [[ $# -eq 2 ]] || usage ;;
+esac
 [[ $EUID -eq 0 ]] || fail 'Exécute le script avec sudo depuis la console de la VM.'
 case "$(systemd-detect-virt --vm)" in
-    oracle|vmware) ;;
-    *) fail 'Ce script cible une VM VMware Workstation ou VirtualBox dédiée.' ;;
+    oracle|vmware|kvm|qemu) ;;
+    *) fail 'Ce script cible une VM VirtualBox, VMware Workstation ou Proxmox (KVM/QEMU).' ;;
 esac
 command -v nmcli >/dev/null || fail 'NetworkManager doit être installé dans cette VM.'
 nmcli general status >/dev/null
 
-role=${1^^}
-nic=$2
 address=''
 gateway=''
 dns=''
 case "$role" in
-    ADM-01)   address=10.20.40.10/27 ;;
+    ADM-01)
+        address=10.20.40.10/27
+        if [[ ${3-} == --integration ]]; then gateway=10.20.40.1; dns=10.20.20.10; fi
+        ;;
     LINUX-01) ;;
     RTR-01)   address=203.0.113.1/29 ;;
-    TEL-01)   address=198.51.100.10/24; gateway=198.51.100.1 ;;
-    EXT-01)   address=198.51.100.20/24; gateway=198.51.100.1 ;;
-    WEB-01)   address=10.20.30.10/24; gateway=10.20.30.1 ;;
-    MAIL-01)  address=10.20.30.20/24; gateway=10.20.30.1 ;;
+    TEL-01)   address=198.51.100.20/24; gateway=198.51.100.1; dns=198.51.100.53 ;;
+    EXT-01)   address=198.51.100.30/24; gateway=198.51.100.1; dns=198.51.100.53 ;;
+    DNS-EXT-01) address=198.51.100.53/24; gateway=198.51.100.1; dns=198.51.100.53 ;;
+    WEB-01)   address=10.20.30.10/27; gateway=10.20.30.1; dns=10.20.20.10 ;;
+    MAIL-01)  address=10.20.30.20/27; gateway=10.20.30.1; dns=10.20.20.10 ;;
     DB-01)    address=10.20.20.20/24; gateway=10.20.20.1; dns=10.20.20.10 ;;
-    BAK-01)   address=10.20.20.31/24; gateway=10.20.20.1; dns=10.20.20.10 ;;
-    SUP-01)   address=10.20.40.20/27; gateway=10.20.40.1 ;;
+    FIC-01)   address=10.20.20.21/24; gateway=10.20.20.1; dns=10.20.20.10 ;;
+    BAK-01)   address=10.20.50.11/27; gateway=10.20.50.1; dns=10.20.20.10 ;;
+    SUP-01)   address=10.20.20.40/24; gateway=10.20.20.1; dns=10.20.20.10 ;;
     *) usage ;;
 esac
 
@@ -48,13 +59,9 @@ require_nic() {
         fail "Carte Ethernet $device indisponible ou non gérée par NetworkManager."
 }
 
-[[ $nic =~ ^[[:alnum:]_-]+$ ]] || usage
 require_nic "$nic"
 if [[ $role == RTR-01 ]]; then
-    [[ $# -eq 3 && $3 != "$nic" && $3 =~ ^[[:alnum:]_-]+$ ]] || usage
     require_nic "$3"
-else
-    [[ $# -eq 2 ]] || usage
 fi
 
 configure_nic() {

@@ -58,9 +58,12 @@ declare -A required=()
 while IFS= read -r entry || [[ -n $entry ]]; do
     entry=${entry%$'\r'}
     [[ -z $entry || $entry == \#* ]] && continue
-    IFS='|' read -r profile name image ram cpu disk data segments <<< "$entry"
+    IFS='|' read -r profile name image ram cpu disk data segments complet_segments <<< "$entry"
     [[ $profile == Socle || $profil == Complet ]] || continue
-    machines+=("$entry")
+    if [[ $profil == Complet && -n $complet_segments ]]; then
+        segments=$complet_segments
+    fi
+    machines+=("$profile|$name|$image|$ram|$cpu|$disk|$data|$segments")
     read -r -a vm_networks <<< "$segments"
     for zone in "${vm_networks[@]}"; do
         lan="$prefixe-$zone"

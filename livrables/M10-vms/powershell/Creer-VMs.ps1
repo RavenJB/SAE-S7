@@ -65,8 +65,9 @@ foreach ($key in $Iso.Keys) {
 
 $machines = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../machines.conf') | ForEach-Object {
     if ($_ -and $_ -notlike '#*') {
-        $machineProfile, $name, $image, $ram, $cpu, $disk, $data, $networks = $_ -split '\|'
+        $machineProfile, $name, $image, $ram, $cpu, $disk, $data, $networks, $completeNetworks = $_ -split '\|'
         if ($machineProfile -eq 'Socle' -or $Profil -eq 'Complet') {
+            if ($Profil -eq 'Complet' -and $completeNetworks) { $networks = $completeNetworks }
             @{
                 Nom = $name
                 Image = $image
@@ -101,8 +102,8 @@ foreach ($machine in $machines) {
     $diskPath = Join-Path $vmPath "$name.vdi"
     $options = @('modifyvm', $name, '--memory', $machine.Ram, '--cpus', $machine.Cpu,
         '--ioapic=on', '--boot1=dvd', '--boot2=disk', '--boot3=none', '--boot4=none')
-    $isWindows = $machine.Image -in 'Windows', 'Server'
-    if ($isWindows) {
+    $isWindowsGuest = $machine.Image -in 'Windows', 'Server'
+    if ($isWindowsGuest) {
         $options += @('--firmware=efi', '--graphicscontroller=vboxsvga', '--vram=128')
     } else {
         $options += @('--graphicscontroller=vmsvga', '--vram=64')
