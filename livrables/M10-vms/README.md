@@ -78,6 +78,8 @@ Une fois les VM installées sur VMware ou VirtualBox, reprends la [configuration
 
 ## Préparer les autres VM
 
+Le profil `Complet` sert aux essais locaux. Pour le raccordement au Catalyst et l’adressage des services sur Proxmox, consulter le [plan réseau d’intégration](../M10-plan-reseau.md).
+
 Le [script Linux](bash/Configurer-Linux.sh) attribue le nom et l’IPv4 de chaque rôle Debian. Le copier dans la VM et l’exécuter depuis sa console, avec le nom de la carte trouvé via `ip -br link`. Le routeur virtuel reçoit deux cartes. Passer celle de `WAN` en premier, celle de `EXT` en second. [Configuration réseau NetworkManager](https://networkmanager.dev/docs/api/latest/nmcli-examples.html)
 
 ```bash

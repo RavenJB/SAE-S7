@@ -14,7 +14,7 @@ Le [premier test M10](../docs/maquette-et-tests.md#premier-scénario-à-reprodui
 | `FW-01` · ADM (`LAN` sur pfSense) | `FW-SITE-IOS` | 40 · Administration | `10.20.40.1/27` | Aucune | `vmbr40` |
 | `FW-01` · UTIL | `FW-SITE-IOS` | 10 · Utilisateurs | `10.20.10.1/24` | Aucune | `vmbr10` |
 | `FW-01` · SRV | `FW-SITE-IOS` | 20 · Serveurs | `10.20.20.1/24` | Aucune | `vmbr20` |
-| `FW-01` · DMZ (intégration des services) | `FW-SITE-IOS` | 30 · DMZ | `10.20.30.1`, préfixe à confirmer | Aucune | `vmbr30`, à créer à l’intégration |
+| `FW-01` · DMZ (hors premier essai) | `FW-SITE-IOS` | 30 · DMZ | `10.20.30.1/27` dans le plan cible | Aucune | Pont LAN avec VLAN 30 à l’intégration |
 | `ADM-01` | `PC-ADMIN` | 40 · Administration | `10.20.40.10/27` | Aucune pour l’accès local au pare-feu | `vmbr40` |
 | `DC-01` | `DC-01-DNS` | 20 · Serveurs | `10.20.20.10/24` | `10.20.20.1` | `vmbr20` |
 | `PC-01` | `PC-WINDOWS` | 10 · Utilisateurs | DHCP de `10.20.10.50` à `10.20.10.199`, en `/24` | `10.20.10.1` via DHCP | `vmbr10` |
@@ -23,7 +23,7 @@ Crée un pont Linux par segment, sans port physique, IP ni passerelle sur le pon
 
 Utilise `ADM-01` pour ouvrir l’interface du pare-feu. Si cette VM est indisponible, déplace temporairement `PC-01` sur `vmbr40` et configure `10.20.40.10/27`. Remets ensuite sa carte sur `vmbr10` et réactive le DHCP.
 
-Une fois les VM installées, suis le [démarrage rapide sur Proxmox](M10-vms/README.md#démarrage-rapide-sur-proxmox) pour configurer les systèmes invités. Réserve la DMZ et le NAS à l’intégration des services. À ce moment-là, confirme le masque de la DMZ (`/27` dans le plan M3, `/24` dans le pack) et harmonise l’emplacement du NAS. Dans Packet Tracer, le NAS est sur le VLAN 50 à `10.20.50.10`. Le pack le place sur le VLAN serveurs. [Plan M3](M3-choix-solutions.md#proposition-darchitecture-réseau-liée-à-ces-choix) · [Fiche pfSense](M10-vms/pfSense-CE.md)
+Une fois les VM installées, suis le [démarrage rapide sur Proxmox](M10-vms/README.md#démarrage-rapide-sur-proxmox) pour configurer les systèmes invités. Le [plan réseau d’intégration](M10-plan-reseau.md) prévoit ensuite la DMZ en `/27` et reprend le NAS du VLAN 50 testé dans Packet Tracer. Applique ces réglages après la revue d’équipe. [Fiche pfSense pour l’essai isolé](M10-vms/pfSense-CE.md)
 
 ## Flux autorisés
 
