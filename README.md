@@ -15,6 +15,7 @@ La machine physique utilisée pour Windows Server est `server-42`.
 - [M3 – Comparaison et choix des solutions](livrables/M3-choix-solutions.md)
 - [M9 – Suivi du projet et échanges avec le client](livrables/M9-suivi-client.md)
 - [M10 – Fiche du premier test de la maquette](livrables/M10-premier-test-maquette.md)
+- [M10 – Cahier de recette de la maquette](livrables/M10-cahier-de-recette.md)
 
 ## Suivi du projet
 

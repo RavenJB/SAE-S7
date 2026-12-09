@@ -43,7 +43,7 @@ Ces contrôles restent à exécuter sur Proxmox.
 | Créer le compte standard `test.m10` dans AD. Joindre le poste au domaine avec un compte autorisé, redémarrer et ouvrir une session avec `test.m10`. | `whoami` affiche `valdore\test.m10`. Conserver la sortie. |
 | Tester `Test-NetConnection 10.20.40.1 -Port 443` depuis le VLAN 10. | `TcpTestSucceeded` vaut `False`. Conserver la sortie et le blocage dans le journal du pare-feu. |
 
-Le cahier des charges fixe les [scénarios de validation (§4.4)](../docs/SAE_Cyber_Valdore_Services.md#44-critères-de-validation) et les [livrables de M10 (§5.11)](../docs/SAE_Cyber_Valdore_Services.md#511-mission-m10--planifier-déployer-et-recetter-bc-43).
+Le [cahier de recette M10](M10-cahier-de-recette.md) couvre les dix [scénarios de validation (§4.4)](../docs/SAE_Cyber_Valdore_Services.md#44-critères-de-validation). Le cahier des charges précise les [livrables de M10 (§5.11)](../docs/SAE_Cyber_Valdore_Services.md#511-mission-m10--planifier-déployer-et-recetter-bc-43).
 
 ## Cahier de recette réseau du 9 décembre 2026
 
