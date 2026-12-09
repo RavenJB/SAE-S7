@@ -36,7 +36,7 @@ Chaque rôle pilote un bloc de l'infrastructure, une mission transverse et la ma
 
 ### Plan d'adressage proposé
 
-Proposition reprise du [comparatif M3](missions/M3-choix-solutions.md#proposition-darchitecture-réseau-liée-à-ces-choix), à figer dans la tâche 08. La passerelle de chaque VLAN est l'interface de pfSense en `.1`.
+Proposition reprise du [comparatif M3](../livrables/M3-choix-solutions.md#proposition-darchitecture-réseau-liée-à-ces-choix), à figer dans la tâche 08. La passerelle de chaque VLAN est l'interface de pfSense en `.1`.
 
 | VLAN | Zone | Réseau | Exemples d'adresses fixes |
 |---|---|---|---|
@@ -124,7 +124,7 @@ Ces tâches n'ont pas de prérequis technique :
   2. Demander le câblage prévu vers le Catalyst 3750 et le routeur, les ports attribués et si un lien relie la maquette à un autre réseau.
   3. Relever la version d'IOS du Catalyst et du routeur (`show version`). Vérifier qu'elle permet SSH et SNMPv3 (image « k9 »).
   4. Vérifier que l'image pfSense CE est disponible et fixer la version.
-  5. Reporter les réponses dans le registre client ([M9](missions/M9-suivi-client.md)) et mettre à jour l'[ADR-0002](adr/ADR-0002-virtualisation.md) : statut « accepté » avec l'hôte retenu, ou repli sur poste.
+  5. Reporter les réponses dans le registre client ([M9](../livrables/M9-suivi-client.md)) et mettre à jour l'[ADR-0002](adr/ADR-0002-virtualisation.md) : statut « accepté » avec l'hôte retenu, ou repli sur poste.
 - **Fini quand** : l'hôte, ses ressources et le câblage sont écrits dans le dépôt, et l'ADR-0002 est arbitré.
 
 ### Tâche 02 – Mettre en place le suivi du projet
@@ -134,7 +134,7 @@ Ces tâches n'ont pas de prérequis technique :
 - **À faire** :
   1. Créer un ticket GitHub par tâche de ce document, rattaché comme sous-ticket à sa mission (tickets #1 à #10). Ajouter les dépendances (« Blocked by »).
   2. Créer les cartes Trello correspondantes dans les quatre listes prévues.
-  3. Détailler le tableau des exigences de [M9](missions/M9-suivi-client.md) : une ligne par exigence de R1 à T5, avec l'état (non commencée, en cours, réalisée, validée), la tâche liée et la preuve.
+  3. Détailler le tableau des exigences de [M9](../livrables/M9-suivi-client.md) : une ligne par exigence de R1 à T5, avec l'état (non commencée, en cours, réalisée, validée), la tâche liée et la preuve.
   4. Préparer le registre des échanges client (date, demande, décision, prise en compte).
 - **Fini quand** : chaque tâche a son ticket et sa carte, et le tableau compte une ligne par exigence.
 
@@ -144,7 +144,7 @@ Ces tâches n'ont pas de prérequis technique :
 - **Objectif** : rendre compte au client à chaque séance, comme le demande M9.
 - **À faire** :
   1. À chaque séance encadrée, faire un point de 5 minutes avec les enseignants : avancement, blocages, questions. Noter leurs demandes dans le registre.
-  2. En fin de séance, compléter le compte rendu (travail réalisé et par qui, état des exigences, difficultés, suite). Le format est dans [M9](missions/M9-suivi-client.md#format-de-compte-rendu-à-reprendre-après-chaque-séance), avec un lien depuis le [README](../README.md).
+  2. En fin de séance, compléter le compte rendu (travail réalisé et par qui, état des exigences, difficultés, suite). Le format est dans [M9](../livrables/M9-suivi-client.md#format-de-compte-rendu-à-reprendre-après-chaque-séance), avec un lien depuis le [README](../README.md).
   3. Ajouter la ligne du jour dans la [chronologie](chronologie.md), sans nom d'auteur.
 - **Fini quand** : chaque séance a son compte rendu et sa ligne dans le registre client.
 
@@ -154,7 +154,7 @@ Ces tâches n'ont pas de prérequis technique :
 
 - **Rôle** : tous, une personne compile · **Exigences** : M2, Q6 · **Prérequis** : aucun · **Durée** : 1 h par personne
 - **Échéance** : version 1 à la fin de la 2ᵉ séance encadrée.
-- **Objectif** : couvrir chaque domaine avec des sources reconnues. Le [dossier actuel](missions/M2-dossier-documentaire.md) compte déjà 25 références.
+- **Objectif** : couvrir chaque domaine avec des sources reconnues. Le [dossier actuel](../livrables/M2-dossier-documentaire.md) compte déjà 25 références.
 - **À faire** : chacun ajoute 2 ou 3 références sur son domaine, au même format (référence complète, fiabilité, apport, exigences). Manquent en priorité :
   - OpenVPN et le serveur LDAP de pfSense (rôle 1) ;
   - le proxy retenu, un avis CERT-FR ou une CVE récente sur un composant exposé (rôle 1) ;
@@ -172,7 +172,7 @@ Ces tâches n'ont pas de prérequis technique :
 - **À faire** :
   1. Relire les cinq ADR proposés et trancher en équipe. Pour la messagerie, mettre d'abord à jour la note de ressources de Modoboa (4 CPU et 4 Go dans la doc courante) et celle de maintenance de Mailu, comme l'indique l'[ADR-0005](adr/ADR-0005-messagerie.md).
   2. Passer chaque ADR en « accepté » (dans le fichier et dans l'[index](adr/README.md)), ou le remplacer par un nouvel ADR.
-  3. Préparer la revue de 10 minutes selon le plan de [M3](missions/M3-choix-solutions.md#présentation-au-client) : critères, cinq décisions, ressources, plan VLAN, questions au client.
+  3. Préparer la revue de 10 minutes selon le plan de [M3](../livrables/M3-choix-solutions.md#présentation-au-client) : critères, cinq décisions, ressources, plan VLAN, questions au client.
 - **Fini quand** : les ADR sont arbitrés et la revue est présentée, avec le retour du client noté dans le registre.
 
 ### Tâche 06 – Choisir l'extranet, l'échange clients et la distribution Linux
@@ -183,7 +183,7 @@ Ces tâches n'ont pas de prérequis technique :
   1. **Application d'extranet (V4)** : les clients s'authentifient et consultent leurs dossiers stockés en base de données. Comparer 2 ou 3 candidats (par exemple une petite application développée par le groupe, ou un logiciel libre avec portail client). Faire **valider le choix par les enseignants**, comme l'exige le brief.
   2. **Protocole d'échange de documents (V5)** : dépôt et récupération de gros fichiers, chiffrés et contrôlés. Comparer par exemple SFTP avec un compte isolé par client, ou une application web de partage en HTTPS.
   3. **Distribution Linux des serveurs (S5)** : comparer 2 ou 3 distributions sur la durée de support (Q6), les paquets disponibles pour Modoboa, Zabbix et Samba, et la documentation.
-  4. Ajouter les trois matrices dans [M3](missions/M3-choix-solutions.md) et rédiger les ADR 0006 à 0008.
+  4. Ajouter les trois matrices dans [M3](../livrables/M3-choix-solutions.md) et rédiger les ADR 0006 à 0008.
 - **Fini quand** : trois ADR sont acceptés, et l'extranet est validé par les enseignants.
 
 ### Tâche 07 – Choisir le proxy, l'authentification VPN et l'autorité de certification
