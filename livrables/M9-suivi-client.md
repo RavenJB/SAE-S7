@@ -2,6 +2,20 @@
 
 État : suivi initial. Le dépôt Git est l’espace de travail ; GitHub Issues reste la source de vérité des tickets lorsque l’accès sera disponible.
 
+## Séance de travail du 11 décembre 2026
+
+Auteurs : Pierre Badelek et Corentin Meersseman.
+
+Travail réalisé : raccordement en Ethernet du rig n° `1476` et d’un poste d’administration au Catalyst 3750 ; installation de Proxmox VE sur le rig avec l’adresse de gestion `10.20.60.3/27` ; vérification de l’accès au serveur par ping depuis le poste d’administration. Choix du rig `1476` et des paramètres d’installation consignés sur le [ticket #13](https://github.com/RavenJB/SAE-S7/issues/13). L’état détaillé et l’ordre de reprise sont dans l’[état de la maquette M10](M10-etat-maquette.md).
+
+Exigences modifiées et preuves : S5 et T1 en cours (hôte de virtualisation installé, ADR-0002 encore à arbitrer). R2 non commencée : le Catalyst n’a pas encore de configuration. Preuve : ping du poste d’administration vers `10.20.60.3`, sans capture conservée.
+
+Difficultés : le poste d’administration utilise `10.20.60.2`, adresse réservée à la gestion du Catalyst. Proxmox n’a ni accès Internet ni dépôt sans abonnement. La configuration initiale du Catalyst nécessite un câble console, sauf configuration existante ou configuration express sur un switch vierge.
+
+Décisions et demandes client : hôte Proxmox sur le rig `1476`, Active Directory sur `serveur-42`. Questions à poser aux enseignants : gestion du rig sur le réseau de l’école ou non, nombre de cartes réseau, ports attribués, réinitialisation et image IOS du Catalyst, accès Internet pour les mises à jour.
+
+Prochaines étapes : passer le poste d’administration en `10.20.60.10/27` ; rendre `vmbr0` compatible VLAN ; configurer les VLAN, le port d’accès et le trunk du Catalyst ; déplacer la gestion de Proxmox sur `vmbr0.60` ; activer le dépôt sans abonnement ; créer `FW-01` ; passer l’ADR-0002 en « accepté ».
+
 ## Séance de travail du 26 novembre 2026
 
 Auteurs à confirmer par le groupe : Codex a préparé les documents de travail sur la branche `codex/mission-03-choix-solutions`. Le ou les étudiants responsables de la séance n’ont pas été communiqués et doivent être ajoutés ici.
