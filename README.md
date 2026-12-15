@@ -20,4 +20,5 @@ Active Directory sera déployé et testé sur `serveur-42`. Les autres composant
 
 ## Suivi du projet
 
-[Chronologie des travaux](docs/chronologie.md)
+- [Rôles et tâches](docs/roles-et-taches.md) : répartition proposée et détail de chaque tâche.
+- [Chronologie des travaux](docs/chronologie.md)
