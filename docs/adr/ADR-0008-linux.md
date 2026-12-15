@@ -16,7 +16,7 @@ La maquette doit justifier le système et le dimensionnement de ses serveurs Lin
 
 ## Décision proposée et justification
 
-Proposer **Debian 13 amd64 en installation minimale**. Les trois distributions couvrent les logiciels étudiés. Le gain de 0,15 point sur Ubuntu suppose que les scripts de la maquette restent réutilisables. Tester en particulier la gestion des interfaces réseau sur l’image minimale. Si l’adaptation est équivalente, le score ne départage plus les deux distributions. Privilégier alors celle dont les paquets nécessaires restent couverts et dont l’installation se reproduit sur le rig.
+Proposer **Debian 13 amd64 en installation minimale**. Son avance de 0,15 point sur Ubuntu dépend du réemploi des images et procédures, pondéré à 15 %. Debian obtient 5/5 et Ubuntu 3/5 sur ce critère. Si Ubuntu passe à 4/5, les deux distributions atteignent 4,30/5. À note de réemploi identique, Ubuntu devance Debian de 0,15 point. Tester la configuration des interfaces réseau sur les images minimales avant de confirmer ces notes.
 
 Les versions de [Ruby](https://packages.debian.org/trixie/ruby) et [PHP](https://packages.debian.org/trixie/php) proposées dans Trixie, respectivement 3.3 et 8.4, figurent dans les plages annoncées par [Redmine 7.0](https://www.redmine.org/projects/redmine/wiki/RedmineInstall) et [Nextcloud 35](https://docs.nextcloud.com/server/stable/admin_manual/installation/system_requirements.html). L’installateur Modoboa reste en bêta. Prévoir un essai à part avant de figer le système de `MAIL-01`.
 
@@ -35,11 +35,14 @@ L’[inventaire M10](../../livrables/M10-vms/machines.conf) totalise 37 Gio de R
 | EXT-01, navigateur du client | 2 | 2 | 24 |
 | **Total** | **9** | **9** | **104** |
 
-Il reste théoriquement 6,49 Gio pour l’hôte, les surcoûts de virtualisation et les autres usages. La répartition sépare les applications exposées et les bases. Les deux services web partagent 2 Gio pour le premier essai. Si la mémoire manque, tester 4 Gio pour `WEB-01` après contrôle de la marge sur le nœud. Les 104 Gio logiques excluent les ISO, les instantanés et les sauvegardes. Contrôler le volume physique avant création. Cette sélection couvre le parcours externe et suppose la résolution interne disponible pour les applications. Elle ne dimensionne pas tout le SI.
+Les cinq VM nécessitent 9 Gio en plus des 1,75 Gio déjà utilisés sur le nœud lors du relevé. La marge théorique avant les surcoûts de virtualisation est donc de **4,74 Gio** (15,49 − 1,75 − 9), à consommation initiale constante.
+
+La répartition sépare les applications exposées et les bases. Les 104 Gio de disques virtuels excluent les ISO, les instantanés et les sauvegardes. Contrôler la capacité physique avant création. Ce scénario couvre uniquement le parcours externe et suppose que les applications disposent de la résolution DNS interne.
 
 ## Validation avant arbitrage
 
 - Confirmer l’image amd64 et son intégrité, les ressources du stockage, les interfaces et l’accès aux paquets dans le réseau isolé. Aucun raccordement externe sans validation enseignante.
+- Valider les 2 Gio de `WEB-01` sous charge. Pendant le [transfert de 128 Mio dans Nextcloud](ADR-0007-echange-clients.md#validation-avant-arbitrage), consulter la vitrine et un dossier Redmine. Relever le pic de mémoire de la VM, la mémoire disponible sur le nœud et les éventuelles erreurs. Si la mémoire de la VM est insuffisante, vérifier la marge réelle du nœud avant de refaire l’essai avec 4 Gio. Les cinq VM totaliseraient alors 11 Gio, pour une marge théorique de **2,74 Gio** (15,49 − 1,75 − 11).
 - Vérifier les dépendances sur les images de test, la jonction Samba à l’AD, la messagerie et une alerte Zabbix lors de séances distinctes. Conserver versions, journaux de test et consommation observée. Revoir la décision si un service critique reste incompatible.
 - Tenir un inventaire des sources et fins de support. Suivre les avis Debian et les dépôts applicatifs séparément. Tester les correctifs sur une copie sauvegardée, vérifier le service après mise à jour et réexaminer la couverture des paquets avant août 2028.
 
