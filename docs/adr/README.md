@@ -9,5 +9,8 @@ Les ADR documentent les décisions de la maquette Valdoré Services. Les critèr
 | [0003 – NAS et sauvegarde](ADR-0003-nas-sauvegarde.md) | OpenMediaVault avec Restic et rest-server en mode append-only. | Proposé | 2026-11-26 |
 | [0004 – Supervision](ADR-0004-supervision.md) | Zabbix 8.0 LTS. | Proposé | 2026-11-26 |
 | [0005 – Messagerie](ADR-0005-messagerie.md) | Évaluer Modoboa en premier après mise à jour de la comparaison. | Proposé | 2026-11-26 |
+| [0006 – Extranet](ADR-0006-extranet.md) | Redmine 7.0 avec un projet privé par client, à valider par les enseignants. | Proposé | 2026-12-15 |
+| [0007 – Échange de documents](ADR-0007-echange-clients.md) | Nextcloud sur HTTPS, avec SFTP en repli. | Proposé | 2026-12-15 |
+| [0008 – Serveurs Linux](ADR-0008-linux.md) | Debian 13 minimal sur les VM de services. | Proposé | 2026-12-15 |
 
 Pour proposer une décision, copier le [modèle d’ADR](template.md) dans `ADR-NNNN-sujet.md` avec le prochain numéro disponible, puis ajouter l’ADR à l’index. Après l’arbitrage, reporter le statut dans les deux fichiers. Si une décision acceptée doit être remplacée, rédiger un nouvel ADR, relier les deux et marquer l’ancien **Remplacé**.

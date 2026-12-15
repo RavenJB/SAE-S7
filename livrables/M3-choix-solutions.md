@@ -1,14 +1,14 @@
 # M3 – Comparer et sélectionner les solutions
 
 État : proposition initiale à valider avec l’équipe et l’équipe enseignante.
-Date de recherche : 26 novembre 2026.
+Première étude du 26 novembre 2026, complétée le 15 décembre 2026 pour les choix 6 à 8 ([tâche 06](https://github.com/RavenJB/SAE-S7/issues/18)).
 Périmètre : choix de solutions pour la maquette Valdoré Services, en tenant compte du brief SAE et de ses exigences R, S, V, Q et T.
 
 ## Contexte et hypothèses
 
-Valdoré Services compte 82 salariés, dont environ 35 télétravailleurs simultanés, et prévoit une croissance de 25 %. La maquette doit rester isolée, intégrer les équipements Cisco Catalyst 3750 et routeur fournis, publier seulement les services requis et ne nécessiter aucun achat. Les solutions retenues doivent être libres ou utiliser une licence déjà détenue. Le pare-feu doit fournir OpenVPN. Le domaine interne, les machines, leur mémoire, le stockage et le matériel réellement prêté ne sont pas encore confirmés.
+Valdoré Services compte 82 salariés, dont environ 35 télétravailleurs simultanés, et prévoit une croissance de 25 %. La maquette doit rester isolée, intégrer les équipements Cisco Catalyst 3750 et routeur fournis, publier seulement les services requis et ne nécessiter aucun achat. Les solutions retenues doivent être libres ou utiliser une licence déjà détenue. Le pare-feu doit fournir OpenVPN. Les choix 1 à 5 reflètent les hypothèses initiales. Le [plan M10](M10-plan-reseau.md) précise depuis les machines et les adresses. Le [relevé du 15 décembre](../docs/adr/ADR-0008-linux.md#conséquences) donne les ressources observées sur le rig 1476.
 
-Les notes ci-dessous sont une première appréciation de l’équipe, fondée sur la documentation éditeur consultée à la date indiquée. Elles ne remplacent pas une validation sur le matériel prêté. Les besoins de mémoire annoncés par les éditeurs ne sont pas directement comparables lorsque l’un indique un minimum et l’autre un minimum pour un jeu de fonctions complet.
+Les notes ci-dessous constituent une proposition de travail fondée sur la documentation éditeur consultée à la date indiquée. Elles ne remplacent pas une validation sur le matériel prêté. Les besoins de mémoire annoncés par les éditeurs ne sont pas directement comparables lorsque l’un indique un minimum et l’autre un minimum pour un jeu de fonctions complet.
 
 ## Méthode
 
@@ -129,11 +129,80 @@ Alternatives : la branche stable documentée de Mailu est 2024.06 (R24). Vérifi
 
 Limite : aucun de ces logiciels ne garantit la remise de courrier vers les grands fournisseurs depuis le réseau simulé. La recette doit prouver la livraison entre comptes internes et vers un correspondant externe simulé. Elle ne doit pas supposer une connectivité SMTP réelle à Internet.
 
+## Choix 6 – Extranet clients
+
+Un client doit consulter ses dossiers après authentification (V4). Chaque dossier comprend une référence, un objet, un état et une date de mise à jour en base interne (V6). L’isolement entre clients est impératif. Le parcours et les droits pèsent ensemble 45 points, puis la charge de réalisation et d’exploitation en vaut 20 pour un seul administrateur. Les notes de ressources des choix 6 à 8 sont des estimations à vérifier sur la maquette.
+
+| Critère | Poids | Redmine 7.0 | Django 5.2 LTS sur mesure |
+| --- | ---: | ---: | ---: |
+| Dossiers en base et parcours client | 25 | 4 | 5 |
+| Isolation, droits et chiffrement | 20 | 4 | 3 |
+| Réalisation et exploitation par une personne | 20 | 5 | 2 |
+| Maintenance et correctifs | 10 | 4 | 4 |
+| Ressources de WEB-01 | 10 | 3 | 4 |
+| Intégration au réseau et à la base interne | 5 | 5 | 5 |
+| Licence et coût | 5 | 5 | 5 |
+| Documentation | 5 | 4 | 5 |
+| Total pondéré / 5 | 100 | 4,20 | 3,80 |
+
+**Proposition pour les enseignants — [Redmine 7.0](../docs/adr/ADR-0006-extranet.md).** Un [projet privé](https://www.redmine.org/projects/redmine/wiki/RedmineProjectSettings) par client contient une fiche par dossier. Le [rôle client](https://www.redmine.org/projects/redmine/wiki/RedmineRoles) autorise la consultation seule. Les droits et l’historique existent déjà. En contrepartie, le vocabulaire de suivi de projets devra être adapté. Désactiver les modules superflus et appliquer les [correctifs de sécurité](https://www.redmine.org/projects/redmine/wiki/Security_Advisories), notamment ceux relatifs aux données de projets privés.
+
+Un portail Django offrirait des écrans sur mesure, mais l’équipe devrait développer et maintenir la sélection des dossiers par client ainsi que ses tests. Le [système d’authentification Django](https://docs.djangoproject.com/en/5.2/topics/auth/customizing/#handling-object-permissions) laisse les permissions par objet à implémenter. Les deux candidats sont libres, [Redmine sous GPL](https://www.redmine.org/) et [Django sous BSD](https://www.djangoproject.com/foundation/faq/). La [branche stable de Redmine](https://www.redmine.org/projects/redmine/wiki/Download) et [Django 5.2 LTS](https://www.djangoproject.com/download/) exigent un suivi des correctifs.
+
+## Choix 7 – Échange de documents
+
+Le [scénario de recette](M10-cahier-de-recette.md) prévoit un dépôt depuis le dossier du client. L’usage dans un navigateur est une préférence de la maquette. V5 laisse le protocole libre. Les 60 premiers points couvrent le parcours, la confidentialité et la remise vérifiable du fichier. Les deux solutions doivent permettre au client de récupérer un document volumineux et au salarié affecté de le traiter.
+
+| Critère | Poids | Nextcloud sur HTTPS | SFTP avec OpenSSH |
+| --- | ---: | ---: | ---: |
+| Transfert de gros fichiers et usage depuis le navigateur | 25 | 5 | 2 |
+| Cloisonnement et chiffrement | 20 | 4 | 5 |
+| Quotas, traçabilité et remise au salarié | 15 | 5 | 3 |
+| Exploitation et mises à jour | 10 | 3 | 4 |
+| Ressources de WEB-01 | 10 | 2 | 5 |
+| Intégration au plan de publication | 10 | 5 | 3 |
+| Licence et coût | 5 | 5 | 5 |
+| Documentation | 5 | 5 | 4 |
+| Total pondéré / 5 | 100 | 4,30 | 3,60 |
+
+**Proposition — [Nextcloud sur HTTPS](../docs/adr/ADR-0007-echange-clients.md).** Un lien authentifié depuis la fiche Redmine conduit à l’espace du client. Le navigateur suffit et les deux services utilisent le port HTTPS déjà prévu en DMZ. Les [droits de partage](https://docs.nextcloud.com/server/stable/admin_manual/configuration_files/file_sharing_configuration.html), les [quotas](https://docs.nextcloud.com/server/stable/user_manual/en/files/quota.html) et le [journal d’audit](https://docs.nextcloud.com/server/stable/admin_manual/configuration_server/logging_configuration.html) facilitent le suivi. En contrepartie, cette [solution libre AGPLv3](https://nextcloud.com/faq/) ajoute une seconde application, une seconde connexion et un [cycle de maintenance d’un an par branche](https://github.com/nextcloud/server/wiki/Maintenance-and-Release-Schedule).
+
+SFTP avec [OpenSSH](https://www.openssh.org/policy.html) est plus léger. Il permet le [confinement par compte](https://man.openbsd.org/sshd_config#ChrootDirectory) et la [journalisation des transactions](https://man.openbsd.org/sftp-server). Il impose un client compatible, des quotas système et une publication supplémentaire à distinguer du SSH d’administration. Conserver cette option si le test conjoint sur `WEB-01` dépasse la capacité disponible.
+
+## Choix 8 – Distribution Linux des serveurs
+
+La compatibilité des services et le maintien en sécurité représentent chacun 25 points. On distingue la durée de prise en charge standard et la dernière échéance gratuite disponible pour les paquets couverts. Le réemploi des procédures compte pour 15 points puisque l’[inventaire Proxmox](M10-vms/machines.conf) cible déjà Debian. Les VM restent raccordées aux mêmes VLAN, indépendamment de la distribution.
+
+| Critère | Poids | Debian 13 | Ubuntu Server 24.04 LTS | Debian 12 |
+| --- | ---: | ---: | ---: | ---: |
+| Durée de maintenance standard restante | 15 | 4 | 5 | 1 |
+| Horizon avec prolongation gratuite | 10 | 5 | 4 | 3 |
+| Modoboa, Zabbix et Samba | 25 | 4 | 4 | 4 |
+| Intégration AD et réseau | 10 | 4 | 4 | 4 |
+| Réemploi des images et procédures | 15 | 5 | 3 | 4 |
+| Ressources en installation minimale | 10 | 4 | 4 | 4 |
+| Qualité de la documentation | 10 | 4 | 5 | 4 |
+| Licence et coût | 5 | 5 | 5 | 5 |
+| Total pondéré / 5 | 100 | 4,30 | 4,15 | 3,50 |
+
+**Proposition — [Debian 13 minimal](../docs/adr/ADR-0008-linux.md).** Les trois candidats fournissent Samba, sont couverts par les dépôts de Zabbix 8.0 et entrent dans le périmètre annoncé par l’installateur bêta de Modoboa. Le [relevé de compatibilité et ses sources](M3-compatibilite-linux.md) distinguent paquets disponibles, correctifs et essais restant à faire. La présence d’un paquet ne démontre ni la jonction AD ni le fonctionnement du service.
+
+Debian 13 conserve la famille d’images prévue et peut bénéficier de la LTS jusqu’en juin 2030. Ubuntu 24.04 dispose d’une maintenance standard de Main plus longue, jusqu’en mai 2029, et d’un guide de jonction AD détaillé. Son retard de 0,15 point dépend du réemploi des procédures. Si Ubuntu obtient 4 au lieu de 3 sur ce critère, les deux solutions sont à égalité. Debian 12 est déjà en LTS et imposerait de préparer une migration plus tôt.
+
+## Validation de la tâche 06
+
+**Question à soumettre aux enseignants avant le déploiement (V4)** — Acceptez-vous qu’un dossier soit une fiche Redmine enregistrée en base interne, visible dans un projet privé du client, avec un lien vers un espace Nextcloud authentifié pour les fichiers volumineux ?
+
+Pour la revue, présenter les dossiers fictifs A et B et le parcours attendu depuis `EXT-01`. Le client A consulte sa fiche, dépose un fichier de 128 Mio et le récupère. Le client B ne peut ouvrir ni la fiche ni le fichier de A. La taille est une cible de recette. Les essais relèvent des tâches 25 à 27.
+
+- [ ] Consigner la réponse datée des enseignants et les éventuelles réserves dans le [registre M9](M9-suivi-client.md).
+- [ ] Faire arbitrer les ADR 0006 à 0008 par l’équipe et reporter la décision dans l’[index](../docs/adr/README.md) et le [ticket #18](https://github.com/RavenJB/SAE-S7/issues/18).
+
 ## Proposition d’architecture réseau liée à ces choix
 
 Le plan proposé utilise des plages RFC1918 et réserve une plage /24 aux postes, capable d’accueillir au moins 120 équipements. Les zones proposées sont : utilisateurs `10.20.10.0/24`, serveurs internes `10.20.20.0/24`, DMZ `10.20.30.0/27`, administration `10.20.40.0/27`, sauvegarde/NAS `10.20.50.0/27`, réseau de gestion des équipements `10.20.60.0/27`. Ces adresses sont des propositions et devront être vérifiées contre les contraintes de l’environnement de séance.
 
-Le Catalyst 3750 transporte les VLAN en niveau 2. Le pare-feu assure le routage entre zones et applique la politique inter-VLAN, afin que les flux passent par un point de filtrage unique. L’administration du commutateur et des serveurs est réservée au VLAN de gestion. Les serveurs exposés sont isolés dans la DMZ. Si la maquette impose le routage L3 sur le Catalyst, ses ACL doivent être documentées et les flux vers la DMZ et les zones sensibles doivent rester filtrés par le pare-feu ; ne pas activer le routage inter-VLAN sans justification et scénario de validation.
+Le Catalyst 3750 transporte les VLAN en niveau 2. Le pare-feu assure le routage entre zones et applique la politique inter-VLAN, afin que les flux passent par un point de filtrage unique. Les postes d’administration utilisent le VLAN 40. Le VLAN 60 porte la gestion du Catalyst et de Proxmox. Les serveurs exposés sont isolés dans la DMZ. Si la maquette impose le routage L3 sur le Catalyst, ses ACL doivent être documentées et les flux vers la DMZ et les zones sensibles doivent rester filtrés par le pare-feu ; ne pas activer le routage inter-VLAN sans justification et scénario de validation.
 
 Ce schéma est une proposition d’étude, pas un plan de configuration : les interfaces, passerelles, ports de trunk, plages publiques et règles détaillées restent à confirmer en fonction du routeur et de l’équipement prêtés.
 
@@ -144,10 +213,13 @@ Ce schéma est une proposition d’étude, pas un plan de configuration : les in
 - [NAS et sauvegarde](../docs/adr/ADR-0003-nas-sauvegarde.md) — OpenMediaVault avec Restic et rest-server en mode append-only.
 - [Supervision](../docs/adr/ADR-0004-supervision.md) — Zabbix 8.0 LTS.
 - [Messagerie](../docs/adr/ADR-0005-messagerie.md) — Évaluer Modoboa en premier, puis arbitrer après mise à jour de la comparaison et essai LDAP.
+- [Extranet](../docs/adr/ADR-0006-extranet.md) — Redmine 7.0 avec un projet privé par client, sous réserve de validation enseignante.
+- [Échange de documents](../docs/adr/ADR-0007-echange-clients.md) — Nextcloud sur HTTPS, avec SFTP en repli.
+- [Serveurs Linux](../docs/adr/ADR-0008-linux.md) — Debian 13 minimal sur les VM de services.
 
 ## Présentation au client
 
-La revue intermédiaire de dix minutes pourra suivre cet ordre : contexte et critères pondérés ; cinq décisions avec leur alternative principale ; coûts et ressources ; plan VLAN ; hypothèses à confirmer et décisions demandées à l’équipe enseignante. Les validations encore nécessaires sont les ressources CPU/RAM/disque, l’hôte de virtualisation, l’affectation des interfaces réseau, le système de fichiers ou NAS disponible, et le choix de messagerie accepté pour la maquette.
+Pour la revue de dix minutes, consacrer une minute au contexte et aux critères, quatre minutes aux choix 1 à 5, trois minutes au parcours client et aux choix 6 à 8, puis deux minutes aux questions. Demander en priorité la validation de l’extranet. Le [point de reprise M10](M10-etat-maquette.md) confirme l’installation de Proxmox sur le rig 1476. Avec 15,49 Gio de RAM sur le nœud, le [scénario de recette externe](../docs/adr/ADR-0008-linux.md#conséquences) prévoit cinq VM pour 9 Gio. Le stockage et la charge réelle de WEB-01 restent à contrôler.
 
 ## Sources de cette première analyse
 
