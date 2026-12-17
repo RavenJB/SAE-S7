@@ -24,7 +24,7 @@ Chaque rôle pilote un bloc de l'infrastructure, une mission transverse et la ma
 
 | Rôle | Membre | Bloc technique | Windows 11 | Windows Server | Linux | Mission transverse |
 |---|---|---|---|---|---|---|
-| 1. Réseau et pare-feu | À compléter | Catalyst, routeur, pfSense, OpenVPN, proxy (R1–R6, V7) | Client OpenVPN du télétravailleur | Annuaire déclaré comme serveur LDAP dans pfSense | Proxy tracé | M8 Audit |
+| 1. Réseau et pare-feu | À compléter | Catalyst, routeur, OPNsense, OpenVPN, proxy (R1–R6, V7) | Client OpenVPN du télétravailleur | Annuaire déclaré comme serveur LDAP dans OPNsense | Proxy tracé | M8 Audit |
 | 2. Annuaire et postes | À compléter | AD, DNS, DHCP, GPO, comptes (S1–S4, V1, Q3, Q5, T5) | Postes dans le domaine | AD, GPO, script PowerShell | Poste Linux joint à l'AD | M6 Formation |
 | 3. Fichiers et messagerie | À compléter | Partages et droits du §3.2, messagerie (V2, V3, S6) | Lecteurs réseau, client mail | Groupes d'accès par service | Samba, Modoboa | M5 Exploitation |
 | 4. Web et données | À compléter | Site vitrine, extranet, BDD, échange clients (V4–V6) | Poste « client externe » | Authentification AD d'un service Linux (V10) | Serveur web, BDD, service d'échange | M4 Performances |
@@ -36,17 +36,17 @@ Chaque rôle pilote un bloc de l'infrastructure, une mission transverse et la ma
 
 ### Plan d'adressage proposé
 
-Proposition reprise du [comparatif M3](../livrables/M3-choix-solutions.md#proposition-darchitecture-réseau-liée-à-ces-choix), à figer dans la tâche 08. La passerelle de chaque VLAN est l'interface de pfSense en `.1`.
+Proposition reprise du [comparatif M3](../livrables/M3-choix-solutions.md#proposition-darchitecture-réseau-liée-à-ces-choix), à figer dans la tâche 08. La passerelle de chaque VLAN est l'interface d'OPNsense en `.1`.
 
 | VLAN | Zone | Réseau | Exemples d'adresses fixes |
 |---|---|---|---|
 | 10 | Postes utilisateurs | 10.20.10.0/24 | DHCP de .50 à .250 |
-| 20 | Serveurs internes | 10.20.20.0/24 | DC .10, fichiers .20, BDD .30, proxy .40, Zabbix .50 |
+| 20 | Serveurs internes | 10.20.20.0/24 | [Plan M10](../livrables/M10-plan-reseau.md) · DC .10, BDD .20, fichiers .21, Zabbix .40, [proxy proposé .41](adr/ADR-0010-proxy.md) |
 | 30 | DMZ | 10.20.30.0/27 | web et extranet .10, échange clients .11, messagerie .12 (zone à confirmer) |
 | 40 | Administration | 10.20.40.0/27 | poste d'administration .10 |
 | 50 | Sauvegarde et NAS | 10.20.50.0/27 | OMV .10, rest-server .11 |
 | 60 | Gestion des équipements | 10.20.60.0/27 | Catalyst .2, hyperviseur .3 |
-| — | Bloc public | 203.0.113.0/29 | routeur .1, WAN pfSense .2, .3 à .6 pour les publications |
+| — | Bloc public | 203.0.113.0/29 | routeur .1, WAN OPNsense .2, .3 à .6 pour les publications |
 | — | Internet simulé | 198.51.100.0/24 | routeur .1, télétravailleur .10, client externe .20, serveur externe simulé .53 |
 
 Domaine interne proposé : `ad.valdore-services.fr` (sous-domaine du domaine public, à confirmer dans la tâche 08). Domaine du correspondant externe simulé : `example.net`, réservé à cet usage par la RFC 2606.
@@ -57,7 +57,7 @@ Dimensionnement indicatif, à ajuster dès que les ressources sont connues (tâc
 
 | VM | Zone | Système | vCPU | RAM | Disque | Tâche |
 |---|---|---|---:|---:|---:|---|
-| FW01 (pfSense CE) | toutes | pfSense CE | 2 | 2 Go | 16 Go | 14 |
+| FW01 (OPNsense) | toutes | OPNsense 26.7 | 2 | 4 Go | 16 Go | 14 |
 | SRV-DC01 (essai local uniquement) | Serveurs | Windows Server (évaluation) | 2 | 4 Go | 60 Go | 15 |
 | SRV-FIC01 (Samba) | Serveurs | Linux | 1 | 2 Go | 20 Go + données | 22 |
 | SRV-BDD01 | Serveurs | Linux | 1 | 2 Go | 20 Go | 26 |
@@ -87,7 +87,7 @@ Avant que la maquette commune existe, chacun peut préparer son service dans une
 ### Ordre général
 
 ```text
-01 ressources ─► 08 conception ─► 11 hyperviseur ─► 12 Catalyst ─► 13 routeur ─► 14 pfSense
+01 ressources ─► 08 conception ─► 11 hyperviseur ─► 12 Catalyst ─► 13 routeur ─► 14 OPNsense
                                                                                     │
             ┌───────────────────────────────────────────────────────────────────────┘
             ▼
@@ -123,7 +123,7 @@ Ces tâches n'ont pas de prérequis technique :
   1. Demander aux enseignants : l'hôte de virtualisation disponible (serveur de l'école ou poste), ses CPU, sa RAM et ses disques, l'accès à sa console, le nombre de cartes réseau physiques.
   2. Demander le câblage prévu vers le Catalyst 3750 et le routeur, les ports attribués et si un lien relie la maquette à un autre réseau.
   3. Relever la version d'IOS du Catalyst et du routeur (`show version`). Vérifier qu'elle permet SSH et SNMPv3 (image « k9 »).
-  4. Vérifier que l'image pfSense CE est disponible et fixer la version.
+  4. Vérifier que l'image OPNsense est disponible et fixer la version.
   5. Reporter les réponses dans le registre client ([M9](../livrables/M9-suivi-client.md)) et mettre à jour l'[ADR-0002](adr/ADR-0002-virtualisation.md) : statut « accepté » avec l'hôte retenu, ou repli sur poste.
 - **Fini quand** : l'hôte, ses ressources et le câblage sont écrits dans le dépôt, et l'ADR-0002 est arbitré.
 
@@ -156,7 +156,7 @@ Ces tâches n'ont pas de prérequis technique :
 - **Échéance** : version 1 à la fin de la 2ᵉ séance encadrée.
 - **Objectif** : couvrir chaque domaine avec des sources reconnues. Le [dossier actuel](../livrables/M2-dossier-documentaire.md) compte déjà 25 références.
 - **À faire** : chacun ajoute 2 ou 3 références sur son domaine, au même format (référence complète, fiabilité, apport, exigences). Manquent en priorité :
-  - OpenVPN et le serveur LDAP de pfSense (rôle 1) ;
+  - OpenVPN et le serveur LDAP d'OPNsense (rôle 1) ;
   - le proxy retenu, un avis CERT-FR ou une CVE récente sur un composant exposé (rôle 1) ;
   - la distribution Linux et son calendrier de fin de support, l'application d'extranet, le service d'échange (rôle 4) ;
   - un benchmark CIS (Windows Server ou Linux) (rôles 2 et 4) ;
@@ -191,9 +191,9 @@ Ces tâches n'ont pas de prérequis technique :
 - **Rôle** : 1, avec 2 pour l'autorité de certification · **Exigences** : V7, R5, R6, Q4, Q10, T1 · **Prérequis** : aucun · **Durée** : 2 h
 - **Objectif** : documenter les choix techniques que les tâches suivantes supposent, chacun dans son ADR.
 - **À faire** :
-  1. **Proxy (V7)** : comparer un proxy sur VM Linux (Squid, par exemple) et un paquet de pfSense. Vérifier l'état de maintenance du paquet proxy de pfSense CE (Q6) et la façon de consulter les traces.
+  1. **Proxy (V7)** : comparer un proxy sur VM Linux (Squid, par exemple) et un plugin d'OPNsense. Vérifier l'état de maintenance du plugin proxy d'OPNsense (Q6) et la façon de consulter les traces.
   2. **Authentification OpenVPN** : certificat individuel et identifiants AD via LDAP, accès limité par groupe. Prévoir la double authentification en option (Q10).
-  3. **Certificats (Q4)** : choisir l'autorité qui signe les certificats internes (pfSense, AD CS ou une autorité OpenSSL dédiée).
+  3. **Certificats (Q4)** : choisir l'autorité qui signe les certificats internes (OPNsense, AD CS ou une autorité OpenSSL dédiée).
 - **Fini quand** : trois ADR sont acceptés et référencés dans l'index.
 
 ## Phase 2 – Conception
@@ -205,7 +205,7 @@ Ces tâches n'ont pas de prérequis technique :
 - **À faire** :
   1. Valider le [plan d'adressage](#plan-dadressage-proposé). Justifier le /24 des postes : 82 salariés + 25 %, soit environ 103, plus les imprimantes et la marge, dépasse 120 équipements.
   2. Fixer les noms de machines, le domaine interne et les adresses fixes. Décider de la zone de la messagerie : en DMZ, car le SMTP doit être joignable depuis l'extérieur.
-  3. Dessiner le schéma réseau (draw.io, exporté en PNG et versionné) : VLAN, ports du Catalyst, interfaces de pfSense, routeur, Internet simulé.
+  3. Dessiner le schéma réseau (draw.io, exporté en PNG et versionné) : VLAN, ports du Catalyst, interfaces d'OPNsense, routeur, Internet simulé.
   4. Écrire la **matrice des flux** : source, destination, port, justification. Par exemple :
      - postes vers DC en DNS et Kerberos ;
      - DMZ-WEB01 vers SRV-BDD01 sur le seul port de la base ;
@@ -238,12 +238,12 @@ Ces tâches n'ont pas de prérequis technique :
 - **Où** : l'hôte confirmé à la tâche 01.
 - **À faire (cas Proxmox)** :
   1. Installer Proxmox VE dans une version supportée et placer son interface de gestion dans le VLAN 60.
-  2. Créer un bridge `vmbr1` « VLAN aware » relié à la carte qui part vers le trunk du Catalyst. Les VM y reçoivent leur VLAN par le champ *VLAN Tag*, et la VM pfSense reçoit le trunk sans tag.
-  3. Créer un bridge `vmbr2` relié à la carte vers le routeur (WAN de pfSense), et un bridge pour l'Internet simulé si les VM externes tournent sur le même hôte.
+  2. Créer un bridge `vmbr1` « VLAN aware » relié à la carte qui part vers le trunk du Catalyst. Les VM y reçoivent leur VLAN par le champ *VLAN Tag*, et la VM OPNsense reçoit le trunk sans tag.
+  3. Créer un bridge `vmbr2` relié à la carte vers le routeur (WAN d'OPNsense), et un bridge pour l'Internet simulé si les VM externes tournent sur le même hôte.
   4. Créer des comptes nominatifs pour chaque membre (pas de `root` partagé, Q3 et Q5).
-  5. Charger les ISO : pfSense CE, Windows Server, Windows 11, distribution Linux retenue.
+  5. Charger les ISO : OPNsense, Windows Server, Windows 11, distribution Linux retenue.
 - **Cas VirtualBox** : réseaux internes par zone, et carte en pont avec sous-interfaces VLAN sur l'hôte pour atteindre le Catalyst. À tester avant tout le reste.
-- **Fini quand** : deux VM de test placées dans le même VLAN se joignent, et deux VM de VLAN différents ne se joignent pas tant que pfSense n'est pas installé.
+- **Fini quand** : deux VM de test placées dans le même VLAN se joignent, et deux VM de VLAN différents ne se joignent pas tant qu'OPNsense n'est pas installé.
 
 ### Tâche 12 – Configurer le Catalyst 3750
 
@@ -253,7 +253,7 @@ Ces tâches n'ont pas de prérequis technique :
   1. Sauvegarder la configuration d'origine (`show running-config`) dans `configs/catalyst/`.
   2. Créer les VLAN 10 à 60 avec leur nom (`vlan 10`, `name POSTES`, etc.).
   3. Configurer les ports d'accès par zone (`switchport mode access`, `switchport access vlan 10`) et le trunk vers l'hôte (`switchport trunk encapsulation dot1q`, `switchport mode trunk`, `switchport trunk allowed vlan 10,20,30,40,50,60`). Changer le VLAN natif vers un VLAN inutilisé.
-  4. Garder le commutateur en niveau 2 (`no ip routing`) : pfSense route entre les VLAN. Le justifier dans le schéma.
+  4. Garder le commutateur en niveau 2 (`no ip routing`) : OPNsense route entre les VLAN. Le justifier dans le schéma.
   5. Administration : `interface vlan 60` avec son adresse, `ip default-gateway 10.20.60.1`, SSH v2 seulement (`crypto key generate rsa modulus 2048`, `ip ssh version 2`, `transport input ssh` sur les VTY), compte local nominatif, `service password-encryption`, bannière, ports inutilisés désactivés.
   6. Activer SNMPv3 en lecture pour Zabbix (préparation de la tâche 33) et l'envoi des journaux.
   7. Exporter la configuration finale, sans les secrets, dans `configs/catalyst/`.
@@ -265,26 +265,26 @@ Ces tâches n'ont pas de prérequis technique :
 - **À faire** :
   1. Sauvegarder la configuration d'origine.
   2. Interface côté site : `203.0.113.1/29`. Interface côté Internet simulé : `198.51.100.1/24`.
-  3. Ne déclarer aucune route vers `10.20.0.0/16` : le routeur ne voit que les adresses publiques, et pfSense fait la translation.
+  3. Ne déclarer aucune route vers `10.20.0.0/16` : le routeur ne voit que les adresses publiques, et OPNsense fait la translation.
   4. Sécuriser l'administration (SSH v2, compte nominatif) et préparer SNMPv3 et les journaux, comme sur le Catalyst.
   5. Versionner la configuration dans `configs/routeur/`.
 - **Fini quand** : une VM placée sur `198.51.100.0/24` joint `203.0.113.1`.
 
-### Tâche 14 – Déployer pfSense : interfaces, règles et NAT
+### Tâche 14 – Déployer OPNsense : interfaces, règles et NAT
 
 - **Rôle** : 1, avec 5 · **Exigences** : R4, Q1, Q2, Q3, Q7 · **Prérequis** : 11, 12, 13 · **Durée** : 4 h
 - **Où** : VM FW01, une carte sur le trunk (`vmbr1`) et une carte WAN (`vmbr2`).
 - **À faire** :
-  1. Installer pfSense CE dans la version fixée. WAN en `203.0.113.2/29`, passerelle `203.0.113.1`.
+  1. Installer OPNsense dans la version fixée par l'[ADR-0001](adr/ADR-0001-pare-feu.md) (26.7). WAN en `203.0.113.2/29`, passerelle `203.0.113.1`.
   2. Créer une interface VLAN par zone (10 à 60) avec la passerelle en `.1`.
   3. Changer le mot de passe par défaut, créer des comptes nominatifs, limiter l'interface web au HTTPS depuis le VLAN 40 (Q3, Q5).
   4. Écrire les règles en suivant la matrice des flux, en refusant tout par défaut. Journaliser les refus.
   5. NAT sortant pour les zones internes. Redirections entrantes (publication) vers la DMZ uniquement : HTTPS du site et de l'extranet, service d'échange, SMTP de la messagerie, OpenVPN.
   6. Configurer le relais DHCP du VLAN 10 vers SRV-DC01, une fois la tâche 18 faite.
-  7. Exporter la configuration (`Diagnostics > Backup & Restore`), retirer les secrets et la versionner dans `configs/pfsense/`.
+  7. Exporter la configuration (**System ‣ Configuration ‣ Backups**), retirer les secrets avec le [script d'expurgation](../configs/opnsense/README.md) et la versionner dans `configs/opnsense/`.
 - **Fini quand** :
-  - un poste du VLAN 10 ne joint ni l'interface de pfSense, ni le VLAN 60, ni les bases ;
-  - le VLAN 40 joint l'interface de pfSense ;
+  - un poste du VLAN 10 ne joint ni l'interface d'OPNsense, ni le VLAN 60, ni les bases ;
+  - le VLAN 40 joint l'interface d'OPNsense ;
   - depuis l'Internet simulé, `nmap 203.0.113.2` ne montre que les ports publiés.
 
 ## Phase 4 – Annuaire et postes
@@ -312,7 +312,7 @@ Ces tâches n'ont pas de prérequis technique :
      - `GG-VPN` pour les télétravailleurs.
   3. Comptes : au moins 20 comptes fictifs répartis sur les cinq services, au format `prenom.nom`, avec l'attribut `mail` rempli.
   4. Écrire le script PowerShell de création en masse à partir d'un CSV (`scripts/ad/New-ValdoreUsers.ps1` et `comptes-fictifs.csv`). Le mot de passe initial est généré et le changement est forcé à la première connexion (T5).
-  5. Créer un compte LDAP de lecture par application (pfSense, Modoboa et Zabbix), avec trois mots de passe distincts hors Git (Q5). Voir la [procédure AD et la matrice des droits](../livrables/procedures/ad.md).
+  5. Créer un compte LDAP de lecture par application (OPNsense, Modoboa et Zabbix), avec trois mots de passe distincts hors Git (Q5). Voir la [procédure AD et la matrice des droits](../livrables/procedures/ad.md).
 - **Fini quand** : le script, rejoué sur un domaine vide, recrée tous les objets, et le tableau « groupe → ressource → droit » est dans la procédure.
 
 ### Tâche 17 – Écrire les GPO, la politique de mots de passe et les comptes d'administration
@@ -335,7 +335,7 @@ Ces tâches n'ont pas de prérequis technique :
 - **Rôle** : 2, avec 1 · **Exigences** : V1 · **Prérequis** : 15, 14 · **Durée** : 2 h
 - **À faire** :
   1. Installer le rôle DHCP sur SRV-DC01 et l'autoriser dans l'AD. Étendue `10.20.10.50–250`, avec passerelle `10.20.10.1`, DNS `10.20.20.10` et suffixe du domaine.
-  2. Activer le relais DHCP du VLAN 10 sur pfSense (tâche 14).
+  2. Activer le relais DHCP du VLAN 10 sur OPNsense (tâche 14).
   3. Dans le DNS interne, créer la zone `valdore-services.fr` avec les adresses internes de la DMZ (`www`, `extranet`, `mail`, `fichiers`) : c'est la résolution des noms publics depuis l'intérieur. Les redirecteurs résolvent le reste.
   4. Ajouter dans Zabbix une alerte sur le remplissage de l'étendue : « étendue DHCP épuisée » fait partie des incidents possibles.
 - **Fini quand** : le premier scénario du [plan de maquette](maquette-et-tests.md#premier-scénario-à-reproduire) passe : `ipconfig /all` est conforme, et un nom interne et un nom public sont résolus.
@@ -344,7 +344,7 @@ Ces tâches n'ont pas de prérequis technique :
 
 - **Rôle** : 5 · **Exigences** : Q7 · **Prérequis** : 14, 15 · **Durée** : 1 h
 - **À faire** :
-  1. Choisir la source de référence de la maquette, isolée d'Internet. Par exemple, pfSense ou le routeur servent de source, et le DC émulateur PDC s'y synchronise.
+  1. Choisir la source de référence de la maquette, isolée d'Internet. Par exemple, OPNsense ou le routeur servent de source, et le DC émulateur PDC s'y synchronise.
   2. Postes Windows : synchronisés par le domaine. Serveurs Linux : `chrony` vers la même source. Catalyst et routeur : `ntp server`.
   3. Vérifier les décalages : `w32tm /query /status`, `chronyc tracking`, `show ntp status`.
 - **Fini quand** : toutes les machines ont moins d'une seconde d'écart, avec captures à l'appui. Kerberos et les journaux en dépendent.
@@ -371,7 +371,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 22 – Créer les partages et les droits du §3.2
 
 - **Rôle** : 3, avec 2 · **Exigences** : V2, S6, Q1 · **Prérequis** : 16 · **Durée** : 4 h
-- **Où** : VM SRV-FIC01, VLAN 20, `10.20.20.20`.
+- **Où** : VM `FIC-01` (SRV-FIC01), VLAN 20, `10.20.20.21` selon le [plan M10](../livrables/M10-plan-reseau.md).
 - **À faire** :
   1. Joindre Samba au domaine en membre (`security = ADS`, `realm join --membership-software=samba` ou `net ads join`). Choisir et documenter la correspondance des identifiants (`idmap`).
   2. Créer les partages : Commun, Personnels (`%U`), un par service (Commercial, Conseil, Communication), Direction, RH-Paie, Projets (un sous-dossier par projet).
@@ -413,17 +413,17 @@ Ces tâches n'ont pas de prérequis technique :
   2. Publier le site vitrine (pages statiques fictives).
   3. Installer l'extranet validé. Sa base est sur SRV-BDD01, avec un compte applicatif aux droits minimaux. Créer 2 ou 3 clients fictifs, chacun avec ses dossiers.
   4. Durcir : en-têtes de sécurité, pas de liste de répertoires, version du serveur masquée, mises à jour.
-  5. Publier le HTTPS sur pfSense (tâche 14) et préparer EXT-CLI01 pour les tests.
+  5. Publier le HTTPS sur OPNsense (tâche 14) et préparer EXT-CLI01 pour les tests.
 - **Fini quand** : depuis EXT-CLI01, le site s'affiche, un client se connecte à l'extranet et ne voit que ses propres dossiers.
 
 ### Tâche 26 – Héberger les bases de données internes
 
 - **Rôle** : 4 · **Exigences** : V6, Q1, Q4 · **Prérequis** : 06, 14 · **Durée** : 2 h 30
-- **Où** : VM SRV-BDD01, VLAN 20, `10.20.20.30`.
+- **Où** : VM `DB-01` (SRV-BDD01), VLAN 20, `10.20.20.20` selon le [plan M10](../livrables/M10-plan-reseau.md).
 - **À faire** :
   1. Installer le moteur de base requis par l'extranet. Créer deux bases : `extranet` et `comptabilite` (données fictives).
   2. Un compte par application, limité à sa base, et un compte d'administration nominatif. Écoute réseau limitée aux sources prévues et connexions chiffrées si le moteur le permet.
-  3. Règles pfSense : seul DMZ-WEB01 joint la base extranet, seul le VLAN 40 joint l'administration. Aucun accès depuis les postes.
+  3. Règles OPNsense : seul DMZ-WEB01 joint la base extranet, seul le VLAN 40 joint l'administration. Aucun accès depuis les postes.
   4. Écrire le script de sauvegarde cohérente (`pg_dump` ou `mysqldump`) appelé avant Restic (tâche 32).
 - **Fini quand** : une connexion depuis PC-WIN01 échoue, celle de l'extranet fonctionne, et le dump se restaure dans une base vide.
 
@@ -437,10 +437,10 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 28 – Mettre en place le proxy tracé
 
 - **Rôle** : 1 · **Exigences** : V7, R6, Q7 · **Prérequis** : 07, 14, 17 · **Durée** : 3 h
-- **Où** : selon l'ADR, une VM SRV-PRX01 (`10.20.20.40`) ou un paquet de pfSense.
+- **Où** : [ADR-0010](adr/ADR-0010-proxy.md) · VM `PRX-01` (SRV-PRX01) proposée en `10.20.20.41` sur le VLAN 20. Confirmer l’adresse avant création. `10.20.20.40` est réservée à `SUP-01`.
 - **À faire** :
   1. Installer le proxy. L'authentification par l'AD est un plus : elle permet de tracer l'utilisateur et pas seulement l'adresse.
-  2. Interdire sur pfSense la sortie web directe des postes : seul le proxy sort.
+  2. Interdire sur OPNsense la sortie web directe des postes : seul le proxy sort.
   3. Imposer le proxy aux postes par GPO (avec le rôle 2) et sur le poste Linux.
   4. Conserver les journaux d'accès et savoir y retrouver une visite (Q7). Ajouter un filtrage simple, par exemple une liste de domaines bloqués.
 - **Fini quand** : un poste navigue vers un site de l'Internet simulé, la trace (heure, poste ou utilisateur, URL) apparaît dans les journaux, et l'accès direct sans proxy échoue.
@@ -448,21 +448,21 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 29 – Déployer OpenVPN pour les télétravailleurs
 
 - **Rôle** : 1, avec 2 · **Exigences** : R5, Q3, Q4, Q10 (souhaitable) · **Prérequis** : 07, 14, 16 · **Durée** : 4 h
-- **Où** : pfSense, et VM EXT-TT01 sur l'Internet simulé.
+- **Où** : `FW-01` et `TEL-01` (EXT-TT01) sur l’Internet simulé. Voir l’[ADR-0011](adr/ADR-0011-authentification-vpn.md).
 - **À faire** :
-  1. Dans pfSense, déclarer l'AD comme serveur d'authentification LDAP (LDAPS, compte de service en lecture seule), limité au groupe `GG-VPN`.
-  2. Créer l'autorité et le serveur OpenVPN : réseau tunnel dédié (par exemple `10.20.70.0/24`), chiffrement moderne, certificat par utilisateur et identifiants AD.
+  1. Dans OPNsense, déclarer l'AD comme serveur d'authentification LDAP (LDAPS, compte de service en lecture seule), limité au groupe `GG-VPN`.
+  2. Coordonner avec la tâche 30 la création de l’autorité et des certificats LDAPS et VPN selon l’[ADR-0012](adr/ADR-0012-autorite-certification.md). Configurer le serveur OpenVPN avec un réseau de tunnel dédié (par exemple `10.20.70.0/24`), un chiffrement moderne, un certificat par utilisateur et les identifiants AD.
   3. Règles sur l'interface OpenVPN : accès au serveur de fichiers, à la messagerie et au DNS uniquement, aucun accès aux zones 40, 50 et 60.
-  4. Exporter le profil client (paquet `openvpn-client-export`) et l'installer sur EXT-TT01.
+  4. Installer le profil sur `TEL-01` avec le certificat nominatif et la clé privée locale. Si l’autorité est externe, vérifier que la procédure d’export ne requiert pas de copier les clés clientes sur le pare-feu.
   5. En option (Q10) : ajouter un second facteur (TOTP), avec son ADR.
-- **Fini quand** : depuis EXT-TT01, le télétravailleur ouvre ses dossiers et sa messagerie, mais ni l'interface de pfSense ni le Catalyst (scénario du §4.4). La connexion apparaît dans les journaux.
+- **Fini quand** : depuis EXT-TT01, le télétravailleur ouvre ses dossiers et sa messagerie, mais ni l'interface d'OPNsense ni le Catalyst (scénario du §4.4). La connexion apparaît dans les journaux.
 
 ### Tâche 30 – Chiffrer les échanges et déployer les certificats
 
 - **Rôle** : 2, avec tous · **Exigences** : Q4, Q6 · **Prérequis** : 07, 15 · **Durée** : 2 h, puis au fil des services
 - **À faire** :
   1. Mettre en place l'autorité de certification retenue et déployer son certificat racine sur les postes (GPO et magasin Linux).
-  2. Émettre les certificats de chaque service (pfSense, web, extranet, messagerie, Zabbix, OMV, rest-server, LDAPS du DC).
+  2. Émettre les certificats de chaque service (OPNsense, web, extranet, messagerie, Zabbix, OMV, rest-server, LDAPS du DC).
   3. Tenir un inventaire des certificats avec leur date d'expiration et l'alerte Zabbix associée : « certificat expiré » fait partie des incidents possibles.
 - **Fini quand** : aucun service n'est accessible en clair, avec les captures à l'appui. La vérification Wireshark est faite en tâche 37.
 
@@ -488,7 +488,7 @@ Ces tâches n'ont pas de prérequis technique :
   3. **Bases** (avec le rôle 4) : dump, puis Restic.
   4. **Messagerie** (avec le rôle 3) : export cohérent, puis Restic.
   5. **Postes Windows** si besoin : Restic avec `--use-fs-snapshot` (VSS).
-  6. **Configurations** : export de pfSense, du Catalyst et du routeur.
+  6. **Configurations** : export d'OPNsense, du Catalyst et du routeur.
   7. Planifier entre 20 h et 7 h (tâches planifiées Windows, timers systemd). Conserver les mots de passe des dépôts hors Git et une copie de récupération des clés.
   8. Programmer `restic check` et envoyer le résultat des sauvegardes à Zabbix.
   9. Restaurations à démontrer : un dossier supprimé, un compte AD supprimé (corbeille AD puis état système), une base.
@@ -497,10 +497,10 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 33 – Superviser avec Zabbix
 
 - **Rôle** : 5 · **Exigences** : V9, Q7, M4, M7 · **Prérequis** : 05 (ADR supervision accepté), 14 · **Durée** : 5 h
-- **Où** : VM SRV-SUP01, VLAN 20, `10.20.20.50`.
+- **Où** : VM `SUP-01` (SRV-SUP01), VLAN 20, `10.20.20.40` selon le [plan M10](../livrables/M10-plan-reseau.md).
 - **À faire** :
   1. Installer Zabbix 8.0 LTS, avec sa base et son interface en HTTPS. Comptes nominatifs, avec authentification LDAP si possible.
-  2. Installer l'agent 2 sur les serveurs Windows et Linux et sur les postes. Ajouter SNMPv3 pour le Catalyst, le routeur et pfSense.
+  2. Installer l'agent 2 sur les serveurs Windows et Linux et sur les postes. Ajouter SNMPv3 pour le Catalyst, le routeur et OPNsense.
   3. Sondes de service : HTTPS du site et de l'extranet, SMTP et IMAP, DNS, LDAP, rest-server, OpenVPN.
   4. Déclencheurs et alertes : service arrêté, disque plein, étendue DHCP presque pleine, certificat proche de l'expiration, comptes verrouillés en nombre, sauvegarde en échec. Notification par courriel vers une boîte de l'équipe informatique.
   5. Tableau de bord pour la soutenance : état des services, ressources, sessions VPN, durée des sauvegardes.
@@ -513,13 +513,13 @@ Ces tâches n'ont pas de prérequis technique :
 - **À faire** :
   1. Lister les journaux à garder : pare-feu, VPN, proxy, DC (ouvertures de session, verrouillages), web, messagerie, Samba.
   2. Fixer une durée de conservation et la justifier par le référentiel.
-  3. En option (Q9) : un serveur de journaux dédié, avec ADR (par exemple rsyslog en réception), qui reçoit syslog de pfSense, du Catalyst, du routeur et des serveurs Linux, et les événements Windows par un agent.
+  3. En option (Q9) : un serveur de journaux dédié, avec ADR (par exemple rsyslog en réception), qui reçoit syslog d'OPNsense, du Catalyst, du routeur et des serveurs Linux, et les événements Windows par un agent.
 - **Fini quand** : on retrouve en moins de 5 minutes la trace d'une connexion VPN, d'un échec de connexion AD et d'une visite web.
 
 ### Tâche 35 – Tenir l'inventaire des versions et des mises à jour
 
 - **Rôle** : 5, avec tous · **Exigences** : Q6 · **Prérequis** : au fil des installations · **Durée** : 1 h, puis au fil des installations
-- **À faire** : tenir un tableau avec chaque composant, sa version installée, sa date de fin de support, sa source (lien M2) et sa méthode de mise à jour (Windows Update, `apt`, paquets pfSense). Le compléter à chaque installation.
+- **À faire** : tenir un tableau avec chaque composant, sa version installée, sa date de fin de support, sa source (lien M2) et sa méthode de mise à jour (Windows Update, `apt`, mises à jour d'OPNsense). Le compléter à chaque installation.
 - **Fini quand** : chaque VM et chaque équipement figure dans le tableau, sans version hors support.
 
 ## Phase 7 – Exploitation, mesures, audit
@@ -535,7 +535,7 @@ Ces tâches n'ont pas de prérequis technique :
      - son départ (désactivation, puis suppression) ;
      - un changement de service ;
      - la réinitialisation d'un mot de passe ;
-     - la sauvegarde et la restauration de la configuration du Catalyst ou de pfSense ;
+     - la sauvegarde et la restauration de la configuration du Catalyst ou d'OPNsense ;
      - le contrôle des sauvegardes de la nuit.
   3. Créer le registre des interventions et des incidents : date, auteur, symptôme, cause, action, vérification.
 - **Fini quand** : chaque procédure a été jouée une fois, avec sa trace dans le registre.
@@ -558,10 +558,10 @@ Ces tâches n'ont pas de prérequis technique :
 - **À faire** :
   1. Prendre une mesure de référence, maquette au repos.
   2. Réaliser au moins deux tests de charge :
-     - débit à travers pfSense entre deux VLAN et dans le VPN (`iperf3`), car pfSense route tout et peut devenir le goulot ;
+     - débit à travers OPNsense entre deux VLAN et dans le VPN (`iperf3`), car OPNsense route tout et peut devenir le goulot ;
      - requêtes en nombre sur l'extranet (`ab` ou `wrk`) ;
      - copie de gros fichiers sur les partages.
-  3. Identifier le facteur limitant, optimiser (par exemple vCPU de pfSense, cache web, options de transfert), puis mesurer de nouveau.
+  3. Identifier le facteur limitant, optimiser (par exemple vCPU d'OPNsense, cache web, options de transfert), puis mesurer de nouveau.
   4. Vérifier avec les durées de la tâche 32 que les sauvegardes tiennent entre 20 h et 7 h. Faire une projection à +25 % d'utilisateurs.
 - **Fini quand** : le rapport présente les mesures avant et après, l'optimisation et la projection à trois ans.
 
@@ -642,4 +642,4 @@ Ces tâches n'ont pas de prérequis technique :
 | 5. Virtualisation, supervision, sauvegarde | 01, 05, 09, 11, 19, 31, 32, 33, 34, 35, 37, 41 | 14 |
 | Tous | 03, 04, 40, 43, 44 | — |
 
-Le rôle 5 pilote beaucoup de tâches, mais plusieurs sont courtes (19, 35) ou arrivent tard. Au début, quand le réseau bloque les autres, les rôles 2, 3 et 4 avancent en VM locale (tâches 15, 16, 22, 26) et le rôle 5 aide le rôle 1 sur pfSense.
+Le rôle 5 pilote beaucoup de tâches, mais plusieurs sont courtes (19, 35) ou arrivent tard. Au début, quand le réseau bloque les autres, les rôles 2, 3 et 4 avancent en VM locale (tâches 15, 16, 22, 26) et le rôle 5 aide le rôle 1 sur OPNsense.
