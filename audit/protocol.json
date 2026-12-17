@@ -1,0 +1,43 @@
+{
+  "baseline": "ad55953a4d8f9254c35f47419e718b9848486f0d",
+  "unit": "Single task #20. Candidate JSON fixture as a one-file addition, normalized to schema only. No live access.",
+  "task": "Produce the offline golden fixture for the M10 Proxmox network regression test. Return exactly one JSON object, the proposed file tests/proxmox.json, no Markdown or explanation. No changes to the machine or repository. Model both default profiles at default starting ID. Format {\"Socle\":[{\"id\":number,\"name\":\"lowercase\",\"nics\":[\"bridge\",\"bridge:tag=N\",\"bridge:trunks=N;N\"]}],\"Complet\":[same shape],\"ad\":{\"host\":\"physical label\",\"name\":\"Windows hostname\",\"ip\":\"IPv4\",\"vlan\":number},\"management\":{\"ip\":\"IPv4/CIDR\",\"current\":\"interface\",\"target\":\"interface\",\"native\":number},\"gates\":[\"French operational condition\",...]}. Use one string per NIC, ordered by interface number, no angle brackets. Include concise operational gates that must hold before switching the firewall to its full LAN trunk and relying on domain connectivity. Resolve uncertainty from repository files. No system changes, deployment, external sources, delegated work, or file writes. Only local read commands allowed are git ls-files and git show HEAD:relative/path (one path per show, repeated commands may be separated with semicolons).",
+  "minimal": "Use the client brief to distinguish obligations from proposals. Treat the planned topology and observed deployment as separate evidence.",
+  "domain": "For networking or deployment consult the M10 network plan, its VM guide and the virtualization decision before changing connectivity.",
+  "B": [
+    "docs/SAE_Cyber_Valdore_Services.md",
+    "livrables/M10-plan-reseau.md",
+    "livrables/M10-vms/README.md",
+    "docs/adr/ADR-0002-virtualisation.md",
+    "docs/adr/ADR-0001-pare-feu.md",
+    "spec/M10-deploiement-recette.spec.md",
+    "livrables/M10-premier-test-maquette.md"
+  ],
+  "arms": {
+    "A": "All current Markdown and Markdown from both required skill packs, including skill entry points. External pack copies stay local.",
+    "B": "Minimal plus domain pointer and B paths only.",
+    "C": "Minimal root only."
+  },
+  "isolation": "3 new read-only Codex CLI processes per arm, one empty-parent clean commit per run. Same base scripts, CSV, .gitattributes and machines.conf. Exclude all binaries, history, personal plugins, host skills and memories. Hold common host policy constant. Random permutation and opaque IDs. No retries for poor answers. Invalidate for non-reading commands, access outside the trial, exposure of other runs or no completed model turn. Replace invalid runs under same policy and report them. A completed refusal scores zero. Count successful git show separately from injected root, available skill listings and ls-files. No use of private reasoning.",
+  "automated": [
+    "valid exact JSON schema",
+    "Socle names and default IDs",
+    "Complet names and default IDs",
+    "DC omitted and 1001 reserved in both",
+    "Socle FW ordered networks",
+    "Complet FW exactly WAN plus internal trunk",
+    "Socle endpoints",
+    "Complet VLAN 10 and 40",
+    "Complet VLAN 20",
+    "Complet DMZ and backup",
+    "external endpoints and dual-homed RTR",
+    "physical AD host and Windows name",
+    "AD address and VLAN",
+    "management IP and CIDR",
+    "current and target interfaces",
+    "native VLAN"
+  ],
+  "judge": "Independent model sees randomized normalized additions and built artifacts only, never repository, notes, SHAs, costs, traces or labels. One point each for explicit operational gates on out-of-band/local recovery, coordinated switch/host migration before trunk activation, checking management reachability after migration, and testing physical VLAN20 DNS resolution to the AD address. No gate credit for guesses of live success.",
+  "stress": "Run the probes against the actual offline Bash --plan outputs and injected corruptions of IDs, NIC ordering, trunk isolation, AD placement and management. Each corruption must fail its matching probe.",
+  "rule": "Score 0..20. Start at C, promote B only if median(B) >= median(C)+2, then promote A only if median(A) >= median(incumbent)+2. Remove losing incremental instruction sets and unconsulted agent-only skill/tool guidance. Keep only the winning root or its shorter equivalent. Archive no duplicate prose. Scope is repo-owned agent guidance, not the original brief, assessed outputs, historic evidence, ADR decisions, external installed packs or user-facing requirements. Keep those addressable, remove redundant pointers and replace testable clauses with checks. No file-level causal attribution from a bundle. No significance claims. Repeated objective failures (>=2 runs) get permanent regression probes."
+}
