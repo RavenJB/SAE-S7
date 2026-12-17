@@ -21,6 +21,9 @@ case "$role" in
     RTR-01) [[ $# -eq 3 && $3 =~ ^[[:alnum:]_-]+$ && $3 != "$nic" ]] || usage ;;
     *) [[ $# -eq 2 ]] || usage ;;
 esac
+if [[ -x /usr/bin/pveversion || -x /usr/sbin/pveversion ]] || command -v pveversion >/dev/null 2>&1; then
+    fail 'Hôte Proxmox détecté. Exécute ce script dans la VM Debian depuis sa console.'
+fi
 [[ $EUID -eq 0 ]] || fail 'Exécute le script avec sudo depuis la console de la VM.'
 case "$(systemd-detect-virt --vm)" in
     oracle|vmware|kvm|qemu) ;;

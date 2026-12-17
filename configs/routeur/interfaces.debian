@@ -1,0 +1,12 @@
+# Dans RTR-01. Vérifier la correspondance des cartes par adresse MAC.
+# ens18 correspond au transit WAN, ens19 à l’Internet simulé.
+auto lo
+iface lo inet loopback
+
+auto ens18
+iface ens18 inet static
+    address 203.0.113.1/29
+
+auto ens19
+iface ens19 inet static
+    address 198.51.100.1/24

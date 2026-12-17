@@ -1,6 +1,6 @@
 # M2 – Constituer un dossier documentaire
 
-Première version du 26 novembre 2026, mise à jour le 27 novembre 2026 à partir de la [fiche du premier test M10](M10-premier-test-maquette.md).
+Première version du 26 novembre 2026, complétée le 27 novembre pour le [premier test M10](M10-premier-test-maquette.md) et le 17 décembre pour le [référentiel de sécurité M8](../docs/securite/README.md).
 
 Ce dossier rassemble les sources utilisées pour le [comparatif M3](M3-choix-solutions.md) et la préparation de la maquette.
 
@@ -60,6 +60,12 @@ R10. Microsoft Learn, « Best practices for securing Active Directory », applic
 R11. ANSSI, « Recommandations pour l’administration sécurisée des SI reposant sur AD », publié le 18 octobre 2023, consulté le 26 novembre 2026. Lien : https://messervices.cyber.gouv.fr/guides/recommandations-pour-ladministration-securisee-des-si-reposant-sur-ad. Fiabilité : recommandation de l’autorité nationale française. Apport : cloisonnement et administration sécurisée des environnements Active Directory ; référence centrale pour R1/Q1/Q3/T4.
 
 R12. ANSSI, « Guide d’hygiène informatique – renforcer la sécurité de son SI en 42 mesures », publié en 2017, consulté le 26 novembre 2026. Lien : https://messervices.cyber.gouv.fr/guides/guide-dhygiene-informatique. Fiabilité : référentiel public reconnu, à lire en tenant compte de sa date et des versions actuelles des produits. Apport : socle de mesures de sécurité pour postes, comptes, mises à jour, sauvegardes, journaux et réseaux ; T4 et exigences Q1 à Q8.
+
+R33. ANSSI, [Recommandations relatives à l’authentification multifacteur et aux mots de passe](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-authentification_multifacteur_et_mots_de_passe.pdf), ANSSI-PG-078 du 8 octobre 2021, consulté le 17 décembre 2026. Ce guide officiel précise les recommandations sur les facteurs distincts, la limitation des tentatives et les règles adaptées aux comptes privilégiés (Q4, Q5, Q10).
+
+R34. ANSSI, [Sauvegarde des systèmes d’information](https://messervices.cyber.gouv.fr/guides/sauvegarde-des-systemes-dinformation), fiche officielle v1.1 de décembre 2023, consultée le 17 décembre 2026. Elle distingue l’indépendance des sauvegardes, les copies hors ligne et les essais de restauration. Ces trois points permettent d’évaluer les limites du dépôt proposé pour Q8.
+
+R35. Center for Internet Security, [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks), catalogues officiels [Debian Linux](https://www.cisecurity.org/benchmark/debian_linux) et [Microsoft Windows Server](https://www.cisecurity.org/benchmark/microsoft_windows_server), consultés le 17 décembre 2026. Les profils sont publiés par produit et version. L’[ADR-0009](../docs/adr/ADR-0009-referentiel-securite.md) précise leur usage complémentaire pour le durcissement et la vérification des corrections (T4, M8).
 
 ## Stockage et sauvegardes
 

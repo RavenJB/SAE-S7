@@ -56,11 +56,11 @@ Critères et poids : adéquation à une maquette multi-VM 20 ; isolation et flex
 | Compatibilité avec un serveur dédié d’école | 10 | 5 | 2 | 2 |
 | Total pondéré / 5 | 100 | 4,65 | 3,90 | 3,90 |
 
-Décision proposée : Proxmox VE si l’équipe enseignante fournit un serveur dédié et autorise son administration. Ses ponts Linux, VLAN 802.1Q et sauvegardes conviennent à une maquette avec plusieurs zones et des équipements physiques. Sur poste de travail, VirtualBox et VMware Workstation Pro sont à égalité. Évaluer VirtualBox en premier pour ses notes de ressources et de simplicité, puis vérifier le passage du trunk jusqu’au Catalyst. VMware obtient une meilleure note d’isolation et de VLAN et reste candidat si le raccordement impose de revoir le choix.
+Le 11 décembre 2026, l’équipe a retenu Proxmox VE sur le rig `1476`. Ses ponts Linux, ses VLAN 802.1Q et ses sauvegardes permettent de gérer plusieurs zones sur un hôte dédié. Le contrôleur de domaine reste sur le serveur physique `serveur-34`. [Décision de virtualisation](../docs/adr/ADR-0002-virtualisation.md)
 
-Solutions écartées : aucune exclusion définitive ; le score Proxmox dépend de la disponibilité de l’hôte. Cette décision est donc conditionnelle et ne doit pas être présentée comme confirmée tant que l’affectation des ressources scolaires n’est pas connue.
+Pour les essais sur poste, VirtualBox et VMware Workstation Pro restent à égalité. VirtualBox obtient de meilleures notes de simplicité et de ressources, VMware de meilleures notes d’isolation et de prise en charge des VLAN.
 
-À vérifier : compatibilité du serveur fourni, accès console, nombre de NIC physiques, mode de passage des VLAN, capacité RAM/CPU/disque et possibilité de relier un bridge à l’infrastructure Cisco sans connecter la maquette à un réseau non autorisé.
+La [configuration du rig](https://github.com/RavenJB/SAE-S7/pull/36) indique 16 Go de RAM et 66 Go de stockage LVM-Thin pour les disques virtuels. Limiter les démarrages aux services du scénario et suivre l’espace réellement consommé. La liaison avec le Catalyst et l’accès à l’annuaire restent à vérifier dans [#29](https://github.com/RavenJB/SAE-S7/issues/29).
 
 ## Choix 3 – NAS et sauvegarde : TrueNAS CE, OpenMediaVault avec Restic, Debian avec Restic
 
@@ -269,7 +269,7 @@ Ce schéma est une proposition d’étude, pas un plan de configuration : les in
 ## Résumé des choix proposés
 
 - [Pare-feu](../docs/adr/ADR-0001-pare-feu.md) — Évaluer pfSense CE en premier, puis OPNsense si besoin.
-- [Virtualisation](../docs/adr/ADR-0002-virtualisation.md) — Proxmox VE si l’école fournit un hôte dédié, VirtualBox en premier essai sur poste.
+- [Virtualisation](../docs/adr/ADR-0002-virtualisation.md) — Proxmox VE sur le rig `1476`, VirtualBox et VMware Workstation Pro pour les essais locaux.
 - [NAS et sauvegarde](../docs/adr/ADR-0003-nas-sauvegarde.md) — OpenMediaVault avec Restic et rest-server en mode append-only.
 - [Supervision](../docs/adr/ADR-0004-supervision.md) — Zabbix 8.0 LTS.
 - [Messagerie](../docs/adr/ADR-0005-messagerie.md) — Évaluer Modoboa en premier, puis arbitrer après mise à jour de la comparaison et essai LDAP.
