@@ -1,6 +1,6 @@
 # Préparer les VM d’essai du SAE
 
-Le profil `Socle` prépare le premier essai isolé de quatre VM. Le profil `Complet` ajoute les rôles nécessaires pour répéter l’intégration sur un seul hôte. Les adresses suivent le [plan réseau d’intégration](../M10-plan-reseau.md) et la [maquette Packet Tracer](../Valdore-Services.pkt). Les choix pfSense CE, OpenMediaVault avec Restic, Modoboa et Zabbix restent les propositions M3. [Premier test M10](../M10-premier-test-maquette.md) · [Choix M3](../M3-choix-solutions.md)
+Le profil `Socle` prépare le premier essai isolé de quatre VM. Le profil `Complet` ajoute les rôles nécessaires pour répéter l’intégration sur un seul hôte. Les adresses suivent le [plan réseau d’intégration](../M10-plan-reseau.md) et la [maquette Packet Tracer](../Valdore-Services.pkt). Le pare-feu utilise OPNsense, retenu dans l’[ADR-0001](../../docs/adr/ADR-0001-pare-feu.md). Les choix OpenMediaVault avec Restic, Modoboa et Zabbix restent les propositions M3. [Premier test M10](../M10-premier-test-maquette.md) · [Choix M3](../M3-choix-solutions.md)
 
 Les scripts sont rangés dans [`powershell/`](powershell/) et [`bash/`](bash/). Les deux scripts de création lisent le même inventaire, [`machines.conf`](machines.conf), à la racine du pack.
 
@@ -18,7 +18,7 @@ Démarre `FW-01`. Associe ses cartes WAN, ADM, UTIL et SRV par adresse MAC et co
 sudo bash Configurer-Linux.sh ADM-01 ens18
 ```
 
-Depuis `ADM-01`, ouvre `https://10.20.40.1`, puis configure le DHCP et les règles de filtrage. Suis les étapes de la [fiche pfSense](pfSense-CE.md#dhcp-et-filtrage-du-premier-test).
+Depuis `ADM-01`, ouvre `https://10.20.40.1`, puis configure le DHCP et les règles de filtrage. Suis les étapes de la [fiche OPNsense](OPNsense.md#règles-de-filtrage).
 
 ### 2. Contrôleur de domaine
 
@@ -65,7 +65,7 @@ bash ./bash/Creer-VMs-VMware.sh --profil Socle \
   --iso Server 'C:/ISO/WindowsServer.iso' \
   --iso Windows 'C:/ISO/Windows11.iso' \
   --iso Debian 'C:/ISO/Debian.iso' \
-  --iso PareFeu 'C:/ISO/pfSense.iso'
+  --iso PareFeu 'C:/ISO/OPNsense.iso'
 ```
 
 Les disques VMDK s’allouent à la demande. Les fichiers sont créés dans `~/Documents/Virtual Machines` par défaut. Utiliser `--dossier` pour un autre emplacement ou `--vdiskmanager` si VMware a été installé ailleurs. Ouvrir les `.vmx` dans Workstation via **File → Open**. Les options `--iso` sont facultatives. Ajouter le lecteur et son ISO depuis les paramètres matériels pour les VM créées sans image. Une relance avec `--profil Complet` ajoute les machines manquantes et conserve les VM déjà créées. Ajouter les cartes `BAK` et `GEST` à un pare-feu déjà créé avec `Socle`, puis les configurer. [Formats de disques VMware](https://knowledge.broadcom.com/external/article/302738/changing-a-monolithic-disk-to-a-split-di.html)
@@ -78,7 +78,7 @@ Une fois les VM installées sur VMware ou VirtualBox, reprends la [configuration
 
 ## Préparer les autres VM
 
-Le profil `Complet` relie les VM par segments isolés. Sur Proxmox, utiliser l’[inventaire](machines.conf) pour les ressources des VM et le [plan réseau](../M10-plan-reseau.md#raccordement) pour raccorder les cartes par VLAN. Pour le pare-feu, suivre la [fiche d’intégration](pfSense-CE.md#intégrer-les-autres-vlan) pour la carte WAN et le trunk. Une fois le VLAN 60 prêt, ajouter `--integration` à la commande de configuration d’`ADM-01` pour lui donner sa passerelle et le DNS interne.
+Le profil `Complet` relie les VM par segments isolés. Sur Proxmox, utiliser l’[inventaire](machines.conf) pour les ressources des VM et le [plan réseau](../M10-plan-reseau.md#raccordement) pour raccorder les cartes par VLAN. Pour le pare-feu, suivre la [fiche OPNsense](OPNsense.md#créer-la-vm) pour la carte WAN et le trunk. Une fois le VLAN 60 prêt, ajouter `--integration` à la commande de configuration d’`ADM-01` pour lui donner sa passerelle et le DNS interne.
 
 Les 16 VM du profil `Complet` totalisent 37 Gio de RAM. Sur un hôte de 32 Go, démarrer les VM requises pour le scénario en cours.
 
