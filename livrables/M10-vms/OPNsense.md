@@ -78,6 +78,8 @@ Créer les alias dans **Firewall ‣ Aliases**. Les règles restent lisibles et 
 | `AD_UDP` | Port | `53`, `88`, `123`, `389`, `464` |
 | `MAIL_CLIENT` | Port | `443`, `587`, `993` |
 | `ZABBIX_AGENT` | Port | `10050` |
+| `PORTS_ADMIN` | Port | `22`, `443`, `3389` |
+| `PORTS_ADMIN_GEST` | Port | `22`, `443`, `8006` |
 
 Les ports AD suivent la [liste Microsoft](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/config-firewall-for-ad-domains-and-trusts). `ZABBIX_AGENT` correspond au port par défaut de l’agent Zabbix ([ADR-0004](../../docs/adr/ADR-0004-supervision.md)).
 
@@ -90,8 +92,8 @@ Les flux en service dès la tâche 14 sont actifs. Les autres règles sont cré�
 | # | Interface | Action | Source | Destination | Protocole et port | État |
 | --- | --- | --- | --- | --- | --- | --- |
 | A1 | `LAN` | Autoriser | `ADM_01` | `LAN address` | TCP `443` | Actif |
-| A2 | `LAN` | Autoriser | `ADM_01` | `GEST net` | TCP `22`, `443`, `8006` | Actif |
-| A3 | `LAN` | Autoriser | `ADM_01` | `RESEAUX_INTERNES` | TCP `22`, `443`, `3389` | Actif |
+| A2 | `LAN` | Autoriser | `ADM_01` | `GEST net` | TCP `PORTS_ADMIN_GEST` | Actif |
+| A3 | `LAN` | Autoriser | `ADM_01` | `RESEAUX_INTERNES` | TCP `PORTS_ADMIN` | Actif |
 | A4 | `LAN` | Autoriser | `ADM net` | `DC_01` | TCP `AD_TCP`, UDP `AD_UDP` | Actif |
 | U1 | `UTIL` | Bloquer et journaliser | `UTIL net` | `This Firewall` | tous | Actif |
 | U2 | `UTIL` | Autoriser | `UTIL net` | `DC_01` | TCP `AD_TCP`, UDP `AD_UDP` | Actif |
@@ -148,6 +150,27 @@ Le journal en direct se trouve dans **Firewall ‣ Log Files ‣ Live View**. Po
    ```
 
 3. Relire le fichier produit, puis le commiter. Le script remplace les mots de passe, les clés privées, les clés OpenVPN, les clés d’API et les secrets par `[EXPURGÉ]`. Il refuse d’écrire la sortie si un motif de secret reste visible. [Configuration versionnée](../../configs/opnsense/README.md)
+
+## Mise en service du 17 décembre 2026
+
+`FW-01` est la VM 105 du rig. Sa configuration expurgée est versionnée dans [`configs/opnsense/config-fw-01.xml`](../../configs/opnsense/config-fw-01.xml).
+
+| Élément | État |
+| --- | --- |
+| Interfaces | `WAN`, `LAN` (VLAN 40), `UTIL` (10), `SRV` (20), `DMZ` (30) et `BAK` (50) en service. `RTR-01` voit le WAN et `FW-01` joint `DC-01`. |
+| VLAN 60 (`GEST`) et règle G1 | En attente du passage de la gestion Proxmox sur `vmbr0.60` et du trunk en VLAN natif 999. |
+| Règles | 18 règles créées. U4, S2, D3 et la règle OpenVPN du WAN sont désactivées jusqu’à la mise en service de leur service. U3, U5, S3, D1 et D4 ne sont pas créées : leur port reste à fixer dans la tâche du service. |
+| NAT | Source NAT automatique. Les redirections vers la DMZ restent à créer avec leurs services. |
+| DHCP | Dnsmasq sert `UTIL`. Ses règles automatiques passent avant la règle U1. |
+| Nom et DNS | `fw-01.ad.valdore-services.fr`, résolveur `10.20.20.10`. |
+| Certificat de l’interface web | Régénéré le 17 décembre. Empreinte SHA-256 commençant par `4C:84:10:D1`. |
+
+Mesures provisoires à lever :
+
+- `ADM-01` n’existe pas encore. L’administration passe par une adresse temporaire de Proxmox sur le VLAN 40 (`10.20.40.29`, non enregistrée, perdue au redémarrage), avec un tunnel SSH vers `https://localhost:8443`. La règle anti-verrouillage reste donc active. La désactiver après la création d’`ADM-01` et le test de la règle A1.
+- SSH est ouvert sur le LAN, par clé uniquement, pour le compte nominatif de configuration. Le sudo sans mot de passe pour `wheel, admins` est provisoire. Remettre **Sudo** sur « Ask password » et retirer la clé de configuration à la fin de la tâche.
+
+Lors de la création des VLAN, la reconfiguration des seules nouvelles interfaces a retiré l’adresse du LAN. Un redémarrage de la VM a tout rétabli. Après la création de VLAN hors de l’interface web, redémarrer `FW-01` ou appliquer chaque interface depuis **Interfaces ‣ Assignments**.
 
 ## Recette
 

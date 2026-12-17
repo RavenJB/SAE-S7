@@ -5,9 +5,10 @@
 .DESCRIPTION
     Remplace par [EXPURGÉ] le texte des éléments qui portent un secret : mots de passe
     et hashes, clés privées des certificats, clés OpenVPN et WireGuard, clés partagées
-    IPsec, clés d'API, graines OTP, clés SSH autorisées et communautés SNMP.
-    Après le remplacement, le script cherche les motifs de secret restants (bloc PEM
-    privé, hash crypt) et refuse d'écrire la sortie s'il en trouve un.
+    IPsec, clés d'API, graines OTP, clés SSH autorisées, communautés SNMP et
+    adresses e-mail des comptes. Après le remplacement, le script cherche les motifs
+    restants (bloc PEM privé, en clair ou en base64, hash crypt, adresse e-mail) et
+    refuse d'écrire la sortie s'il en trouve un.
     Compatible avec Windows PowerShell 5.1 et PowerShell 7.
 
 .EXAMPLE
@@ -32,13 +33,24 @@ $NomsSecrets = @(
     'key', 'tls', 'tls_key', 'tlsauth', 'shared_key', 'static_key',
     'psk', 'pre-shared-key', 'presharedkey', 'pre_shared_key', 'secret', 'radius_secret',
     'apikeys', 'otp_seed', 'authorizedkeys',
-    'rocommunity', 'rwcommunity', 'community'
+    'rocommunity', 'rwcommunity', 'community',
+    # Données personnelles : adresse e-mail des comptes et destinataire des alertes Monit.
+    'email', 'recipient'
 )
 
 # Motifs qui ne doivent plus apparaître dans la sortie.
 $MotifsInterdits = @(
     '-----BEGIN [A-Z ]*PRIVATE KEY-----',
     '-----BEGIN OpenVPN Static key',
+    # Mêmes en-têtes encodés en base64, forme utilisée par OPNsense pour les certificats.
+    'LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0t',
+    'LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0t',
+    'LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS0tLS0t',
+    'LS0tLS1CRUdJTiBPUEVOU1NIIFBSSVZBVEUgS0VZLS0t',
+    'LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVktLS0t',
+    'LS0tLS1CRUdJTiBPcGVuVlBOIFN0YXRpYyBrZXkgVjEtLS0t',
+    # Adresse e-mail restée dans un champ non prévu.
+    '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',
     '\$2[aby]\$\d{2}\$',
     '\$[156]\$[^<\s]{4,}\$'
 )
