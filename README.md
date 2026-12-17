@@ -7,7 +7,7 @@ Les [décisions d’architecture](docs/adr/README.md) suivent le skill [architec
 
 Le [plan de maquette et de test](docs/maquette-et-tests.md) décrit l’environnement commun, les essais locaux et les points à valider avant le développement.
 
-`serveur-34` (nom Windows `Serv2K-25-HP`) héberge Active Directory et le DNS interne du domaine `ad.valdore-services.fr`. Les autres composants de la maquette seront déployés et testés sur le rig n° `1476`, fourni par l’école et réservé à l’équipe.
+`serveur-34` (nom Windows `Serv2K-25-HP`) héberge Active Directory et le DNS interne du domaine `ad.valdore-services.fr`. Le rig `1476` héberge les VM sous Proxmox VE. Le [guide M10](livrables/M10-vms/README.md#démarrage-rapide-sur-proxmox) décrit les profils, les VLAN et les contrôles avant création.
 
 ## Livrables des missions
 

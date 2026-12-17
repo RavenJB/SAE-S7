@@ -5,7 +5,7 @@ Les ADR documentent les décisions de la maquette Valdoré Services. Les choix d
 | ADR | Proposition | Statut | Date de proposition |
 | --- | --- | --- | --- |
 | [0001 – Pare-feu](ADR-0001-pare-feu.md) | Évaluer pfSense CE en premier, avec OPNsense en alternative. | Proposé | 2026-11-26 |
-| [0002 – Virtualisation](ADR-0002-virtualisation.md) | Proxmox VE si l’école fournit un hôte dédié, VirtualBox en premier essai sur poste. | Proposé | 2026-11-26 |
+| [0002 – Virtualisation](ADR-0002-virtualisation.md) | Proxmox VE sur le rig `1476`, annuaire sur `serveur-34`. | Accepté le 2026-12-11 | 2026-11-26 |
 | [0003 – NAS et sauvegarde](ADR-0003-nas-sauvegarde.md) | OpenMediaVault avec Restic et rest-server en mode append-only. | Proposé | 2026-11-26 |
 | [0004 – Supervision](ADR-0004-supervision.md) | Zabbix 8.0 LTS. | Proposé | 2026-11-26 |
 | [0005 – Messagerie](ADR-0005-messagerie.md) | Évaluer Modoboa en premier après mise à jour de la comparaison. | Proposé | 2026-11-26 |
