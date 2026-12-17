@@ -5,7 +5,7 @@ Ce dossier contient la configuration expurgée de `FW-01` ([tâche 14](https://g
 | Fichier | Contenu |
 | --- | --- |
 | [`Expurger-ConfigOpnsense.ps1`](Expurger-ConfigOpnsense.ps1) | Remplace les secrets d’un export `config.xml` par `[EXPURGÉ]` |
-| `config-fw-01.xml` | Configuration expurgée, ajoutée après le déploiement |
+| [`config-fw-01.xml`](config-fw-01.xml) | Configuration expurgée de `FW-01`, export du 17 décembre 2026 |
 
 ## Versionner une configuration
 
@@ -18,6 +18,6 @@ Ce dossier contient la configuration expurgée de `FW-01` ([tâche 14](https://g
 
 3. Relire le fichier produit, puis le commiter avec le numéro du ticket.
 
-Le script remplace le contenu des éléments qui portent un secret. Il couvre les mots de passe et leurs hashes, les clés privées des certificats, les clés OpenVPN et WireGuard, les clés partagées, les clés d’API, les graines OTP, les clés SSH autorisées et les communautés SNMP. Les noms d’éléments viennent des modèles d’OPNsense 26.7 ([opnsense/core](https://github.com/opnsense/core/tree/stable/26.7/src/opnsense/mvc/app/models/OPNsense)). Une fois les éléments remplacés, le script cherche les blocs de clé privée et les hashes de mots de passe restants. S’il en trouve, il n’écrit rien et indique le motif à traiter. Il refuse aussi un fichier dont la racine n’est pas `<opnsense>`.
+Le script remplace le contenu des éléments qui portent un secret. Il couvre les mots de passe et leurs hashes, les clés privées des certificats, les clés OpenVPN et WireGuard, les clés partagées, les clés d’API, les graines OTP, les clés SSH autorisées, les communautés SNMP et les adresses e-mail des comptes et des alertes. Les noms d’éléments viennent des modèles d’OPNsense 26.7 ([opnsense/core](https://github.com/opnsense/core/tree/stable/26.7/src/opnsense/mvc/app/models/OPNsense)). Une fois les éléments remplacés, le script cherche les blocs de clé privée restants, en clair ou encodés en base64 comme dans les certificats d’OPNsense, ainsi que les hashes de mots de passe et les adresses e-mail. S’il en trouve, il n’écrit rien et indique le motif à traiter. Il refuse aussi un fichier dont la racine n’est pas `<opnsense>`.
 
 Une configuration expurgée ne se restaure pas telle quelle. Pour reconstruire `FW-01`, restaurer l’export brut conservé hors du dépôt, ou suivre la fiche OPNsense en ressaisissant les secrets.
