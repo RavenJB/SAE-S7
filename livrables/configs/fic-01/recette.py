@@ -36,6 +36,27 @@ def session():
     return identite[1].lower()
 
 
+def essayer_ecriture(partage, prefixe, local, contenu):
+    """Créer un essai distinct du témoin, le modifier et relire le résultat."""
+    essai = prefixe + "essai-" + secrets.token_hex(12) + ".txt"
+    envoi = f'put "{local}" {essai}'
+    local.write_bytes(contenu)
+    if not smb(partage, envoi):
+        return False
+    try:
+        modifie = contenu + b"modification\n"
+        local.write_bytes(modifie)
+        if not smb(partage, envoi):
+            raise SystemExit(f"Modification refusée dans {partage}/{prefixe}")
+        local.write_bytes(b"")
+        if not smb(partage, f'get {essai} "{local}"') or local.read_bytes() != modifie:
+            raise SystemExit(f"Relecture incorrecte dans {partage}/{prefixe}")
+        return True
+    finally:
+        if not smb(partage, "del " + essai):
+            raise SystemExit(f"Retrait impossible de {partage}/{essai}")
+
+
 def tester(args, local):
     table = io.StringIO()
     matrice(salaries(args.csv), table)
@@ -65,11 +86,7 @@ def tester(args, local):
         lecture = smb(partage, f'get {temoin} "{local}"')
         if lecture and local.read_bytes() != contenu:
             raise SystemExit(f"Contenu du témoin inattendu dans {dossier}")
-        essai = prefixe + "essai-" + secrets.token_hex(12) + ".txt"
-        local.write_bytes(contenu)
-        ecriture = smb(partage, f'put "{local}" {essai}')
-        if ecriture and not smb(partage, "del " + essai):
-            raise SystemExit(f"Retrait de l'essai impossible dans {dossier}")
+        ecriture = essayer_ecriture(partage, prefixe, local, contenu)
         conforme = (lecture, ecriture) == (attendu != "-", attendu == "RW")
         erreurs += not conforme
         print(login, dossier, attendu, int(lecture), int(ecriture),

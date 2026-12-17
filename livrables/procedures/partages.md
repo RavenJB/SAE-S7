@@ -98,19 +98,34 @@ Sur un poste de préparation connecté, hors du rig, réunir dans un même ISO l
 - Dans `kit/`, copier les fichiers de [configuration](../configs/fic-01/) et [comptes-fictifs.csv](../../scripts/ad/comptes-fictifs.csv). Ne transférer aucun secret.
 - Dans `debian/` et `debian-security/`, conserver la structure des miroirs Debian amd64 pour `trixie` et `trixie-security`. Inclure `dists/<suite>/InRelease`, l'index non compressé `main/binary-amd64/Packages` sous cette suite et les paquets avec leurs chemins `pool/`. Résoudre les dépendances des paquets de [preparer.sh](../configs/fic-01/preparer.sh) et de `krb5-locales` avec APT et `--no-install-recommends`. Vérifier aussi la résolution depuis l’état d’une installation netinst avec les utilitaires standard. Un état vide peut omettre des mises à jour requises par les paquets déjà installés. Utiliser Rock Ridge pour conserver les chemins. Renouveler les index et les paquets si la signature ou la date de validité ne convient plus.
 
-Utiliser la version `fic-01-samba-45-v2.iso` du 17 décembre (135 paquets). Son index de sécurité expire le **24 décembre 2026 à 12 h 38 UTC**. Laisser APT contrôler les signatures et les empreintes. Monter le média en lecture seule sur la VM. Dans un shell administrateur de **fic-01** uniquement, exécuter les blocs dans l'ordre et s'arrêter au premier échec.
+Pour une nouvelle installation, reconstruire le kit avec les scripts du dépôt et des index valides. L’ISO `fic-01-samba-45-v2.iso` du 17 décembre (135 paquets) reste la référence du déploiement initial. Son index de sécurité expire le **24 décembre 2026 à 12 h 38 UTC**. Cette ISO précède les corrections de préparation et de recette ainsi que le réglage NTP. Calculer le SHA-256 du nouveau média et le vérifier à l’import dans Proxmox. Laisser APT contrôler les signatures et les empreintes.
+
+Insérer le kit dans le lecteur `ide2` de la VM démarrée sur disque. Dans un shell administrateur de **fic-01** uniquement, exécuter les blocs dans l'ordre et s'arrêter au premier échec.
 
 ```bash
 mkdir -p /mnt/fic
-mount -o ro /dev/sr0 /mnt/fic
+mount -o ro,nosuid,nodev /dev/sr0 /mnt/fic
 bash /mnt/fic/kit/preparer.sh
+umount /mnt/fic
 ```
+
+Éjecter le kit dans Proxmox. Conserver le lecteur vide jusqu’au contrôle avant publication.
 
 Le script réserve la première installation à une VM vierge. Il sauvegarde `/etc` et la liste des paquets dans `/root/avant-fic-01`, masque les services Samba, installe les paquets depuis le média et vérifie la configuration. Les archives restent sur la VM avec accès administrateur uniquement. Les conserver dans le stockage de sauvegarde protégé avant toute nouvelle intervention.
 
 ### Contrôler l’heure avant la jonction
 
-Sur une nouvelle installation de FIC-01, comparer la configuration NTP à [20-valdore.conf](../configs/fic-01/20-valdore.conf). L’ISO v2 précède ce correctif. Si le contrôleur du rig présente toujours la même dispersion et que le journal confirme le rejet, sauvegarder la configuration et placer le fichier dans `/etc/systemd/timesyncd.conf.d/20-valdore.conf` avant de redémarrer `systemd-timesyncd`. Ne pas étendre ce réglage aux autres machines.
+Sur une VM neuve, désigner d’abord le contrôleur comme source de temps interne. Pour reproduire la configuration hors ligne, saisir les lignes suivantes. Si le fichier existe déjà, conserver une sauvegarde et examiner son contenu avant toute modification.
+
+```bash
+conf=/etc/systemd/timesyncd.conf.d/20-valdore.conf
+mkdir -p /etc/systemd/timesyncd.conf.d
+( set -C; printf '%s\n' '[Time]' 'NTP=10.20.20.10' 'FallbackNTP=' > "$conf" )
+systemctl enable --now systemd-timesyncd
+systemctl restart systemd-timesyncd
+```
+
+Consulter le journal et attendre la réponse du contrôleur. Si le journal confirme le même rejet pour distance excessive et que la dispersion annoncée sur le rig est toujours proche de 10 s, sauvegarder le fichier, ajouter `RootDistanceMaxSec=12s` dans `[Time]` comme dans [20-valdore.conf](../configs/fic-01/20-valdore.conf), puis relancer `systemctl restart systemd-timesyncd` et refaire les contrôles. Réserver ce réglage à FIC-01.
 
 ```bash
 systemctl is-enabled systemd-timesyncd
@@ -154,7 +169,7 @@ testparm -s
 
 ### Contrôle avant publication
 
-Vérifier la jonction et les droits des dossiers existants avec `net ads testjoin`, `wbinfo -t` et `python3 partages.py verifier comptes-fictifs.csv` depuis `/root/fic-01`. Contrôler ensuite les appartenances effectives aux groupes avec [controle-local.py](../configs/fic-01/controle-local.py). Ce script complète le kit v2. Le média `fic-01-controle-45.iso` contient ce seul fichier. Comparer les empreintes SHA-256 avant exécution.
+Vérifier la jonction et les droits des dossiers existants avec `net ads testjoin`, `wbinfo -t` et `python3 partages.py verifier comptes-fictifs.csv` depuis `/root/fic-01`. Contrôler ensuite les appartenances effectives aux groupes avec [controle-local.py](../configs/fic-01/controle-local.py). Dans Proxmox, insérer dans `ide2` le média `fic-01-controle-45.iso` qui contient ce seul fichier. Vérifier les deux empreintes SHA-256 avant exécution.
 
 | Fichier | SHA-256 |
 | --- | --- |
@@ -164,8 +179,12 @@ Vérifier la jonction et les droits des dossiers existants avec `net ads testjoi
 ```bash
 cd /root/fic-01
 mount -o ro,nosuid,nodev,noexec /dev/sr0 /mnt/fic
-sha256sum /mnt/fic/controle-local.py
-# Après vérification de l’empreinte du script
+sha256sum /dev/sr0 /mnt/fic/controle-local.py
+```
+
+Si les deux empreintes correspondent au tableau, exécuter le contrôle et relever son résultat avant de démonter le disque.
+
+```bash
 python3 -B - < /mnt/fic/controle-local.py
 umount /mnt/fic
 ```
@@ -177,7 +196,8 @@ Pour chaque compte, un processus distinct prend les groupes et les identifiants 
 ```bash
 systemctl unmask smbd.service
 systemctl enable --now smbd.service
-systemctl is-active smbd winbind rsyslog
+systemctl is-active smbd && systemctl is-active winbind && systemctl is-active rsyslog
+ss -lntp 'sport = :445'
 ```
 
 L'initialisation résout tous les comptes et groupes avant de créer les dossiers. Elle refuse de remplacer `/srv/samba`. Pour une installation existante, utiliser uniquement `verifier`. Les 31 dossiers contrôlés comprennent les deux parents `Personnels` et `Projets`, qui interdisent la création de dossiers à leur racine. Laisser `nmbd` masqué. Les clients utilisent le nom DNS et TCP 445.
@@ -193,7 +213,35 @@ L'initialisation résout tous les comptes et groupes avant de créer les dossier
 
 **Matrice.** Les cellules de [droits-attendus.csv](../configs/fic-01/droits-attendus.csv) indiquent `RW` pour lecture et écriture, `RO` pour lecture seule et `-` pour refus. Pour la régénérer depuis la racine du dépôt, exécuter `python3 livrables/configs/fic-01/partages.py matrice scripts/ad/comptes-fictifs.csv`. Les comptes de service et d'administration servent de contrôles négatifs. Ne pas ouvrir de session interactive avec ces comptes sur les postes.
 
-**Linux.** Depuis `LINUX-01` (tâche 21), utiliser le nom complet et un ticket Kerberos de l'utilisateur fictif. Copier le répertoire `kit` sur le poste, installer `smbclient`, `krb5-user` et Python 3. Dans ce répertoire, choisir une seule fois un identifiant inédit pour toute la séance avec `python3 -c 'import secrets; print(secrets.token_hex(8))'`. Conserver cet identifiant entre les sessions.
+### Préparer une arrivée pour la recette 01
+
+Procéder avec le responsable de l’annuaire sur la maquette. Vérifier que le compte fictif choisi est libre. L’exemple ci-dessous utilise `alix.recette`. Sauvegarder les configurations et les ACL avant intervention. Le cas suivant est à exécuter lors de la recette.
+
+**Annuaire.** Copier le CSV de référence sous le nom `recette.csv` et y ajouter la ligne `Alix;Recette;Communication;;Non`. Garder les 20 lignes d’origine. Appliquer la [procédure AD](ad.md) avec `-Csv .\recette.csv` après contrôle du plan et des appartenances. Vérifier que le seul salarié ajouté rejoint le service Communication.
+
+**Serveur.** Transférer cette même copie sans secret sur FIC-01 dans `/root/fic-01/recette.csv` et sur le poste Linux. Conserver les fichiers de référence. Sur FIC-01, vérifier que l’identité résolue est bien celle du nouveau compte et que le dossier n’existe pas. Exécuter le bloc suivant en tant que root. Il s’arrête si un dossier existe déjà.
+
+```bash
+(
+    set -eu
+    cd /root/fic-01
+    python3 partages.py verifier comptes-fictifs.csv
+    uid=$(id -u 'VALDORE\alix.recette')
+    test "$uid" -ge 100000 && test "$uid" -le 999999 || exit 1
+    dossier=/srv/samba/Personnels/alix.recette
+    mkdir -m 0700 -- "$dossier"
+    setfacl --set "u::rwx,u:$uid:rwx,g::---,o::---,d:u::rwx,d:u:$uid:rwx,d:g::---,d:o::---" "$dossier"
+    python3 partages.py verifier recette.csv
+)
+```
+
+Si le contrôle échoue, interrompre la recette, examiner le nouveau dossier et ses ACL, puis reprendre au contrôle. Ne jamais relancer `installer` sur l’arborescence existante.
+
+**Matrice de séance.** Attendre 32 dossiers conformes. Générer séparément la matrice de séance avec `python3 partages.py matrice recette.csv` et utiliser cette matrice sur les deux postes. Pour cette séance, remplacer `comptes-fictifs.csv` par `recette.csv` dans les commandes client. Le nouveau salarié doit accéder en écriture à Commun, Communication et son seul dossier personnel. Tester aussi le refus d’accès à son dossier depuis une autre session.
+
+### Vérifier les accès depuis les postes
+
+**Linux.** Depuis `LINUX-01` (tâche 21), utiliser le nom complet et un ticket Kerberos de l'utilisateur fictif. Copier les versions du dépôt de [recette.py](../configs/fic-01/recette.py) et [partages.py](../configs/fic-01/partages.py) à côté du CSV choisi. Installer `smbclient`, `krb5-user` et Python 3. Dans ce répertoire, choisir une seule fois un identifiant inédit pour toute la séance avec `python3 -c 'import secrets; print(secrets.token_hex(8))'`. Conserver cet identifiant entre les sessions.
 
 ```bash
 read -r -p "Identifiant de séance : " seance
@@ -203,7 +251,7 @@ python3 recette.py comptes-fictifs.csv "$seance" --preparer
 python3 recette.py comptes-fictifs.csv "$seance"
 ```
 
-Chaque titulaire prépare son dossier privé. Le premier compte autorisé en écriture dans la matrice dépose le témoin de chaque dossier partagé. Le contrôle lit ce contenu puis tente une écriture sous un nom aléatoire et retire uniquement son propre essai. Les lignes indiquent le compte, le dossier, le droit attendu, les résultats lecture et écriture (1 ou 0) et le verdict. Une erreur de transport ou un témoin manquant doit être corrigé avant validation. Retirer les témoins de séance après la recette.
+Chaque titulaire prépare son dossier privé. Le premier compte autorisé en écriture dans la matrice dépose le témoin de chaque dossier partagé. Le contrôle lit ce contenu puis tente de créer un fichier distinct sous un nom aléatoire. Après création, il modifie ce fichier, vérifie le contenu relu et retire uniquement son propre essai. Les lignes indiquent le compte, le dossier, le droit attendu, les résultats lecture et écriture (1 ou 0) et le verdict. Une erreur de transport ou un témoin manquant doit être corrigé avant validation. Retirer les témoins de séance après la recette sur les deux postes.
 
 **Windows.** Depuis `PC-01` (tâche 20), fermer la session entre les comptes. Vérifier `whoami`, ouvrir `\\fic-01.ad.valdore-services.fr`, tester chaque chemin de la matrice, y compris les dossiers masqués par accès direct. Lire le témoin, créer et modifier un fichier d'essai distinct, puis contrôler le chiffrement avec `Get-SmbConnection | Select-Object ServerName,ShareName,Dialect,Encrypted`.
 

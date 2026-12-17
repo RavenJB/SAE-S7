@@ -42,4 +42,10 @@ Sur un autre système Debian minimal vierge, [preparer.sh](../configs/fic-01/pre
 
 Le contrôle local des droits POSIX a aussi été testé sous WSL sur une arborescence temporaire avec de vraies ACL et des identités simulées d’après le CSV des droits attendus. Les 725 vérifications ont réussi. Deux essais distincts ont permis de détecter le retrait du droit RH-Paie de Julie Fournier, puis l’ajout indu de ce droit à Léa Martin.
 
+## Vérifications complémentaires de la revue
+
+Sur l’arborescence temporaire, l’ajout du seul dossier personnel d’une salariée fictive supplémentaire a donné 32 dossiers conformes et 780 combinaisons POSIX sans écart (26 comptes, 30 chemins). Les identités et groupes étaient simulés. Une seconde création du même dossier a été refusée. Le contrôle initial du kit a également refusé une configuration Kerberos absente ou vide.
+
+Depuis la racine du dépôt, `python3 -B tools/test_partages.py` rejoue cinq tests hors ligne. Ils vérifient la matrice de référence, l’ajout de la salariée et le cycle de vie du fichier d’essai avec des réponses SMB simulées. La modification et la relecture ont été ajoutées après les 725 essais SMB du laboratoire. Elles restent à rejouer sur les postes.
+
 **Suivi de la maquette.** La [procédure](../procedures/partages.md) distingue les résultats du rig des essais isolés. Les accès depuis Windows et Linux et les [recettes 01 et 03](../M10-cahier-de-recette.md) restent à vérifier.

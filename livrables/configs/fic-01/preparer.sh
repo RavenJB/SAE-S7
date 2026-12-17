@@ -15,7 +15,9 @@ ip -4 -o addr show | grep -qw '10\.20\.20\.21/24' || refus "Vérifier l'adresse 
 for chemin in /srv/samba /etc/samba/smb.conf /var/lib/samba/private/secrets.tdb /root/avant-fic-01; do
     [[ ! -e $chemin && ! -L $chemin ]] || refus "Installation existante à contrôler : $chemin"
 done
-[[ -f smb.conf && -f partages.py && -f comptes-fictifs.csv ]] || refus "Kit incomplet."
+for fichier in smb.conf krb5.conf partages.py comptes-fictifs.csv; do
+    [[ -f $fichier && -s $fichier && -r $fichier ]] || refus "Kit incomplet : $fichier"
+done
 [[ $kit == /mnt/fic/kit && -f ../debian/dists/trixie/InRelease &&
     -f ../debian-security/dists/trixie-security/InRelease ]] || refus "Monter le média en /mnt/fic."
 

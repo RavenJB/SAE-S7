@@ -29,6 +29,7 @@ Le [plan réseau et son schéma](livrables/M10-plan-reseau.md#schéma-réseau) d
 ```sh
 node tools/check.mjs
 node --test tools/*.test.mjs
+python3 -B tools/test_partages.py
 bash livrables/M10-vms/bash/Test-Proxmox.sh
 ```
 
