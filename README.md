@@ -17,6 +17,7 @@ Active Directory sera déployé et testé sur `serveur-42`. Les autres composant
 - [M10 – Fiche du premier test de la maquette](livrables/M10-premier-test-maquette.md)
 - [M10 – Plan réseau d’intégration](livrables/M10-plan-reseau.md)
 - [M10 – Cahier de recette de la maquette](livrables/M10-cahier-de-recette.md)
+- [M10 – Procédure de l’hyperviseur Proxmox](livrables/procedures/proxmox.md)
 
 ## Suivi du projet
 
