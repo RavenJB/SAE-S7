@@ -12,7 +12,7 @@ Exigences modifiées et preuves : S5 et T1 en cours (hôte de virtualisation ins
 
 Difficultés : le poste d’administration utilise `10.20.60.2`, adresse réservée à la gestion du Catalyst. Proxmox n’a ni accès Internet ni dépôt sans abonnement. La configuration initiale du Catalyst nécessite un câble console, sauf configuration existante ou configuration express sur un switch vierge.
 
-Décisions et demandes client : hôte Proxmox sur le rig `1476`, Active Directory sur `serveur-42`. Questions à poser aux enseignants : gestion du rig sur le réseau de l’école ou non, nombre de cartes réseau, ports attribués, réinitialisation et image IOS du Catalyst, accès Internet pour les mises à jour.
+Décisions et demandes client : hôte Proxmox sur le rig `1476`, Active Directory sur un serveur physique dédié (désormais `serveur-34`). Questions à poser aux enseignants : gestion du rig sur le réseau de l’école ou non, nombre de cartes réseau, ports attribués, réinitialisation et image IOS du Catalyst, accès Internet pour les mises à jour.
 
 Prochaines étapes : passer le poste d’administration en `10.20.60.10/27` ; rendre `vmbr0` compatible VLAN ; configurer les VLAN, le port d’accès et le trunk du Catalyst ; déplacer la gestion de Proxmox sur `vmbr0.60` ; activer le dépôt sans abonnement ; créer `FW-01` ; passer l’ADR-0002 en « accepté ».
 

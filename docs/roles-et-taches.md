@@ -58,7 +58,7 @@ Dimensionnement indicatif, à ajuster dès que les ressources sont connues (tâc
 | VM | Zone | Système | vCPU | RAM | Disque | Tâche |
 |---|---|---|---:|---:|---:|---|
 | FW01 (pfSense CE) | toutes | pfSense CE | 2 | 2 Go | 16 Go | 14 |
-| SRV-DC01 | Serveurs | Windows Server (évaluation) | 2 | 4 Go | 60 Go | 15 |
+| SRV-DC01 (essai local uniquement) | Serveurs | Windows Server (évaluation) | 2 | 4 Go | 60 Go | 15 |
 | SRV-FIC01 (Samba) | Serveurs | Linux | 1 | 2 Go | 20 Go + données | 22 |
 | SRV-BDD01 | Serveurs | Linux | 1 | 2 Go | 20 Go | 26 |
 | SRV-PRX01 (si proxy sur VM) | Serveurs | Linux | 1 | 1 Go | 16 Go | 28 |
@@ -292,13 +292,13 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 15 – Installer le contrôleur de domaine
 
 - **Rôle** : 2 · **Exigences** : S1, V1, Q6 · **Prérequis** : 08, et 14 sur la maquette (aucun en VM locale) · **Durée** : 2 h
-- **Où** : VM SRV-DC01, VLAN 20, `10.20.20.10`.
+- **Où** : serveur physique `serveur-34` (nom Windows `Serv2K-25-HP`, rôle SRV-DC01), `10.20.20.10/24`. Le [ticket #29](https://github.com/RavenJB/SAE-S7/issues/29) porte le test depuis le VLAN 20.
 - **À faire** :
   1. Installer Windows Server en version d'évaluation encore supportée, avec un nom fixe, une adresse fixe et les mises à jour.
   2. Ajouter les rôles AD DS et DNS, puis promouvoir une nouvelle forêt avec le domaine retenu (`ad.valdore-services.fr` proposé).
   3. Configurer les redirecteurs DNS vers le serveur DNS de l'Internet simulé (`198.51.100.53`, tâche 24).
   4. Activer la corbeille AD, utile pour le scénario de restauration d'un compte du §4.4.
-  5. Écrire la procédure et versionner le script PowerShell d'installation (`Install-WindowsFeature`, `Install-ADDSForest`) dans `scripts/ad/`.
+  5. Suivre la [procédure M10](../livrables/M10-vms/README.md#2-contrôleur-de-domaine) et utiliser le [script d’installation](../livrables/M10-vms/powershell/M10-configurer-ad.ps1).
 - **Fini quand** : `dcdiag` ne remonte pas d'erreur et `Resolve-DnsName` résout le nom du DC depuis un autre poste.
 
 ### Tâche 16 – Créer les unités d'organisation, les groupes et les comptes

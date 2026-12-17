@@ -6,9 +6,9 @@ Les scripts sont rangés dans [`powershell/`](powershell/) et [`bash/`](bash/). 
 
 ## Démarrage rapide sur Proxmox
 
-Crée et installe les quatre VM dans Proxmox, puis raccorde leurs cartes aux ponts isolés de la [fiche M10](../M10-premier-test-maquette.md#correspondance-entre-packet-tracer-et-proxmox). Pour Windows 11 Pro, prévois UEFI, Secure Boot et TPM 2.0. Si tu utilises VirtIO, monte aussi l’ISO des pilotes Windows.
+Sur le rig, crée et installe `FW-01`, `ADM-01` et `PC-01`. Le rôle `DC-01` est assuré par le serveur physique `serveur-34`. Raccorde les cartes des trois VM aux ponts isolés de la [fiche M10](../M10-premier-test-maquette.md#correspondance-entre-packet-tracer-et-proxmox). Pour Windows 11 Pro, prévois UEFI, Secure Boot et TPM 2.0. Si tu utilises VirtIO, monte aussi l’ISO des pilotes Windows.
 
-Copie chaque script de configuration dans la VM concernée, par exemple via une ISO de transfert, puis ouvre la console de la VM dans le dossier du script. Sur Windows, utilise Windows PowerShell 5.1 en administrateur.
+Copie chaque script de configuration sur la machine concernée, par exemple via une ISO de transfert, puis ouvre une console dans le dossier du script. Sur Windows, utilise Windows PowerShell 5.1 en administrateur.
 
 ### 1. Pare-feu et poste d’administration
 
@@ -22,32 +22,48 @@ Depuis `ADM-01`, ouvre `https://10.20.40.1`, puis configure le DHCP et les règl
 
 ### 2. Contrôleur de domaine
 
-Sur Windows Server, nomme la machine `DC-01` et redémarre si tu viens de la renommer. Copie [M10-configurer-ad.ps1](powershell/M10-configurer-ad.ps1). Repère l’index de la carte reliée à `vmbr20` avec `Get-NetAdapter`.
+`serveur-34` est l’étiquette physique. Le nom Windows du contrôleur est `Serv2K-25-HP`. La forêt `ad.valdore-services.fr` est déjà créée. Sur ce serveur, passe directement aux contrôles après redémarrage.
+
+Pour une nouvelle installation sur un serveur autonome, copie [M10-configurer-ad.ps1](powershell/M10-configurer-ad.ps1). Repère avec `Get-NetAdapter` l’index de la carte dédiée au réseau serveurs.
 
 ```powershell
 # Remplace 5 par l’index (ifIndex) de la carte serveurs.
-.\M10-configurer-ad.ps1 -Etape Reseau -InterfaceIndex 5 -NomWindows DC-01
-.\M10-configurer-ad.ps1 -Etape Promotion -NomWindows DC-01
+.\M10-configurer-ad.ps1 -Etape Reseau -InterfaceIndex 5 -NomWindows (hostname)
+.\M10-configurer-ad.ps1 -Etape Promotion -NomWindows (hostname)
 ```
 
-Si l’installation du rôle AD DS demande un redémarrage, relance ensuite l’étape `Promotion`. Une fois la promotion terminée et le serveur redémarré, ouvre une session avec le compte d’administration du domaine et lance la recette. Le script contrôle le DNS et te demande un mot de passe fictif pour créer `test.m10`.
+Si le rôle AD DS nécessite un redémarrage avant la promotion, redémarre puis relance `Promotion`. Après la création de la forêt, configure le redirecteur DNS de l’Internet simulé et active la corbeille AD sur le contrôleur. Vérifie le domaine avant de confirmer l’activation, qui est irréversible.
 
 ```powershell
-.\M10-configurer-ad.ps1 -Etape Recette -NomWindows DC-01
+Set-DnsServerForwarder -IPAddress 198.51.100.53 -UseRootHint $false
+Enable-ADOptionalFeature -Identity 'Recycle Bin Feature' -Scope ForestOrConfigurationSet -Target 'ad.valdore-services.fr'
 ```
+
+#### Contrôles après redémarrage
+
+Ouvre une session d’administration du domaine. L’étape `Recette` vérifie le DNS et crée `test.m10` uniquement si ce compte est absent.
+
+```powershell
+.\M10-configurer-ad.ps1 -Etape Recette -NomWindows (hostname)
+Get-DnsServerForwarder | Select-Object IPAddress, UseRootHint
+(Get-ADOptionalFeature -Identity 'Recycle Bin Feature').EnabledScopes
+dcdiag /test:Advertising /test:Services /test:NetLogons /test:SysVolCheck /test:Replications /test:MachineAccount /q
+```
+
+Le redirecteur attendu est `198.51.100.53`, sans recours aux serveurs racines. La propriété `EnabledScopes` doit contenir `CN=Partitions,CN=Configuration,DC=ad,DC=valdore-services,DC=fr`. Le contrôle depuis le VLAN 20 relève du [ticket Catalyst #29](https://github.com/RavenJB/SAE-S7/issues/29).
 
 ### 3. Poste Windows
 
-Sur Windows 11 Pro, laisse la carte reliée à `vmbr10` en DHCP. Copie [Configurer-PC01.ps1](powershell/Configurer-PC01.ps1), puis lance la jonction avec un compte habilité.
+Sur Windows 11 Pro, laisse la carte reliée à `vmbr10` en DHCP. Copie [Configurer-PC01.ps1](powershell/Configurer-PC01.ps1), puis lance la jonction avec un compte habilité. Utilise le nom Windows du contrôleur dans les deux commandes.
 
 ```powershell
-.\Configurer-PC01.ps1 -Etape Jonction -NomWindows (hostname)
+.\Configurer-PC01.ps1 -Etape Jonction -NomWindows (hostname) -NomControleur Serv2K-25-HP
 ```
 
 Après le redémarrage, relance Windows PowerShell en administrateur et exécute la recette.
 
 ```powershell
-.\Configurer-PC01.ps1 -Etape Recette
+.\Configurer-PC01.ps1 -Etape Recette -NomControleur Serv2K-25-HP
 ```
 
 Ouvre ensuite une session avec `VALDORE\test.m10` et lance `whoami`. Garde la sortie du script et le refus HTTPS dans le journal pfSense. La [liste des preuves M10](../M10-premier-test-maquette.md#résultats-attendus-et-preuves) détaille les autres sorties à conserver.
