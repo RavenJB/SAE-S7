@@ -1,6 +1,6 @@
 # Préparer les VM d’essai du SAE
 
-Le profil `Socle` prépare trois VM sur le rig et s’appuie sur un contrôleur physique distinct. Sur poste, les quatre machines sont virtualisées. Le profil `Complet` ajoute les autres rôles pour l’intégration. Les adresses suivent le [plan réseau d’intégration](../M10-plan-reseau.md) et la [maquette Packet Tracer](../Valdore-Services.pkt). Les choix pfSense CE, OpenMediaVault avec Restic, Modoboa et Zabbix restent les propositions M3. [Premier test M10](../M10-premier-test-maquette.md) · [Choix M3](../M3-choix-solutions.md)
+Le profil `Socle` prépare trois VM sur le rig et s’appuie sur un contrôleur physique distinct. Sur poste, les quatre machines sont virtualisées. Le profil `Complet` ajoute les autres rôles pour l’intégration. Les adresses suivent le [plan réseau d’intégration](../M10-plan-reseau.md) et la [maquette Packet Tracer](../Valdore-Services.pkt). Le pare-feu utilise OPNsense, retenu dans l’[ADR-0001](../../docs/adr/ADR-0001-pare-feu.md). Les choix OpenMediaVault avec Restic, Modoboa et Zabbix restent les propositions M3. [Premier test M10](../M10-premier-test-maquette.md) · [Choix M3](../M3-choix-solutions.md)
 
 Les scripts sont rangés dans [`powershell/`](powershell/) et [`bash/`](bash/). Les trois scripts de création lisent le même inventaire, [`machines.conf`](machines.conf), à la racine du pack.
 
@@ -10,8 +10,8 @@ Sur le rig `1476`, le [script de création](bash/Creer-VMs-Proxmox.sh) réserve 
 
 | Profil | VM | RAM configurée | Disques virtuels hors EFI et TPM | Cartes de FW-01 |
 | --- | --- | --- | --- | --- |
-| `Socle` | 3, soit FW-01, PC-01 et ADM-01 | 8 Gio | 120 Gio | WAN, ADM, UTIL et SRV |
-| `Complet` | 15 | 33 Gio | 476 Gio | WAN et trunk LAN |
+| `Socle` | 3, soit FW-01, PC-01 et ADM-01 | 10 Gio | 120 Gio | WAN, ADM, UTIL et SRV |
+| `Complet` | 15 | 35 Gio | 476 Gio | WAN et trunk LAN |
 
 La [PR #36](https://github.com/RavenJB/SAE-S7/pull/36) indique 16 Go de RAM et 66 Go sur `local-lvm`. Le provisionnement fin alloue du stockage à mesure des écritures. **Les deux profils dépassent le volume physique en capacité virtuelle.** Examiner l’espace libre avant de créer les VM et surveiller les données et métadonnées du volume avant chaque installation. Démarrer uniquement les services nécessaires. L’aperçu ne confirme pas que les disques tiendront sur le rig.
 
@@ -60,7 +60,7 @@ Démarre `FW-01`. Associe ses cartes WAN, ADM, UTIL et SRV par adresse MAC et co
 sudo bash Configurer-Linux.sh ADM-01 ens18
 ```
 
-Depuis `ADM-01`, ouvre `https://10.20.40.1`, puis configure le DHCP et les règles de filtrage. Suis les étapes de la [fiche pfSense](pfSense-CE.md#dhcp-et-filtrage-du-premier-test).
+Depuis `ADM-01`, ouvre `https://10.20.40.1`, puis configure le DHCP et les règles de filtrage. Suis les étapes de la [fiche OPNsense](OPNsense.md#règles-de-filtrage).
 
 ### 2. Contrôleur de domaine
 
@@ -125,7 +125,7 @@ bash ./bash/Creer-VMs-VMware.sh --profil Socle \
   --iso Server 'C:/ISO/WindowsServer.iso' \
   --iso Windows 'C:/ISO/Windows11.iso' \
   --iso Debian 'C:/ISO/Debian.iso' \
-  --iso PareFeu 'C:/ISO/pfSense.iso'
+  --iso PareFeu 'C:/ISO/OPNsense.iso'
 ```
 
 Les disques VMDK s’allouent à la demande. Les fichiers sont créés dans `~/Documents/Virtual Machines` par défaut. Utiliser `--dossier` pour un autre emplacement ou `--vdiskmanager` si VMware a été installé ailleurs. Ouvrir les `.vmx` dans Workstation via **File → Open**. Les options `--iso` sont facultatives. Ajouter le lecteur et son ISO depuis les paramètres matériels pour les VM créées sans image. Une relance avec `--profil Complet` ajoute les machines manquantes et conserve les VM déjà créées. Ajouter les cartes `BAK` et `GEST` à un pare-feu déjà créé avec `Socle`, puis les configurer. [Formats de disques VMware](https://knowledge.broadcom.com/external/article/302738/changing-a-monolithic-disk-to-a-split-di.html)
@@ -140,9 +140,9 @@ Sur VMware ou VirtualBox, installe aussi la VM Windows Server `DC-01` et reprend
 
 Pour simuler le routeur Cisco avec `RTR-01` sur le rig, suivre la [procédure Proxmox de la tâche 13](routeur-operateur.md). Elle couvre les deux ponts isolés, l’installation Debian minimale et la recette de routage.
 
-Le profil `Complet` relie les VM par segments isolés. Sur Proxmox, utiliser l’[inventaire](machines.conf) pour les ressources des VM et le [plan réseau](../M10-plan-reseau.md#raccordement) pour raccorder les cartes par VLAN. Pour le pare-feu, suivre la [fiche d’intégration](pfSense-CE.md#intégrer-les-autres-vlan) pour la carte WAN et le trunk. Une fois le VLAN 60 prêt, ajouter `--integration` à la commande de configuration d’`ADM-01` pour lui donner sa passerelle et le DNS interne.
+Le profil `Complet` relie les VM par segments isolés. Sur Proxmox, utiliser l’[inventaire](machines.conf) pour les ressources des VM et le [plan réseau](../M10-plan-reseau.md#raccordement) pour raccorder les cartes par VLAN. Pour le pare-feu, suivre la [fiche OPNsense](OPNsense.md#créer-la-vm) pour la carte WAN et le trunk. Une fois le VLAN 60 prêt, ajouter `--integration` à la commande de configuration d’`ADM-01` pour lui donner sa passerelle et le DNS interne.
 
-Avec le contrôleur virtualisé sur poste, les 16 VM totalisent 37 Gio de RAM. Sur Proxmox, le profil `Complet` garde 15 VM et 33 Gio configurés.
+Avec le contrôleur virtualisé sur poste, les 16 VM totalisent 39 Gio de RAM. Sur Proxmox, le profil `Complet` garde 15 VM et 35 Gio configurés.
 
 Le [script Linux](bash/Configurer-Linux.sh) attribue le nom et l’IPv4 de chaque rôle Debian. Le copier dans la VM et l’exécuter depuis sa console, avec le nom de la carte trouvé via `ip -br link`. Le routeur virtuel reçoit deux cartes. Passer celle de `WAN` en premier, celle de `EXT` en second. [Configuration réseau NetworkManager](https://networkmanager.dev/docs/api/latest/nmcli-examples.html)
 
