@@ -10,7 +10,7 @@ Reseau configure la carte choisie. Promotion crée la forêt après contrôle de
 prérequis. Recette vérifie AD et DNS après redémarrage et crée le compte test.m10.
 .PARAMETER NomWindows
 Nom renvoyé par hostname sur le serveur autorisé. Il peut différer du nom
-de la machine physique server-42. Utiliser la même valeur à chaque étape.
+de la machine physique serveur-34. Utiliser la même valeur à chaque étape.
 #>
 [CmdletBinding()]
 param(
@@ -21,7 +21,7 @@ param(
     [int] $InterfaceIndex,
 
     [ValidateNotNullOrEmpty()]
-    [string] $NomWindows = 'server-42'
+    [string] $NomWindows = 'Serv2K-25-HP'
 )
 
 $ErrorActionPreference = 'Stop'

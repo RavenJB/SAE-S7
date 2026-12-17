@@ -6,6 +6,8 @@ Ce tableau relie le [cahier des charges](../SAE_Cyber_Valdore_Services.md#sécur
 
 **État au 17 décembre 2026** · Les preuves sont à recueillir sur la maquette isolée. Aucun résultat de test n’est déduit de la présence d’une configuration dans le dépôt.
 
+L’[analyse de risques M8](../../livrables/M8-analyse-risques.md) précise les scénarios couverts par ces mesures et les preuves à recueillir en priorité.
+
 ## Références ANSSI
 
 | Repère | Document et numérotation |

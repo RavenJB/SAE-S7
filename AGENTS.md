@@ -6,6 +6,8 @@ Before working on the SAE project, read [the project brief](docs/SAE_Cyber_Valdo
 
 Store mission deliverables in [`livrables/`](livrables/). Reserve `docs/` for agent-facing project documentation such as the brief, ADRs, and working guides.
 
+For IP addressing, VLANs, host placement or connectivity, read the [M10 network plan](livrables/M10-plan-reseau.md#schéma-réseau) and its [topology diagram](livrables/M10-architecture-reseau.png). Verify the deployed configuration before diagnosing a connection.
+
 ## Architecture Decision Records
 
 Create an Architecture Decision Record (ADR) whenever choosing a technology to achieve a specific goal. Document the decision, the alternatives considered, and the rationale; for example, choosing OpenVPN for remote workers instead of a paid VPN service requires an ADR.

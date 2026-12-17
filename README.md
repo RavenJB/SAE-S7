@@ -7,15 +7,18 @@ Les [décisions d’architecture](docs/adr/README.md) suivent le skill [architec
 
 Le [plan de maquette et de test](docs/maquette-et-tests.md) décrit l’environnement commun, les essais locaux et les points à valider avant le développement.
 
-Active Directory sera déployé et testé sur `serveur-42`. Les autres composants de la maquette seront déployés et testés sur le rig n° `1476`, fourni par l’école et réservé à l’équipe.
+`serveur-34` (nom Windows `Serv2K-25-HP`) héberge Active Directory et le DNS interne du domaine `ad.valdore-services.fr`. Le rig `1476` héberge les VM sous Proxmox VE. Le [guide M10](livrables/M10-vms/README.md#démarrage-rapide-sur-proxmox) décrit les profils, les VLAN et les contrôles avant création.
 
 ## Livrables des missions
 
 - [M2 – Dossier documentaire commenté](livrables/M2-dossier-documentaire.md)
 - [M3 – Comparaison et choix des solutions](livrables/M3-choix-solutions.md)
+- [M7 – Activité et disponibilité du SI](livrables/M7-activite-disponibilite.md) · [Tableau de relevé](livrables/M7-releves.csv)
+- [M8 – Analyse de risques de Valdoré Services](livrables/M8-analyse-risques.md)
 - [M9 – Suivi du projet et échanges avec le client](livrables/M9-suivi-client.md)
 - [M10 – Fiche du premier test de la maquette](livrables/M10-premier-test-maquette.md)
 - [M10 – Plan réseau d’intégration](livrables/M10-plan-reseau.md)
+- [M10 – Plan de déploiement de la maquette](livrables/M10-plan-deploiement.md)
 - [M10 – Cahier de recette de la maquette](livrables/M10-cahier-de-recette.md)
 
 ## Suivi du projet

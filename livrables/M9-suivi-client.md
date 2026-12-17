@@ -2,6 +2,14 @@
 
 État : suivi initial. Le dépôt Git est l’espace de travail ; GitHub Issues reste la source de vérité des tickets lorsque l’accès sera disponible.
 
+## Séance de travail du 17 décembre 2026
+
+L’[import des comptes et des groupes AD](https://github.com/RavenJB/SAE-S7/issues/24) a été testé en simulation puis exécuté sur `serveur-34`. La [procédure et les résultats](procedures/ad.md) couvrent l’organisation des 20 comptes fictifs, les droits par service et par projet et la création en masse (S1, S6, Q1, T5). Le second passage sur le serveur n’a apporté aucune modification.
+
+Pour respecter Q5, pfSense, Modoboa et Zabbix disposent chacun d’une identité LDAP distincte. La lecture des comptes et des groupes a été vérifiée pour les trois identités. La création sur un annuaire vide simulé et le rejeu sans modification sur le domaine existant ont été acceptés pour la recette du ticket #24.
+
+La [tâche 17](https://github.com/RavenJB/SAE-S7/issues/37) a séparé les comptes courant et administratif du support et limité la délégation au déverrouillage des salariés (Q3). Les [contrôles sur le serveur](procedures/strategies-ad.md) confirment les deux politiques de mots de passe (Q5) et les trois GPO. Aucun poste Windows n’est encore joint. Le contrôle des GPO sur poste (S2), les lecteurs réseau, le proxy et le certificat restent à valider avec les autres services.
+
 ## Séance de travail du 11 décembre 2026
 
 Auteurs : Pierre Badelek et Corentin Meersseman.
@@ -12,7 +20,7 @@ Exigences modifiées et preuves : S5 et T1 en cours (hôte de virtualisation ins
 
 Difficultés : le poste d’administration utilise `10.20.60.2`, adresse réservée à la gestion du Catalyst. Proxmox n’a ni accès Internet ni dépôt sans abonnement. La configuration initiale du Catalyst nécessite un câble console, sauf configuration existante ou configuration express sur un switch vierge.
 
-Décisions et demandes client : hôte Proxmox sur le rig `1476`, Active Directory sur `serveur-42`. Questions à poser aux enseignants : gestion du rig sur le réseau de l’école ou non, nombre de cartes réseau, ports attribués, réinitialisation et image IOS du Catalyst, accès Internet pour les mises à jour.
+Décisions et demandes client : hôte Proxmox sur le rig `1476`, Active Directory sur un serveur physique dédié (désormais `serveur-34`). Questions à poser aux enseignants : gestion du rig sur le réseau de l’école ou non, nombre de cartes réseau, ports attribués, réinitialisation et image IOS du Catalyst, accès Internet pour les mises à jour.
 
 Prochaines étapes : passer le poste d’administration en `10.20.60.10/27` ; rendre `vmbr0` compatible VLAN ; configurer les VLAN, le port d’accès et le trunk du Catalyst ; déplacer la gestion de Proxmox sur `vmbr0.60` ; activer le dépôt sans abonnement ; créer `FW-01` ; passer l’ADR-0002 en « accepté ».
 
