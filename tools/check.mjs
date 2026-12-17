@@ -67,6 +67,8 @@ export function checkAdr(index,records) {
 }
 
 export function checkSubject(subject,issue) {
+  // GitHub ajoute le numéro de PR après le ticket lors d’une fusion squash.
+  subject=subject.replace(/( #\d+) \(#\d+\)$/,'$1');
   return /^[a-z]+(?:\([^)]+\))?!?: \S/.test(subject) &&
     (!subject.includes('#')||/ #\d+$/.test(subject)) && (!issue||subject.endsWith(' #'+issue));
 }

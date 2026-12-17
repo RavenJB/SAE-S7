@@ -10,6 +10,8 @@ test('publication et liens locaux',()=>{
   assert.ok(errors.some(e=>e.endsWith('absent.md')));
   assert.ok(errors.some(e=>e.endsWith('livrables/')));
   assert.ok(checkSubject('docs(m10): consigner la recette #20',20));
+  assert.ok(checkSubject('docs(m10): préparer le routeur #30 (#35)',30));
+  assert.ok(!checkSubject('docs(m10): préparer le routeur #30 (#35)',35));
   assert.ok(!checkSubject('docs(m10): essai #2 à valider',2));
   assert.ok(!checkSubject('docs: essai',20));
   assert.ok(!checkSubject('essai'));
