@@ -66,12 +66,12 @@ Suivre cet ordre pour ne pas perdre l’accès à Proxmox.
 5. **Contrôle.** Depuis le poste d’administration, `ping 10.20.60.3` et `ping 10.20.60.2` répondent, et l’interface web de Proxmox s’ouvre.
 6. **Dépôts.** Dans Mises à jour → Dépôts, désactiver `pve-enterprise` et le dépôt Ceph enterprise, puis ajouter `No-Subscription`.
 7. **Mises à jour.** Si les enseignants l’autorisent, ouvrir un tunnel depuis un poste relié à Internet avec `ssh -N -R 1080 root@10.20.60.3`. Sur Proxmox, créer `/etc/apt/apt.conf.d/99proxy-tunnel` avec `Acquire::http::Proxy "socks5h://127.0.0.1:1080";` et la même ligne pour `https`. Lancer la mise à jour, puis supprimer ce fichier et fermer le tunnel.
-8. **Pare-feu.** Créer `FW-01` selon la [fiche OPNsense](M10-vms/OPNsense.md#créer-la-vm) : une carte sur `vmbr0` en trunk et une carte WAN sur `vmbr90`.
+8. **Pare-feu.** Créer `FW-01` selon la [fiche OPNsense](M10-vms/OPNsense.md#créer-la-vm) : une carte sur `vmbr0` en trunk et une carte WAN sur `vmbr90`. Avant de raccorder le WAN, mettre la deuxième carte physique du rig en port de `vmbr90`, sans adresse IP, puis la câbler au routeur Cisco. Depuis la console d’OPNsense, `ping 203.0.113.1` doit répondre une fois le routeur configuré ([#30](https://github.com/RavenJB/SAE-S7/issues/30)).
 
 ## Questions pour les enseignants
 
 - La gestion du rig doit-elle passer par une adresse du réseau de l’école ?
-- Combien de cartes réseau le rig possède-t-il ? Avec deux cartes, réserver l’une à la gestion et l’autre au trunk vers le Catalyst.
+- Le rig possède-t-il une deuxième carte réseau ? La première porte le trunk vers le Catalyst, avec la gestion sur le VLAN 60. La deuxième est réservée au câble WAN vers le routeur Cisco.
 - Quels ports du Catalyst et du routeur sont attribués à l’équipe ?
 - Le Catalyst peut-il être réinitialisé ? Son image IOS est-elle une image `k9`, nécessaire pour SSH ?
 - Proxmox peut-il accéder à Internet pour ses mises à jour, et par quel moyen ?
