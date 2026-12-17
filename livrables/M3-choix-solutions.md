@@ -35,6 +35,8 @@ Critères et poids : couverture du besoin pare-feu/OpenVPN/NAT/filtrage 30 ; co�
 
 Décision proposée : évaluer pfSense CE en premier, sous réserve de confirmer l’image disponible. Les deux options couvrent OpenVPN, NAT, filtrage stateful, VLAN et journaux. pfSense CE a 0,05 point d’avance grâce aux notes de documentation et de ressources. Le gain de ressources reste à mesurer à périmètre égal sur la VM de pare-feu. OPNsense reste l’alternative à évaluer si pfSense CE échoue à l’essai.
 
+Arbitrage du 17 décembre 2026 : OPNsense 26.7 est retenu. L’installateur Netgate télécharge pfSense CE en ligne, alors que la maquette du rig est isolée. L’image complète d’OPNsense s’installe sans réseau. [ADR-0001](../docs/adr/ADR-0001-pare-feu.md)
+
 Solutions écartées : aucune des deux solutions autorisées par le brief n’est écartée à ce stade. Les offres payantes et les VPN tiers sont hors périmètre.
 
 À vérifier : mémoire réellement allouable ; version CE exacte ; support des interfaces virtuelles et du trunk VLAN ; fonctionnement d’OpenVPN avec le plan d’adressage et les règles de moindre privilège ; collecte et export des journaux.
