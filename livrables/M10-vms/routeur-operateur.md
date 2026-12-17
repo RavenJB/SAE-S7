@@ -41,7 +41,7 @@ Utiliser `TEL-01` ou un client Debian de test sur `vmbr91` en `198.51.100.20/24`
 | `RTR-01` | `ip -4 route get 10.20.60.3` | Échec de résolution de route vers la gestion Proxmox. |
 | Proxmox | Vérifier les paramètres des deux ponts et les cartes des VM | Aucun port physique sur les ponts. Les deux réseaux de test sont distincts du pont de gestion. |
 
-Consigner le nom du nœud, la date et les sorties des essais sur le ticket #30. Les résultats restent à renseigner sur le rig. Après l’essai, arrêter la VM de test et libérer `.3` pour les publications du site. Pour reprendre après une erreur de configuration de `RTR-01`, restaurer les fichiers sauvegardés depuis sa console.
+Consigner le nom du nœud, la date et les sorties des essais sur le ticket #30. Les résultats du 17 décembre 2026 figurent dans la [recette de RTR-01](recette-rtr-01.md). Après l’essai, arrêter la VM de test et libérer `.3` pour les publications du site. Pour reprendre après une erreur de configuration de `RTR-01`, restaurer les fichiers sauvegardés depuis sa console.
 
 ## Transmettre à la tâche 14
 
