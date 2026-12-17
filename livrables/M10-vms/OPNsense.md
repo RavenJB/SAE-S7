@@ -6,9 +6,10 @@ Les chemins de menu sont ceux de la version 26.7. Les règles de pare-feu utilis
 
 ## Prérequis
 
-- Proxmox est prêt, avec `vmbr0` compatible VLAN pour le trunk, `vmbr90` pour le transit WAN et `vmbr91` pour l’Internet simulé ([#27](https://github.com/RavenJB/SAE-S7/issues/27)).
+- Proxmox est prêt, avec `vmbr0` compatible VLAN pour le trunk et `vmbr90` pour le transit WAN ([#27](https://github.com/RavenJB/SAE-S7/issues/27)).
+- `vmbr90` a pour port la deuxième carte physique du rig, sans adresse IP. Cette carte est reliée par un câble dédié au routeur Cisco physique, hors du trunk et du Catalyst. Repérer son nom avec `ip -br link` sur l’hôte. Sans deuxième carte, ajouter un adaptateur USB-Ethernet.
 - Le Catalyst transporte les VLAN 10 à 60 sur le trunk du rig ([#29](https://github.com/RavenJB/SAE-S7/issues/29)).
-- `RTR-01` répond en `203.0.113.1` sur `vmbr90` ([#30](https://github.com/RavenJB/SAE-S7/issues/30)).
+- Le routeur Cisco répond en `203.0.113.1` sur ce câble ([#30](https://github.com/RavenJB/SAE-S7/issues/30)). La VM Debian `RTR-01` ne le remplace que pour un essai sur un seul hôte, avec `vmbr90` sans port physique.
 - La gestion de Proxmox passe sur `vmbr0.60` et le trunk passe en VLAN natif 999 avant l’affectation du VLAN 60 à `FW-01`. Sinon, le trafic non étiqueté de Proxmox et le VLAN 60 étiqueté du pare-feu se mélangent sur le trunk. OPNsense déconseille ce mélange. [État de la maquette, étape 4](../M10-etat-maquette.md) · [VLAN OPNsense](https://docs.opnsense.org/manual/how-tos/vlan_and_lagg.html)
 - L’ISO complète `dvd` d’OPNsense 26.7 est chargée dans le stockage ISO de Proxmox. Elle contient l’installateur et s’installe sans réseau. Vérifier sa somme SHA-256 avec la valeur publiée. [Installation](https://docs.opnsense.org/manual/install.html)
 
@@ -38,7 +39,7 @@ Depuis `ADM-01` (VLAN 40, `10.20.40.10`), ouvrir `https://10.20.40.1`. Créer le
 
 | VLAN | Périphérique | Interface | Description | IPv4 |
 | --- | --- | --- | --- | --- |
-| — | `vtnet0` | `WAN` | Transit vers `RTR-01` | `203.0.113.2/29`, passerelle `203.0.113.1` |
+| — | `vtnet0` | `WAN` | Transit vers le routeur Cisco | `203.0.113.2/29`, passerelle `203.0.113.1` |
 | 40 | `vlan0.40` | `LAN` | `ADM` | `10.20.40.1/27` |
 | 10 | `vlan0.10` | `OPT1` | `UTIL` | `10.20.10.1/24` |
 | 20 | `vlan0.20` | `OPT2` | `SRV` | `10.20.20.1/24` |
