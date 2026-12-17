@@ -160,3 +160,23 @@ Le journal en direct se trouve dans **Firewall ‣ Log Files ‣ Live View**. Po
 | Configuration versionnée | Dépôt | `configs/opnsense/config-fw-01.xml` | Aucun mot de passe, aucune clé ni aucun hash en clair |
 
 Conserver les sorties et les captures du journal dans le [cahier de recette M10](../M10-cahier-de-recette.md).
+
+### Recette provisoire du 17 décembre 2026
+
+`PC-01`, `ADM-01` et `TEL-01` n’existaient pas encore. Deux postes de test temporaires ont été créés dans des espaces de noms réseau de Proxmox, puis supprimés après les essais :
+
+- un poste du VLAN 10, qui a obtenu son adresse du DHCP de `FW-01` ;
+- un poste de l’Internet simulé en `198.51.100.99`, sur `vmbr91`, derrière `RTR-01`.
+
+| Contrôle | Résultat | Règle relevée dans le journal |
+| --- | --- | --- |
+| DHCP du VLAN 10 | Bail `10.20.10.141`, passerelle `10.20.10.1`, domaine `ad.valdore-services.fr`, DNS `10.20.20.10` | Règles DHCP automatiques |
+| Interface web et SSH de `FW-01` (`10.20.10.1` et `10.20.40.1`, ports 443 et 22), ping de la passerelle | Refusés | U1 |
+| Proxmox `10.20.60.3:8006` et Catalyst `10.20.60.2:22` | Refusés | U6 |
+| `DB-01` ports 5432 et 3306, `WEB-01` port 443, `DC-01` port 3389 | Refusés | U6 |
+| Internet simulé `198.51.100.1:80` | Refusé | Refus par défaut |
+| `DC-01` ports 389, 88, 445 et 53 en TCP | Autorisés | U2 |
+| `nmap -Pn -p-` sur `203.0.113.2` | 65 535 ports TCP filtrés | Refus par défaut sur le WAN, 92 570 entrées |
+| `nmap -sU` sur les ports UDP 53, 123, 161, 500, 1194 et 4500 | Aucune réponse : `open\|filtered` | Refus par défaut sur le WAN, 30 entrées |
+
+Les contrôles depuis `ADM-01` et le contrôle du port OpenVPN ouvert sont à refaire quand ces services seront en place.
