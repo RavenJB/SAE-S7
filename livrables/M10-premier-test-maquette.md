@@ -1,6 +1,6 @@
 # M10 – Fiche du premier test de la maquette
 
-Le [premier test M10](../docs/maquette-et-tests.md#premier-scénario-à-reproduire) reprend les zones utilisateurs, serveurs et administration de la [maquette Packet Tracer](Valdore-Services.pkt). Sur Proxmox, `FW-01` route et filtre les échanges entre ces zones. L’essai utilise des réseaux virtuels isolés et des comptes fictifs.
+Le [premier test M10](../docs/maquette-et-tests.md#premier-scénario-à-reproduire) reprend les zones utilisateurs, serveurs et administration de la [maquette Packet Tracer](Valdore-Services.pkt). Sur le rig `1476` sous Proxmox VE, `FW-01` route et filtre les échanges entre ces zones. L’essai utilise des réseaux virtuels isolés et des comptes fictifs.
 
 ## Adressage et rôles
 
@@ -8,20 +8,22 @@ Le [premier test M10](../docs/maquette-et-tests.md#premier-scénario-à-reprodui
 
 ### Correspondance entre Packet Tracer et Proxmox
 
-| VM ou interface | Équipement Packet Tracer | VLAN ou segment | IPv4 et préfixe | Passerelle par défaut | Pont Proxmox proposé |
+| VM ou interface | Équipement Packet Tracer | VLAN ou segment | IPv4 et préfixe | Passerelle par défaut | Raccordement du profil `Socle` |
 | --- | --- | --- | --- | --- | --- |
 | `FW-01` · WAN | `FW-SITE-IOS` | Liaison vers `R-OPERATEUR` | `203.0.113.2/29` | Aucune pour l’essai isolé | `vmbr90` |
-| `FW-01` · ADM (`LAN` sur pfSense) | `FW-SITE-IOS` | 40 · Administration | `10.20.40.1/27` | Aucune | `vmbr40` |
-| `FW-01` · UTIL | `FW-SITE-IOS` | 10 · Utilisateurs | `10.20.10.1/24` | Aucune | `vmbr10` |
-| `FW-01` · SRV | `FW-SITE-IOS` | 20 · Serveurs | `10.20.20.1/24` | Aucune | `vmbr20` |
-| `FW-01` · DMZ (hors premier essai) | `FW-SITE-IOS` | 30 · DMZ | `10.20.30.1/27` dans le plan cible | Aucune | Pont LAN avec VLAN 30 à l’intégration |
-| `ADM-01` | `PC-ADMIN` | 40 · Administration | `10.20.40.10/27` | Aucune pour l’accès local au pare-feu | `vmbr40` |
-| `serveur-34` (`DC-01`) | `DC-01-DNS` | 20 · Serveurs | `10.20.20.10/24` | `10.20.20.1` | Liaison dédiée au réseau isolé de `vmbr20` |
-| `PC-01` | `PC-WINDOWS` | 10 · Utilisateurs | DHCP de `10.20.10.50` à `10.20.10.199`, en `/24` | `10.20.10.1` via DHCP | `vmbr10` |
+| `FW-01` · ADM (`LAN` sur pfSense) | `FW-SITE-IOS` | 40 · Administration | `10.20.40.1/27` | Aucune | `vmbr0`, tag 40 |
+| `FW-01` · UTIL | `FW-SITE-IOS` | 10 · Utilisateurs | `10.20.10.1/24` | Aucune | `vmbr0`, tag 10 |
+| `FW-01` · SRV | `FW-SITE-IOS` | 20 · Serveurs | `10.20.20.1/24` | Aucune | `vmbr0`, tag 20 |
+| `FW-01` · DMZ (hors premier essai) | `FW-SITE-IOS` | 30 · DMZ | `10.20.30.1/27` dans le plan cible | Aucune | VLAN 30 sur le trunk du profil `Complet` |
+| `ADM-01` | `PC-ADMIN` | 40 · Administration | `10.20.40.10/27` | Aucune pour l’accès local au pare-feu | `vmbr0`, tag 40 |
+| `serveur-34` (`DC-01`) | `DC-01-DNS` | 20 · Serveurs | `10.20.20.10/24` | `10.20.20.1` | Port d’accès VLAN 20 du Catalyst |
+| `PC-01` | `PC-WINDOWS` | 10 · Utilisateurs | DHCP de `10.20.10.50` à `10.20.10.199`, en `/24` | `10.20.10.1` via DHCP | `vmbr0`, tag 10 |
 
-Crée un pont Linux par segment, sans adresse IP ni passerelle sur le pont lui-même. Pour la recette AD, `vmbr20` reçoit le seul port physique dédié à la liaison isolée vers `serveur-34`. Raccorde chaque carte de VM au pont de sa zone et laisse le champ de tag VLAN vide. Le WAN reste isolé pour cet essai. Lors du raccordement au routeur de l’Internet simulé, sa passerelle prévue est `203.0.113.1`. Le choix des ports et des tags 802.1Q se fera lors du raccordement au Catalyst. Tout accès au réseau de l’établissement ou à Internet requiert l’accord de l’équipe enseignante.
+Sur le pont `vmbr0` compatible VLAN, donne à chaque carte interne du profil `Socle` le tag indiqué dans le tableau. Les VM reçoivent le trafic sans étiquette. `vmbr90` isole le WAN. Avec le routeur simulé, la passerelle WAN devient `203.0.113.1` et `vmbr91` porte l’Internet simulé. Les deux ponts externes à la zone LAN restent sans port physique ni adresse IP globale.
 
-Utilise `ADM-01` pour ouvrir l’interface du pare-feu. Si cette VM est indisponible, déplace temporairement `PC-01` sur `vmbr40` et configure `10.20.40.10/27`. Remets ensuite sa carte sur `vmbr10` et réactive le DHCP.
+L’accès au contrôleur physique nécessite le transport du VLAN 20 entre `nic0` et le Catalyst. Le [ticket #29](https://github.com/RavenJB/SAE-S7/issues/29) couvre ce contrôle. Un test entre deux VM sur le même pont ne suffit pas à le valider. Tout accès au réseau de l’établissement ou à Internet requiert l’accord de l’équipe enseignante.
+
+Utilise `ADM-01` pour ouvrir l’interface du pare-feu. Si elle est indisponible, bascule temporairement la carte de `PC-01` sur le tag 40 de `vmbr0` et configure `10.20.40.10/27`. Rétablis le tag 10 et le DHCP avant la jonction au domaine.
 
 Une fois les VM installées, suis le [démarrage rapide sur Proxmox](M10-vms/README.md#démarrage-rapide-sur-proxmox) pour configurer les systèmes invités. Le [plan réseau d’intégration](M10-plan-reseau.md) prévoit ensuite la DMZ en `/27` et reprend le NAS du VLAN 50 testé dans Packet Tracer. Applique ces réglages après la revue d’équipe. [Fiche pfSense pour l’essai isolé](M10-vms/pfSense-CE.md)
 
@@ -38,7 +40,7 @@ Ces contrôles restent à exécuter sur Proxmox.
 | Action | Résultat attendu et preuve à conserver |
 | --- | --- |
 | Ouvrir `https://10.20.40.1` depuis le VLAN 40. | L’interface s’ouvre. Conserver une capture après connexion. |
-| Démarrer `PC-01` en DHCP sur `vmbr10`. | Conserver la sortie de `ipconfig /all` avec un bail dans la plage prévue, la passerelle `10.20.10.1` et le DNS `10.20.20.10`. |
+| Démarrer `PC-01` en DHCP sur `vmbr0`, tag 10. | Conserver la sortie de `ipconfig /all` avec un bail dans la plage prévue, la passerelle `10.20.10.1` et le DNS `10.20.20.10`. |
 | Exécuter `Resolve-DnsName Serv2K-25-HP.ad.valdore-services.fr`. | Le nom renvoie `10.20.20.10`. Conserver la sortie. |
 | Créer le compte standard `test.m10` dans AD. Joindre le poste au domaine avec un compte autorisé, redémarrer et ouvrir une session avec `test.m10`. | `whoami` affiche `valdore\test.m10`. Conserver la sortie. |
 | Tester `Test-NetConnection 10.20.40.1 -Port 443` depuis le VLAN 10. | `TcpTestSucceeded` vaut `False`. Conserver la sortie et le blocage dans le journal du pare-feu. |

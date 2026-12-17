@@ -1,10 +1,10 @@
 # ADR-0002 – Choisir la plateforme de virtualisation
 
-**Statut** : proposé · **Date de proposition** : 2026-11-26
+**Statut** · Accepté le 11 décembre 2026 · Proposition du 26 novembre 2026
 
 ## Contexte et critères décisifs
 
-La maquette doit héberger plusieurs VM, isoler leurs réseaux et se raccorder aux équipements Cisco (R1–R4, S5). L’isolation et la souplesse des VLAN pèsent le plus dans M3. Le choix dépend aussi des ressources et des droits d’administration que l’école fournira.
+La maquette doit héberger plusieurs VM, isoler leurs réseaux et se raccorder aux équipements Cisco (R1–R4, S5). L’isolation et la souplesse des VLAN pèsent le plus dans M3. Le rig `1476` est disponible pour l’équipe. Le [compte rendu du 11 décembre](../../livrables/M9-suivi-client.md#séance-de-travail-du-11-décembre-2026) consigne l’installation de Proxmox VE.
 
 ## Options étudiées
 
@@ -14,18 +14,18 @@ La maquette doit héberger plusieurs VM, isoler leurs réseaux et se raccorder a
 | VirtualBox (3,90/5) | Exploitation plus simple sur un poste selon M3, réseaux internes et ponts. | Passage du trunk VLAN jusqu’au Catalyst à vérifier avec la carte réseau et l’OS hôte. |
 | VMware Workstation Pro (3,90/5) | Hyperviseur de poste de travail sans coût de licence, mieux noté que VirtualBox pour l’isolation et les VLAN. | Moins bien noté que VirtualBox pour les ressources et la simplicité sur poste dans le scénario étudié. |
 
-## Décision proposée et justification
+## Décision et justification
 
-Proposer **Proxmox VE** si l’école fournit un hôte dédié administrable. La matrice privilégie ses ponts, le raccordement VLAN et la gestion de plusieurs VM. Si l’hôte manque, évaluer **VirtualBox** en premier sur poste pour sa simplicité et sa note de ressources. Les deux candidats de repli sont à égalité au score global et le raccordement au Catalyst peut les départager.
+Retenir **Proxmox VE** sur le rig `1476` pour les VM de la maquette. Le pont `vmbr0` sépare les réseaux internes par VLAN. Deux ponts internes isolent le transit WAN et l’Internet simulé. Le contrôleur de domaine physique `serveur-34` rejoint le VLAN 20 via le Catalyst. VirtualBox et VMware Workstation Pro restent disponibles pour les essais locaux.
 
 ## Conséquences
 
-- L’hôte dédié centralise les VM et leurs réseaux. Une panne de cet hôte peut arrêter plusieurs services à la fois.
+- Une panne du rig affecte plusieurs services et l’accès des VM à l’annuaire. Le contrôleur de domaine reste sur son propre hôte.
 - Un repli sur poste change le câblage virtuel et les procédures de déploiement. Versionner ces procédures et les configurations pour rejouer la recette après une migration.
 
-## Validation avant arbitrage
+## Validation sur la maquette
 
-Confirmer l’accès à la console, le budget CPU/RAM/disque et les interfaces physiques. Tester le trunk jusqu’au Catalyst et l’isolement entre zones et vis-à-vis des réseaux externes à la maquette. Sans hôte dédié, réexaminer la matrice avec les contraintes du poste réellement disponible.
+La [PR #36](https://github.com/RavenJB/SAE-S7/pull/36) documente la séparation de deux VM Alpine sur `vmbr0`. Vérifier séparément le passage des VLAN sur le Catalyst, l’accès à `serveur-34` et la disponibilité de la console de secours avant toute évolution de la gestion. Les [profils M10](../../livrables/M10-vms/README.md#démarrage-rapide-sur-proxmox) dépassent la capacité physique du stockage en taille virtuelle. Suivre la consommation du volume et dimensionner chaque scénario avant démarrage.
 
 ## Références et décisions liées
 
