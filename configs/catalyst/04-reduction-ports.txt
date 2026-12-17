@@ -1,0 +1,23 @@
+! SW-01 - réduction aux seuls ports utiles (17/12/2026)
+! Les VM passent par le trunk Fa5/0/3 avec le tag VLAN réglé dans Proxmox.
+! Ports gardés : Fa5/0/1 (AD, VLAN 20), Fa5/0/3 (trunk rig), Fa5/0/5 (postes ou switch de répartition, VLAN 60).
+! Fa5/0/4 (switch de répartition actuel) n'est pas modifié tant que le câble n'est pas déplacé sur Fa5/0/5.
+enable
+configure terminal
+!
+interface FastEthernet5/0/5
+ description POSTES-EQUIPE-OU-SWITCH-REPARTITION-VLAN60
+ no spanning-tree portfast
+exit
+!
+default interface range FastEthernet5/0/2 , FastEthernet5/0/6 - 16
+interface range FastEthernet5/0/2 , FastEthernet5/0/6 - 16
+ description INUTILISE
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+end
+!
+show vlan brief
+show interfaces status

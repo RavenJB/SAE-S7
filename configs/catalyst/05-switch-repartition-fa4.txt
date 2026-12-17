@@ -1,0 +1,25 @@
+! SW-01 - switch de répartition de l'équipe gardé sur Fa5/0/4 (17/12/2026)
+! Son port Fa5/0/11 arrive sur notre Fa5/0/4. Il n'est pas configuré : tout son trafic, sans étiquette, entre dans le VLAN 60.
+! "no cdp enable" évite les messages de VLAN natif différent (1 chez lui, 60 chez nous).
+enable
+configure terminal
+!
+default interface FastEthernet5/0/4
+interface FastEthernet5/0/4
+ description SWITCH-REPARTITION-EQUIPE-VLAN60
+ switchport mode access
+ switchport access vlan 60
+ no cdp enable
+ no shutdown
+exit
+!
+default interface FastEthernet5/0/5
+interface FastEthernet5/0/5
+ description INUTILISE
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+end
+!
+show interfaces status

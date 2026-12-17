@@ -1,0 +1,41 @@
+! SW-01 - sécurisation (tâche 12). Aucun secret dans ce fichier.
+! Les mots de passe sont à taper à la main en console (voir la fin du fichier).
+enable
+configure terminal
+service password-encryption
+no ip http server
+no ip http secure-server
+ip domain-name ad.valdore-services.fr
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+!
+ip access-list standard ADMIN-SSH
+ remark Acces SSH depuis les postes admin (VLAN 40) et la gestion (VLAN 60)
+ permit 10.20.40.0 0.0.0.31
+ permit 10.20.60.0 0.0.0.31
+ deny any log
+exit
+!
+line vty 0 15
+ access-class ADMIN-SSH in
+ transport input ssh
+ login local
+ exec-timeout 10 0
+exit
+!
+banner motd #Acces reserve a l equipe informatique Valdore Services. Toute connexion est journalisee.#
+end
+!
+show ip ssh
+show access-lists ADMIN-SSH
+!
+! ---- A TAPER A LA MAIN (jamais versionné) ----
+! configure terminal
+!  enable secret <mot-de-passe-enable>
+!  username admin privilege 15 secret <mot-de-passe-admin>
+!  line con 0
+!   login local
+!   exec-timeout 10 0
+!  end

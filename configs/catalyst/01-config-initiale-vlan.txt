@@ -1,0 +1,61 @@
+! Catalyst 3750 (WS-C3750-48PS-S, membre 5) - configuration initiale des VLAN
+! Tâche 12, étape 3 de livrables/M10-etat-maquette.md
+! Switch vierge au 17/12/2026 : rien à effacer (voir 2026-12-17-releve-initial.txt).
+! VLAN natif 60 sur le trunk tant que Proxmox est en 10.20.60.3 sans étiquette sur vmbr0.
+! Passer en natif 999 après le déplacement de la gestion Proxmox sur vmbr0.60.
+! Sécurisation (SSH, comptes, ports inutilisés coupés) : fichier suivant.
+enable
+configure terminal
+hostname SW-01
+vtp mode transparent
+no ip routing
+!
+vlan 10
+ name UTILISATEURS
+vlan 20
+ name SERVEURS
+vlan 30
+ name DMZ
+vlan 40
+ name ADMIN
+vlan 50
+ name SAUVEGARDE
+vlan 60
+ name GESTION
+vlan 999
+ name NATIF-INUTILISE
+exit
+!
+interface FastEthernet5/0/3
+ description TRUNK-RIG-1476-pve-01
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 60
+ switchport trunk allowed vlan 10,20,30,40,50,60
+ switchport nonegotiate
+ no shutdown
+exit
+!
+interface range FastEthernet5/0/5 - 6
+ description GESTION-VLAN60
+ switchport mode access
+ switchport access vlan 60
+ spanning-tree portfast
+ no shutdown
+exit
+!
+interface Vlan60
+ description GESTION-SW-01
+ ip address 10.20.60.2 255.255.255.224
+ no shutdown
+exit
+interface Vlan1
+ shutdown
+exit
+ip default-gateway 10.20.60.1
+end
+!
+! Vérification (pas de write memory sans accord)
+show vlan brief
+show interfaces trunk
+show ip interface brief
