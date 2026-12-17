@@ -1,22 +1,14 @@
 # Rôles et tâches du projet
 
-**Statut** · Proposition de répartition pour un groupe de cinq, à valider en équipe. Les choix techniques cités restent ceux des [ADR](adr/README.md), encore au statut « proposé ». Les adresses, noms de machines et dimensionnements ci-dessous sont des propositions de départ, à confirmer dans les tâches 01 et 08.
+**Statut** · Proposition de répartition à valider en équipe. Les [ADR](adr/README.md) précisent les choix retenus.
 
 Ce document sert à choisir une tâche et à savoir quoi faire. Le [brief](SAE_Cyber_Valdore_Services.md) reste la référence des exigences. Le détail des tickets (responsable, avancement, preuves) vit dans les [GitHub Issues](https://github.com/RavenJB/SAE-S7/issues).
 
 ## Comment prendre une tâche
 
-1. Choisir une tâche dont les **prérequis** sont terminés. La liste des [tâches à démarrer tout de suite](#tâches-à-démarrer-tout-de-suite) aide au début.
-2. Créer ou reprendre le ticket GitHub de la tâche (titre : `Tâche NN – <titre>`), s'en déclarer responsable et ajouter le lien vers la spécification de mission concernée. Ajouter la carte `#<numéro> <titre>` sur le [tableau Trello](https://trello.com/b/EzhWpZR2/sae-s7) et la passer en `En cours`. Voir [le suivi des tickets](agents/issue-tracker.md).
-3. Travailler sur une branche dédiée, par exemple `tache/15-controleur-domaine`. Référencer le ticket dans les commits (`#<numéro>`).
-4. Pendant la tâche :
-   - écrire la **procédure reproductible** au fil de l'eau (T2) dans `procedures/<service>.md` ;
-   - versionner les **configurations sans secret** dans `configs/<équipement>/` et les sauvegarder avant toute modification (T3) ;
-   - rédiger un **ADR** dès qu'on choisit une technologie ([modèle](adr/template.md)).
-5. Terminer quand la case **« Fini quand »** est vraie et que la preuve (capture, sortie de commande, journal) est jointe au ticket. Passer la carte en `À valider` : un autre membre rejoue le test, puis le ticket est fermé.
-6. En fin de séance, compléter le compte rendu (tâche 03) et la [chronologie](chronologie.md).
+Vérifier les prérequis dans GitHub Issues. Le [tableau Trello](https://trello.com/b/EzhWpZR2/sae-s7) reflète l’avancement. Un autre membre rejoue le contrôle et vérifie les preuves avant la clôture.
 
-Règles qui valent pour toutes les tâches : maquette isolée, comptes et données fictifs, aucun mot de passe réel ni secret dans Git, versions encore supportées (Q6), échanges chiffrés (Q4).
+Utiliser des données fictives sur la maquette isolée. Obtenir l’accord des enseignants avant tout raccordement externe. Conserver les secrets hors du dépôt et sauvegarder la configuration avant intervention.
 
 ## Les cinq rôles
 
@@ -34,55 +26,7 @@ Chaque rôle pilote un bloc de l'infrastructure, une mission transverse et la ma
 
 ## Repères communs
 
-### Plan d'adressage proposé
-
-Proposition reprise du [comparatif M3](../livrables/M3-choix-solutions.md#proposition-darchitecture-réseau-liée-à-ces-choix), à figer dans la tâche 08. La passerelle de chaque VLAN est l'interface de pfSense en `.1`.
-
-| VLAN | Zone | Réseau | Exemples d'adresses fixes |
-|---|---|---|---|
-| 10 | Postes utilisateurs | 10.20.10.0/24 | DHCP de .50 à .250 |
-| 20 | Serveurs internes | 10.20.20.0/24 | DC .10, fichiers .20, BDD .30, proxy .40, Zabbix .50 |
-| 30 | DMZ | 10.20.30.0/27 | web et extranet .10, échange clients .11, messagerie .12 (zone à confirmer) |
-| 40 | Administration | 10.20.40.0/27 | poste d'administration .10 |
-| 50 | Sauvegarde et NAS | 10.20.50.0/27 | OMV .10, rest-server .11 |
-| 60 | Gestion des équipements | 10.20.60.0/27 | Catalyst .2, hyperviseur .3 |
-| — | Bloc public | 203.0.113.0/29 | routeur .1, WAN pfSense .2, .3 à .6 pour les publications |
-| — | Internet simulé | 198.51.100.0/24 | routeur .1, télétravailleur .10, client externe .20, serveur externe simulé .53 |
-
-Domaine interne proposé : `ad.valdore-services.fr` (sous-domaine du domaine public, à confirmer dans la tâche 08). Domaine du correspondant externe simulé : `example.net`, réservé à cet usage par la RFC 2606.
-
-### Machines virtuelles prévues
-
-Dimensionnement indicatif, à ajuster dès que les ressources sont connues (tâche 01). Le brief autorise à regrouper des services sur une machine si le choix est justifié pour la sécurité et la disponibilité.
-
-| VM | Zone | Système | vCPU | RAM | Disque | Tâche |
-|---|---|---|---:|---:|---:|---|
-| FW01 (pfSense CE) | toutes | pfSense CE | 2 | 2 Go | 16 Go | 14 |
-| SRV-DC01 (essai local uniquement) | Serveurs | Windows Server (évaluation) | 2 | 4 Go | 60 Go | 15 |
-| SRV-FIC01 (Samba) | Serveurs | Linux | 1 | 2 Go | 20 Go + données | 22 |
-| SRV-BDD01 | Serveurs | Linux | 1 | 2 Go | 20 Go | 26 |
-| SRV-PRX01 (si proxy sur VM) | Serveurs | Linux | 1 | 1 Go | 16 Go | 28 |
-| SRV-SUP01 (Zabbix) | Serveurs | Linux | 2 | 4 Go | 30 Go | 33 |
-| DMZ-WEB01 | DMZ | Linux | 1 | 2 Go | 20 Go | 25, 27 |
-| DMZ-MAIL01 (Modoboa) | DMZ | Linux | 4 | 4 Go | 20 Go | 23 |
-| NAS01 (OpenMediaVault) | NAS | Debian/OMV | 1 | 2 Go | 16 Go + disque données | 31 |
-| NAS-REST01 (rest-server) | NAS | Linux | 1 | 1 Go | 10 Go | 31 |
-| PC-WIN01 | Postes | Windows 11 | 2 | 4 Go | 64 Go | 20 |
-| PC-LNX01 | Postes | Linux avec bureau | 2 | 3 Go | 30 Go | 21 |
-| EXT-TT01 (télétravailleur) | Internet simulé | Windows 11 ou Linux | 2 | 4 Go | 40 Go | 29 |
-| EXT-CLI01 (client externe) | Internet simulé | Linux avec bureau | 1 | 2 Go | 20 Go | 25 |
-| EXT-SRV01 (DNS et mail externes) | Internet simulé | Linux | 1 | 1 Go | 10 Go | 24 |
-
-Total indicatif : environ 24 vCPU et 38 Go de RAM. Si l'hôte ne suffit pas, regrouper d'abord les VM Linux internes (BDD et proxy, par exemple) et noter la justification dans un ADR. Windows 11 exige un TPM 2.0 virtuel et le démarrage sécurisé : Proxmox et VirtualBox 7 les proposent.
-
-### Où créer les VM
-
-L'hôte dépend de l'[ADR de virtualisation](adr/ADR-0002-virtualisation.md) :
-
-- **Proxmox VE** si l'école fournit un serveur dédié ;
-- **VirtualBox** sur un poste de l'équipe sinon, puis VMware Workstation Pro si le trunk VLAN ne passe pas.
-
-Avant que la maquette commune existe, chacun peut préparer son service dans une VM locale, sur un réseau virtuel interne, comme le prévoit le [plan de maquette](maquette-et-tests.md#tests-à-faire-en-local). On rejoue ensuite l'installation sur la maquette à partir de la procédure écrite.
+Le [plan réseau](../livrables/M10-plan-reseau.md) fixe les zones et l’adressage. L’[inventaire](../livrables/M10-vms/machines.conf) et le [guide des profils](../livrables/M10-vms/README.md) donnent les ressources et les raccordements. Les essais locaux se déroulent sur réseau isolé. Rejouer sur la maquette les scénarios qui dépendent du matériel Cisco.
 
 ### Ordre général
 
@@ -236,13 +180,7 @@ Ces tâches n'ont pas de prérequis technique :
 
 - **Rôle** : 5, avec 1 · **Exigences** : S5, R1 · **Prérequis** : 01, 08 · **Durée** : 3 h
 - **Où** : l'hôte confirmé à la tâche 01.
-- **À faire (cas Proxmox)** :
-  1. Installer Proxmox VE dans une version supportée et placer son interface de gestion dans le VLAN 60.
-  2. Créer un bridge `vmbr1` « VLAN aware » relié à la carte qui part vers le trunk du Catalyst. Les VM y reçoivent leur VLAN par le champ *VLAN Tag*, et la VM pfSense reçoit le trunk sans tag.
-  3. Créer un bridge `vmbr2` relié à la carte vers le routeur (WAN de pfSense), et un bridge pour l'Internet simulé si les VM externes tournent sur le même hôte.
-  4. Créer des comptes nominatifs pour chaque membre (pas de `root` partagé, Q3 et Q5).
-  5. Charger les ISO : pfSense CE, Windows Server, Windows 11, distribution Linux retenue.
-- **Cas VirtualBox** : réseaux internes par zone, et carte en pont avec sous-interfaces VLAN sur l'hôte pour atteindre le Catalyst. À tester avant tout le reste.
+- Préparer les [profils Proxmox](../livrables/M10-vms/README.md#démarrage-rapide-sur-proxmox), des comptes nominatifs et les ISO des invités. Coordonner la migration du réseau de gestion avec la tâche 12.
 - **Fini quand** : deux VM de test placées dans le même VLAN se joignent, et deux VM de VLAN différents ne se joignent pas tant que pfSense n'est pas installé.
 
 ### Tâche 12 – Configurer le Catalyst 3750
@@ -273,7 +211,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 14 – Déployer pfSense : interfaces, règles et NAT
 
 - **Rôle** : 1, avec 5 · **Exigences** : R4, Q1, Q2, Q3, Q7 · **Prérequis** : 11, 12, 13 · **Durée** : 4 h
-- **Où** : VM FW01, une carte sur le trunk (`vmbr1`) et une carte WAN (`vmbr2`).
+- **Où** · [FW-01 et ses interfaces selon le profil](../livrables/M10-vms/README.md#raccordement-du-rig)
 - **À faire** :
   1. Installer pfSense CE dans la version fixée. WAN en `203.0.113.2/29`, passerelle `203.0.113.1`.
   2. Créer une interface VLAN par zone (10 à 60) avec la passerelle en `.1`.
@@ -334,11 +272,11 @@ Ces tâches n'ont pas de prérequis technique :
 
 - **Rôle** : 2, avec 1 · **Exigences** : V1 · **Prérequis** : 15, 14 · **Durée** : 2 h
 - **À faire** :
-  1. Installer le rôle DHCP sur SRV-DC01 et l'autoriser dans l'AD. Étendue `10.20.10.50–250`, avec passerelle `10.20.10.1`, DNS `10.20.20.10` et suffixe du domaine.
+  1. Installer le rôle DHCP sur SRV-DC01 et l'autoriser dans l'AD. Appliquer les paramètres du [VLAN utilisateurs](../livrables/M10-plan-reseau.md#vlan-et-adresses) et le suffixe du domaine.
   2. Activer le relais DHCP du VLAN 10 sur pfSense (tâche 14).
   3. Dans le DNS interne, créer la zone `valdore-services.fr` avec les adresses internes de la DMZ (`www`, `extranet`, `mail`, `fichiers`) : c'est la résolution des noms publics depuis l'intérieur. Les redirecteurs résolvent le reste.
   4. Ajouter dans Zabbix une alerte sur le remplissage de l'étendue : « étendue DHCP épuisée » fait partie des incidents possibles.
-- **Fini quand** : le premier scénario du [plan de maquette](maquette-et-tests.md#premier-scénario-à-reproduire) passe : `ipconfig /all` est conforme, et un nom interne et un nom public sont résolus.
+- **Fini quand** : le premier scénario du [premier essai M10](../livrables/M10-premier-test-maquette.md) passe : `ipconfig /all` est conforme, et un nom interne et un nom public sont résolus.
 
 ### Tâche 19 – Mettre en place la source de temps commune
 
@@ -371,7 +309,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 22 – Créer les partages et les droits du §3.2
 
 - **Rôle** : 3, avec 2 · **Exigences** : V2, S6, Q1 · **Prérequis** : 16 · **Durée** : 4 h
-- **Où** : VM SRV-FIC01, VLAN 20, `10.20.20.20`.
+- **Où** · [FIC-01](../livrables/M10-plan-reseau.md#vlan-et-adresses)
 - **À faire** :
   1. Joindre Samba au domaine en membre (`security = ADS`, `realm join --membership-software=samba` ou `net ads join`). Choisir et documenter la correspondance des identifiants (`idmap`).
   2. Créer les partages : Commun, Personnels (`%U`), un par service (Commercial, Conseil, Communication), Direction, RH-Paie, Projets (un sous-dossier par projet).
@@ -383,7 +321,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 23 – Déployer la messagerie Modoboa
 
 - **Rôle** : 3 · **Exigences** : V3, V10, Q4 · **Prérequis** : 05 (ADR messagerie accepté), 16, 18 · **Durée** : 5 h
-- **Où** : VM DMZ-MAIL01, DMZ, `10.20.30.12`, 4 vCPU et 4 Go selon les prérequis courants.
+- **Où** · [MAIL-01](../livrables/M10-plan-reseau.md#vlan-et-adresses)
 - **À faire** :
   1. Installer Modoboa dans une version maintenue, pour le domaine `valdore-services.fr`.
   2. Certificat TLS signé par l'autorité choisie (tâche 07). IMAP et SMTP de soumission chiffrés, webmail en HTTPS.
@@ -397,7 +335,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 24 – Simuler l'Internet : DNS public et correspondant externe
 
 - **Rôle** : 4, avec 3 · **Exigences** : V1, V3, V4 · **Prérequis** : 13 · **Durée** : 2 h
-- **Où** : VM EXT-SRV01, Internet simulé, `198.51.100.53`.
+- **Où** · [DNS-EXT-01](../livrables/M10-plan-reseau.md#vlan-et-adresses)
 - **À faire** :
   1. Installer un serveur DNS (par exemple BIND ou Unbound, choix à noter dans un ADR) qui fait autorité sur `valdore-services.fr`, avec les adresses publiques `203.0.113.x`, et sur `example.net`.
   2. Installer un petit serveur mail pour `example.net` (par exemple Postfix et Dovecot) : c'est le correspondant externe des scénarios.
@@ -407,7 +345,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 25 – Publier le site vitrine et l'extranet
 
 - **Rôle** : 4 · **Exigences** : V4, Q2, Q4 · **Prérequis** : 06 (extranet validé), 14, 26 · **Durée** : 5 h
-- **Où** : VM DMZ-WEB01, DMZ, `10.20.30.10`.
+- **Où** · [WEB-01](../livrables/M10-plan-reseau.md#vlan-et-adresses)
 - **À faire** :
   1. Installer le serveur web retenu, en HTTPS seulement : redirection depuis HTTP, certificats de `www` et `extranet`.
   2. Publier le site vitrine (pages statiques fictives).
@@ -419,7 +357,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 26 – Héberger les bases de données internes
 
 - **Rôle** : 4 · **Exigences** : V6, Q1, Q4 · **Prérequis** : 06, 14 · **Durée** : 2 h 30
-- **Où** : VM SRV-BDD01, VLAN 20, `10.20.20.30`.
+- **Où** · [DB-01](../livrables/M10-plan-reseau.md#vlan-et-adresses)
 - **À faire** :
   1. Installer le moteur de base requis par l'extranet. Créer deux bases : `extranet` et `comptabilite` (données fictives).
   2. Un compte par application, limité à sa base, et un compte d'administration nominatif. Écoute réseau limitée aux sources prévues et connexions chiffrées si le moteur le permet.
@@ -437,7 +375,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 28 – Mettre en place le proxy tracé
 
 - **Rôle** : 1 · **Exigences** : V7, R6, Q7 · **Prérequis** : 07, 14, 17 · **Durée** : 3 h
-- **Où** : selon l'ADR, une VM SRV-PRX01 (`10.20.20.40`) ou un paquet de pfSense.
+- **Où** · Selon la décision sur le proxy, sur un hôte dédié ou sur le pare-feu.
 - **À faire** :
   1. Installer le proxy. L'authentification par l'AD est un plus : elle permet de tracer l'utilisateur et pas seulement l'adresse.
   2. Interdire sur pfSense la sortie web directe des postes : seul le proxy sort.
@@ -471,7 +409,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 31 – Installer le NAS et le dépôt de sauvegarde append-only
 
 - **Rôle** : 5 · **Exigences** : V8, Q8, Q1 · **Prérequis** : 05 (ADR NAS accepté), 14 · **Durée** : 4 h
-- **Où** : VM NAS01 (`10.20.50.10`) et VM NAS-REST01 (`10.20.50.11`), VLAN 50.
+- **Où** · [NAS-01 et BAK-01](../livrables/M10-plan-reseau.md#vlan-et-adresses)
 - **À faire** :
   1. Installer OpenMediaVault avec un disque de données séparé. Administration réservée au VLAN 40 et à l'équipe informatique.
   2. Sur NAS-REST01, installer rest-server avec les options `--append-only`, `--private-repos`, `--tls` et un quota `--max-size`. Créer un compte par machine sauvegardée. Le stockage est un espace limité du NAS.
@@ -497,7 +435,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 33 – Superviser avec Zabbix
 
 - **Rôle** : 5 · **Exigences** : V9, Q7, M4, M7 · **Prérequis** : 05 (ADR supervision accepté), 14 · **Durée** : 5 h
-- **Où** : VM SRV-SUP01, VLAN 20, `10.20.20.50`.
+- **Où** · [SUP-01](../livrables/M10-plan-reseau.md#vlan-et-adresses)
 - **À faire** :
   1. Installer Zabbix 8.0 LTS, avec sa base et son interface en HTTPS. Comptes nominatifs, avec authentification LDAP si possible.
   2. Installer l'agent 2 sur les serveurs Windows et Linux et sur les postes. Ajouter SNMPv3 pour le Catalyst, le routeur et pfSense.

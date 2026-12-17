@@ -1,4 +1,4 @@
-import {evidenceAt, migrationGates, trackerErrors, reviewMetrics} from './evidence.mjs';
+import {evidenceAt, migrationGates, trackerErrors, reviewMetrics, checkNetwork} from './evidence.mjs';
 import {execFileSync} from 'node:child_process';
 import {readFileSync, readdirSync} from 'node:fs';
 import {posix, join} from 'node:path';
@@ -87,7 +87,10 @@ export function checkRepo() {
   const records=Object.fromEntries(readdirSync(join(root,'docs/adr')).filter(f=>/^ADR-.*\.md$/.test(f))
     .map(f=>[f,read('docs/adr/'+f)]));
   const errors=[...checkPaths(paths),...checkAdr(read('docs/adr/README.md'),records),
-    ...checkLog(read('docs/chronologie.md')),...checkSpecs(root), ...evidenceAt(root)];
+    ...checkLog(read('docs/chronologie.md')),...checkSpecs(root), ...evidenceAt(root),
+    ...checkNetwork(read('livrables/M10-plan-reseau.md'),read('docs/roles-et-taches.md'),
+      read('livrables/M10-vms/powershell/M10-configurer-ad.ps1'),
+      read('livrables/M10-vms/bash/Configurer-Linux.sh'),read('livrables/M10-vms/README.md'))];
   const base=process.env.CHECK_BASE;
   if(base&&/^[a-f0-9]{40}$/.test(base)&&!/^0+$/.test(base)){
     for(const subject of git('log','--no-merges','--format=%s',base+'..HEAD').split('\n').filter(Boolean))

@@ -13,5 +13,3 @@ Les ADR documentent les décisions de la maquette Valdoré Services. Les choix d
 | [0007 – Échange de documents](ADR-0007-echange-clients.md) | Nextcloud sur HTTPS, avec SFTP en repli. | Proposé | 2026-12-15 |
 | [0008 – Serveurs Linux](ADR-0008-linux.md) | Debian 13 minimal sur les VM de services. | Proposé | 2026-12-15 |
 | [0009 – Référentiel de sécurité](ADR-0009-referentiel-securite.md) | Guides ANSSI pour Q1 à Q10, benchmarks CIS en complément par produit. | Proposé | 2026-12-17 |
-
-Pour proposer une décision, copier le [modèle d’ADR](template.md) dans `ADR-NNNN-sujet.md` avec le prochain numéro disponible, puis ajouter l’ADR à l’index. Après l’arbitrage, reporter le statut dans les deux fichiers. Si une décision acceptée doit être remplacée, rédiger un nouvel ADR, relier les deux et marquer l’ancien **Remplacé**.

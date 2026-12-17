@@ -10,7 +10,8 @@ const entries=git('ls-tree','-rl',base).toString().trim().split('\n').map(l=>{
  const [,sha,size,file]=l.match(/^\d+ blob ([\da-f]+)\s+(\d+)\t(.+)$/);
  return {file,sha,bytes:Number(size)};
 });
-const rows=['path\tbytes\tD\tM\tJ\trole'],map=['path\tline\tfrom\tto\tclass\tbasis'];
+const study=JSON.parse(readFileSync('audit/results.json'));
+const rows=['path\tbytes\tD\tM\tJ\trole'],map=['path\tline\tfrom\tto\tclass\tbasis\tclaim'];
 const roles=f=>f==='AGENTS.md'||f.startsWith('docs/agents/')?'instructions':
  f.startsWith('spec/')?'spec':f.startsWith('docs/adr/')?'adr':
  f.startsWith('livrables/')?'deliverable':'source';
@@ -51,12 +52,22 @@ function classify(f,i,t,section,cell) {
   return 'J:trade-off, provenance or validation';
  }
  if(f==='docs/roles-et-taches.md'){
+  if(/vmbr[12]\x60|Étendue \x6010\.20\.|Où.*VM.*10\.20\./.test(t))return 'M:checkNetwork (stale duplicate)';
   if(i>=37&&i<=77)return 'J:historical proposal superseded by M10';
   if(i===10||i===11)return /commits/.test(t)?'M:checkSubject':'M:trackerErrors (partial)';
  }
  if(f.startsWith('spec/')&&t.includes('bloc-competences.md'))return link;
+ if(f==='docs/maquette-et-tests.md'&&/\b(VLAN|Proxmox|Serveur|VirtualBox|VMware)\b/.test(t))return 'J:scope of physical verification';
+ if(f==='docs/SAE_Cyber_Valdore_Services.md'&&i>274){
+   if(/(une à deux pages|deux à quatre pages|trois à cinq incidents|au moins deux charges)/i.test(t))return 'M:reviewMetrics';
+   if(/au moins (15|quinze) références/.test(t))return 'M:checkEvidence';
+   if(/(pondération|deux ou trois candidats|au moins cinq choix)/.test(t))return 'M:checkSpecs (matrix shape)';
+ }
+ if(f.startsWith('spec/')&&/chaque intervention.+date|six champs|trois à cinq incidents/.test(t))return 'M:reviewMetrics (incident fields)';
+ if(f.startsWith('spec/')&&/relier|vérifier|valider/i.test(t)&&/rejouer|observ|réel|sur la maquette/.test(t))return 'J:human verification';
+
  if(f.startsWith('spec/')&&/^Histoires/.test(section))return 'J:user need';
- if(f.startsWith('spec/')&&/pages?|minutes?|deux charges|trois à cinq incidents|20 h|durée mesurée/.test(t))
+ if(/^spec\/M(?:1|3|4|5|6|7|9)-/.test(f)&&/pages?|minutes?|deux charges|trois à cinq incidents|20 h/.test(t))
    return 'M:reviewMetrics (only when measured)';
  if(f.startsWith('spec/')&&/^##/.test(t))return 'J:heading';
  if(f.startsWith('spec/')&&/références|sources|fiabilité/.test(t)&&f.includes('M2-')&&/nombre|quinze|chaque domaine/.test(t))return 'M:checkEvidence (bibliography)';
@@ -104,12 +115,18 @@ for(const {file,bytes} of entries){
        const start=offset+at+segment.indexOf(t);
        const result=classify(file,index+1,t,section,cell);
        stats[result[0]]++;
-       map.push([file,index+1,start+1,start+t.length,result[0],result.slice(2)].join('\t'));
+       map.push([file,index+1,start+1,start+t.length,result[0],result.slice(2),t.replaceAll('\t',' ')].join('\t'));
      }
    }
  }
  rows.push([file,bytes,stats.D,stats.M,stats.J,roles(file)].join('\t'));
 }
-writeFileSync(join(out,'inventory.tsv'),rows.join('\n')+'\n');
+for(const skill of study.skills) rows.push([skill.path,skill.bytes,'','','','external'].join('\t'));
+const listed=rows.map((row,i)=>{
+  const path=row.split('\t')[0];
+  const opens=[...'ABC'].map(arm=>study.results.filter(r=>r.arm===arm&&r.reads.includes(path)).length);
+  return row+'\t'+(i?opens.join('\t'):'A\tB\tC');
+});
+writeFileSync(join(out,'inventory.tsv'),listed.join('\n')+'\n');
 writeFileSync(join(out,'claims.tsv'),map.join('\n')+'\n');
 console.log(rows.length-1,'documents and assets;',map.length-1,'source spans');

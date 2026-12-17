@@ -1,11 +1,7 @@
 # SAE-S7
 Conception et déploiement d’un système d’information
 
-Ce projet utilise les [skills de Matt Pocock](https://github.com/mattpocock/skills). Leur installation est un prérequis pour contribuer au développement.
-
-Les [décisions d’architecture](docs/adr/README.md) suivent le skill [architecture-decision-records](https://github.com/wshobson/agents/blob/main/plugins/documentation-generation/skills/architecture-decision-records/SKILL.md) du plugin `documentation-generation` de la marketplace [`wshobson/agents`](https://github.com/wshobson/agents).
-
-Le [plan de maquette et de test](docs/maquette-et-tests.md) décrit l’environnement commun, les essais locaux et les points à valider avant le développement.
+Le [plan réseau et son schéma](livrables/M10-plan-reseau.md#schéma-réseau) décrivent la cible. Les [décisions d’architecture](docs/adr/README.md) indiquent les choix acceptés et les propositions.
 
 `serveur-34` (nom Windows `Serv2K-25-HP`) héberge Active Directory et le DNS interne du domaine `ad.valdore-services.fr`. Le rig `1476` héberge les VM sous Proxmox VE. Le [guide M10](livrables/M10-vms/README.md#démarrage-rapide-sur-proxmox) décrit les profils, les VLAN et les contrôles avant création.
 
@@ -25,3 +21,13 @@ Le [plan de maquette et de test](docs/maquette-et-tests.md) décrit l’environn
 
 - [Rôles et tâches](docs/roles-et-taches.md) : répartition proposée et détail de chaque tâche.
 - [Chronologie des travaux](docs/chronologie.md)
+
+## Contrôles hors ligne
+
+```sh
+node tools/check.mjs
+node --test tools/*.test.mjs
+bash livrables/M10-vms/bash/Test-Proxmox.sh
+```
+
+[Audit des consignes](audit/report.md) · [Formats de relevés](tools/check.test.mjs)

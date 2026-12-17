@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {root, checkLog, checkSubject, checkPaths, checkAdr} from './check.mjs';
-import {checkEvidence,migrationGates,trackerErrors,reviewMetrics} from './evidence.mjs';
+import {checkEvidence,migrationGates,trackerErrors,reviewMetrics,checkNetwork} from './evidence.mjs';
 
 test('publication et liens locaux',()=>{
   const errors=checkPaths(['docs/M1-guide.md'],()=> '[guide](absent.md)');
@@ -74,4 +74,13 @@ test('bornes de la grille et sauvegarde traversant minuit',()=>{
   for(const record of [{...perf,backupStartMinute:1},{...perf,loads:['VPN','VPN']},
     {...ops,incidents:[item,item,{...item,cause:''}]},{...training,videoSeconds:181},
     {mission:'M1',summaryPages:3},{mission:'M7',sessions:0}])assert.ok(reviewMetrics(record).length);
+});
+
+test('un écart entre invité et plan ou une copie obsolète du DHCP est détecté',()=>{
+  const read=f=>readFileSync(join(root,'livrables',f),'utf8');
+  const args=[read('M10-plan-reseau.md'),'',read('M10-vms/powershell/M10-configurer-ad.ps1'),
+    read('M10-vms/bash/Configurer-Linux.sh'),read('M10-vms/README.md')];
+  assert.deepEqual(checkNetwork(...args),[]);
+  assert.ok(checkNetwork(...args.with(1,'Étendue `10.20.10.50–250`')).length);
+  assert.ok(checkNetwork(...args.with(3,args[3].replace('10.20.20.21/24','10.20.20.99/24'))).length);
 });

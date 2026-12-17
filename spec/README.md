@@ -19,8 +19,6 @@ Ces spécifications déclinent les dix missions du chapitre 5 du [brief SAE](../
 
 Les spécifications restent dans le cadre du brief : maquette isolée, données fictives, technologies et contraintes imposées au chapitre 4, exigences R/S/V/Q/T et critères de validation du paragraphe 4.4. Aucun choix technique laissé au groupe n’est préjugé ici. Les exigences « souhaitables » du brief restent facultatives.
 
-Les validations privilégient les scénarios observables de la maquette et les livrables explicitement demandés. Elles décrivent des preuves attendues, pas une suite de tests automatisés du dépôt.
-
 ## Évaluation commune
 
 La grille de la SAE évalue chaque étudiant sur quatre niveaux : 1 Notion, 2 Application, 3 Maîtrise et 4 Expertise. Le niveau attendu est le niveau 1. Il doit être atteint pour valider la SAE dans les compétences essentielles BC 2.2, BC 3.1, BC 3.2, BC 4.1, BC 4.3, BC 4.4 et BC 4.5.

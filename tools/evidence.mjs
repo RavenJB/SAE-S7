@@ -126,3 +126,22 @@ export function reviewMetrics(data) {
   }
   return errors;
 }
+
+export function checkNetwork(plan,roles,ad,linux,guide) {
+  const errors=[];
+  const row=tag=>plan.split('\n').find(l=>l.startsWith('| '+tag+' |'))||'';
+  if(!row(10).includes('10.20.10.50')||!row(10).includes('10.20.10.199'))errors.push('M10 : baux clients');
+  if(!row(20).includes('10.20.20.10')||!ad.includes("$serverIp = '10.20.20.10'")||
+      !ad.includes("'Serv2K-25-HP'"))errors.push('M10 : identité AD');
+  for(const [,host,address] of linux.matchAll(/^\s+([A-Z-]+01)\)\s+address=(10\.20\.(\d+)\.\d+)\/\d+/gm)){
+    const segment=row(Number(address.split('.')[2]));
+    if(!segment.includes(host)||!segment.includes(address))errors.push(host+' : divergence plan / invité');
+  }
+  if(!row(60).includes('10.20.60.3')||!guide.includes('vmbr0.60')||!/natif 999/.test(guide))
+    errors.push('M10 : migration du VLAN de gestion');
+  for(const line of roles.split('\n')){
+    if(/^\s*- \*\*Où\*\*.*\bVM\b.*\b10\.20\.\d+\.\d+/.test(line)||/vmbr[12]\x60|Étendue \x6010\.20\./.test(line))
+      errors.push('Rôles : référencer le plan au lieu de dupliquer ce raccordement — '+line.slice(0,62));
+  }
+  return errors;
+}
