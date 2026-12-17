@@ -2,7 +2,7 @@
 
 [Ticket #45](https://github.com/RavenJB/SAE-S7/issues/45) · [Plan réseau](../M10-plan-reseau.md) · [Matrice des groupes AD](ad.md) · [Droits attendus](../configs/fic-01/droits-attendus.csv)
 
-**Au 17 décembre 2026**, la configuration et les droits ont été testés sur un domaine Samba isolé. La VM 1014 démarre sur son disque sous Debian 13.8. Samba et Winbind sont installés. La jonction au domaine Windows et le contrôle des ACL des 31 dossiers ont réussi. Winbind est actif. Les partages restent fermés avant le contrôle par compte. Les recettes sur les deux postes restent à réaliser. Voir les [résultats du laboratoire](../preuves-m10/22-partages-laboratoire.md).
+**Au 17 décembre 2026**, la VM 1014 sous Debian 13.8 est membre du domaine Windows et publie huit partages. Les [contrôles sur le rig](../preuves-m10/22-partages-rig.md) couvrent les 725 combinaisons de droits Linux et les refus SMB avec le compte ordinateur. Les essais SMB par compte ont été menés en [laboratoire isolé](../preuves-m10/22-partages-laboratoire.md). La recette depuis les postes Windows et Linux reste à faire.
 
 ## État du rig 1476 le 17 décembre
 
@@ -34,7 +34,7 @@ Le contrôleur est joignable sur le même sous-réseau. Le routage entre VLAN re
 
 ### Installation sur disque et reprise
 
-Debian 13.8 amd64 a été installé sans miroir réseau sur le disque vierge `/dev/sda`. Le profil serveur sépare `/`, `/var` et `/srv` sur ext4. Les partages disposeront de la partition `/dev/sda7` montée sur `/srv` (16,5 Go). Le premier utilisateur nominatif appartient au groupe `sudo`. Le compte root est verrouillé pour les connexions par mot de passe.
+Debian 13.8 amd64 a été installé sans miroir réseau sur le disque vierge `/dev/sda`. Le profil serveur sépare `/`, `/var` et `/srv` sur ext4. Les partages utilisent la partition `/dev/sda7` montée sur `/srv` (16,5 Go). Le premier utilisateur nominatif appartient au groupe `sudo`. Le compte root est verrouillé pour les connexions par mot de passe.
 
 Le kit initial a échoué avant le dépaquetage. Les utilitaires standard de Debian avaient installé `krb5-locales` en version `1.21.3-5+deb13u1`. APT demandait la version `1.21.3-5+deb13u2`, absente du kit testé sur un système minimal. Après vérification de l’état de dpkg et de l’absence de Samba, la sauvegarde précédant le masquage des services a été conservée dans `/root/avant-fic-01-initial`. C’est la référence pour revenir à l’état initial. La sauvegarde du second essai reste dans `/root/avant-fic-01`.
 
@@ -82,7 +82,7 @@ Le 17 décembre, les recherches Kerberos dans l’annuaire sur `sAMAccountName=F
 | `getfacl -cpn /srv/samba/RH-Paie` | GID `101116` en `rwx`, GID `101117` en `r-x`, mêmes règles par défaut, aucun droit pour les autres |
 | `testparm` | Configuration ADS chargée, minimum SMB 3, signature et chiffrement obligatoires, audit LOCAL5 configuré. Avertissement de GnuTLS sur les algorithmes de compatibilité disponibles. |
 
-**Reprise sur le rig** · La VM est jointe et Winbind fonctionne. Reprendre au [contrôle avant publication](#contrôle-avant-publication) sans relancer la jonction ni l’initialisation. `smbd` et `nmbd` restent masqués. Les contrôles par compte, la publication des huit partages et les essais depuis les postes restent à réaliser.
+**État du service** · Les [contrôles sur FIC-01](../preuves-m10/22-partages-rig.md) confirment les droits locaux et l’activation des partages. Poursuivre avec les [recettes sur les deux postes](#5-recettes-01-et-03) dès leur déploiement. Ne pas relancer la jonction ou l’initialisation.
 
 ## 1. Contrôler le rig et installer Debian
 
