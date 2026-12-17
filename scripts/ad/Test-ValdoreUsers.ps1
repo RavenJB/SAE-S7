@@ -3,15 +3,22 @@
 $ErrorActionPreference = 'Stop'
 $scriptAD = Join-Path $PSScriptRoot 'New-ValdoreUsers.ps1'
 $plan = & $scriptAD
-if ($plan.Comptes.Count -ne 23 -or $plan.Unites.Count -ne 13 -or
+if ($plan.Comptes.Count -ne 25 -or $plan.Unites.Count -ne 13 -or
     $plan.Comptes['lea.martin'].EmailAddress -ne 'lea.martin@valdore-services.fr' -or
     $plan.Comptes['lea.martin'].Path -notlike 'OU=Conseil,OU=Utilisateurs,OU=Valdore,*') {
     throw 'Structure, effectifs ou adresse de messagerie incorrects.'
 }
-'OK - 13 OU, 20 salariés, 3 comptes LDAP.'
+'OK - 13 OU, 20 salariés, 2 comptes support, 3 comptes LDAP.'
 
 $groupes = $plan.Groupes
-if ($groupes.Count -ne 24 -or $groupes['DL_RH_PAIE_RO'] -ne 'GG_DIR' -or
+if ($groupes['GG_IT_USAGERS'] -notcontains 'ines.rivet' -or
+    $groupes['GG_AD_DEVERROUILLAGE'] -ne 'adm-ines.rivet' -or
+    $plan.Comptes['adm-ines.rivet'].Path -notlike 'OU=Comptes-Admin,*' -or
+    $groupes['GG_IT'].Count -ne 0 -or 'GG_IT_USAGERS' -notin $groupes['DL_COMMUN_RW']) {
+    throw 'Comptes et habilitations de l''assistance mal séparés.'
+}
+'OK - support sans accès aux outils administratifs ni aux sauvegardes.'
+if ($groupes.Count -ne 26 -or $groupes['DL_RH_PAIE_RO'] -ne 'GG_DIR' -or
     $groupes['DL_RH_PAIE_RW'] -ne 'GG_RH' -or $groupes['DL_OUTILS_ADMIN'] -ne 'GG_IT' -or
     'nina.renaud' -notin $groupes['GG_A-001_RO'] -or 'nina.renaud' -in $groupes['GG_B-001_RO'] -or
     'lea.martin' -notin $groupes['GG_A-001_RW'] -or 'lea.martin' -in $groupes['GG_B-001_RW'] -or
@@ -24,12 +31,13 @@ if ($groupes.Count -ne 24 -or $groupes['DL_RH_PAIE_RO'] -ne 'GG_DIR' -or
 # Simulation des seules interfaces externes. Aucun module AD requis sur le PC.
 $annuaire = @{}
 function Get-CimInstance { [pscustomobject]@{ DomainRole=5; Domain='ad.valdore-services.fr' } }
+function Get-ADDomainController { [pscustomobject]@{Name="DC-01"} }
 function Get-ADObject { $annuaire.Values }
 $initial = @(& $scriptAD -Domaine)
 if (@($initial | Where-Object Type -eq 'OU').Count -ne 13 -or
-    @($initial | Where-Object Type -eq 'Compte').Count -ne 23 -or
-    @($initial | Where-Object Type -eq 'Groupe').Count -ne 24 -or
-    @($initial | Where-Object Type -eq 'Membre').Count -ne 53) {
+    @($initial | Where-Object Type -eq 'Compte').Count -ne 25 -or
+    @($initial | Where-Object Type -eq 'Groupe').Count -ne 26 -or
+    @($initial | Where-Object Type -eq 'Membre').Count -ne 56) {
     throw 'Plan de création incomplet sur domaine vide.'
 }
 'OK - plan sur annuaire vide.'
@@ -85,7 +93,7 @@ function Set-ADUser {
 }
 
 $null = & $scriptAD -Appliquer
-if ($annuaire.Count -ne 60 -or $secrets.Count -ne 23 -or @(& $scriptAD -Appliquer).Count) {
+if ($annuaire.Count -ne 64 -or $secrets.Count -ne 25 -or @(& $scriptAD -Appliquer).Count) {
     throw 'Création ou rejeu incorrect. Aucun secret ne doit être régénéré.'
 }
 'OK - création sur domaine simulé, secrets distincts et rejeu sans écriture.'
@@ -97,7 +105,7 @@ if (@(& $scriptAD -Appliquer -InitialiserExistants).Count) { throw 'Compte déj�
 $lea.lastLogon = 0
 $migration = @(& $scriptAD -Appliquer -InitialiserExistants)
 if ($migration.Count -ne 1 -or $migration[0].Type -ne 'PremiereConnexion' -or
-    $lea.pwdLastSet -ne 0 -or $secrets.Count -ne 23) { throw 'Migration des comptes existants incorrecte.' }
+    $lea.pwdLastSet -ne 0 -or $secrets.Count -ne 25) { throw 'Migration des comptes existants incorrecte.' }
 'OK - changement initial sans réinitialiser les mots de passe.'
 
 function Assert-Refus ([string] $motif) {
@@ -107,6 +115,12 @@ function Assert-Refus ([string] $motif) {
     }
     throw "Refus attendu : $motif"
 }
+$lea.primaryGroupID = 512
+Assert-Refus '*groupe principal*'
+$lea.primaryGroupID = 513
+$lea.memberOf = @('CN=Administrateurs,CN=Builtin,DC=ad,DC=valdore-services,DC=fr')
+Assert-Refus '*Appartenance inattendue*'
+$lea.memberOf = @()
 $lea.Description = 'Autre laboratoire'
 Assert-Refus '*Identité en conflit*'
 $lea.Description = 'SAE M10 - laboratoire Valdore'

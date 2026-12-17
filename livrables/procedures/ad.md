@@ -40,7 +40,7 @@ Le [§3.2 du sujet](../../docs/SAE_Cyber_Valdore_Services.md#32-règles-daccès-
 
 | Groupe ou identité | Ressource | Droit attendu |
 | --- | --- | --- |
-| Les six groupes de service → `DL_COMMUN_RW` | Commun | Lecture et écriture |
+| Les six groupes de service (dont `GG_IT_USAGERS`) et `GG_IT` → `DL_COMMUN_RW` | Commun | Lecture et écriture |
 | SID individuel du salarié | Son dossier personnel | Lecture et écriture exclusives |
 | `GG_DIR` → `DL_DIRECTION_RW` | Direction | Lecture et écriture |
 | `GG_COM` → `DL_COMMERCIAL_RW` | Commercial | Lecture et écriture |
@@ -58,10 +58,12 @@ Le [§3.2 du sujet](../../docs/SAE_Cyber_Valdore_Services.md#32-règles-daccès-
 
 Les comptes `svc-ldap-pfsense`, `svc-ldap-modoboa` et `svc-ldap-zabbix` sont séparés pour respecter Q5. Chaque application dispose de son propre secret, renouvelé séparément. Ces comptes ordinaires n’ont aucune délégation d’écriture ni appartenance aux groupes de ressources. Pour rechercher les salariés, utiliser la base `OU=Utilisateurs,OU=Valdore,DC=ad,DC=valdore-services,DC=fr`. Utiliser LDAPS lors du raccordement des applications et filtrer le VPN sur `GG-VPN`.
 
+Le [binôme d'assistance de la tâche 17](strategies-ad.md) est défini hors CSV. Le groupe `GG_IT` reste vide. Le compte courant rejoint uniquement `GG_IT_USAGERS` et le compte dédié rejoint `GG_AD_DEVERROUILLAGE`.
+
 ## Recette reproductible
 
 1. Hors ligne, lancer [Test-ValdoreUsers.ps1](../../scripts/ad/Test-ValdoreUsers.ps1) dans une nouvelle console PowerShell 5.1. Le test simule AD et les fichiers d’accès en mémoire.
-2. Sur un domaine de recette neuf et isolé, appliquer le CSV fourni. Attendre 13 OU, 24 groupes de sécurité, 20 salariés, 3 comptes LDAP et 53 appartenances directes. Les 20 salariés doivent changer leur mot de passe au premier accès.
+2. Sur un domaine de recette neuf et isolé, appliquer le CSV fourni. Après ajout du support (#37), attendre 13 OU, 26 groupes de sécurité, 20 salariés du CSV, 2 comptes de support, 3 comptes LDAP et 56 appartenances directes. Tous les comptes humains doivent changer leur mot de passe au premier accès.
 3. Relancer l’import. Le nombre d’opérations restantes doit être nul. Conserver la sortie sans secret et contrôler les appartenances avec les commandes ci-dessous.
 4. Vérifier que `nina.renaud` peut lire A-001 uniquement, que `lea.martin` peut y écrire et que `lucie.garcia` reste hors VPN. Les essais effectifs sur les fichiers et le VPN attendent la mise en service de ces ressources.
 
@@ -73,7 +75,7 @@ Get-ADUser -Filter 'SamAccountName -like "svc-ldap-*"' -Properties memberOf |
     Select-Object SamAccountName, Enabled, memberOf
 ```
 
-## Résultats sur serveur-34 le 17 décembre 2026
+## Recette initiale de #24 sur serveur-34, avant la tâche 17
 
 Le domaine contenait déjà les 20 salariés et 14 groupes. L’import a ajouté 3 OU, 10 groupes, 3 comptes LDAP et 20 appartenances. Les 20 salariés ont conservé leur identifiant interne (GUID) et leur mot de passe. Ils ont tous une adresse mail et doivent changer leur mot de passe à la première connexion. Le compte `test.m10` est resté actif.
 

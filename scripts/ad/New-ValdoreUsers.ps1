@@ -25,7 +25,7 @@ $services = [ordered]@{
     Conseil = 'GG_CONSEIL'
     'Administration-RH-Finance' = 'GG_RH'
     Communication = 'GG_COMM'
-    Informatique = 'GG_IT'
+    Informatique = 'GG_IT_USAGERS'
 }
 
 $unites = @($racine)
@@ -37,7 +37,9 @@ foreach ($service in $services.Keys) { $unites += "OU=$service,OU=Utilisateurs,$
 # Chaque valeur contient les membres directs du groupe. Seuls les groupes
 # locaux de domaine DL_* seront associés aux ACL des ressources.
 $groupes = @{
-    DL_COMMUN_RW = @($services.Values)
+    DL_COMMUN_RW = @($services.Values) + 'GG_IT'
+    GG_IT = @()
+    GG_AD_DEVERROUILLAGE = @('adm-ines.rivet')
     DL_DIRECTION_RW = 'GG_DIR'
     DL_COMMERCIAL_RW = 'GG_COM'
     DL_CONSEIL_RW = 'GG_CONSEIL'
@@ -108,6 +110,20 @@ foreach ($application in 'pfsense','modoboa','zabbix') {
     }
 }
 
+# La délégation est accordée séparément. Aucune ligne du CSV ne peut produire
+# un compte d'administration ou ajouter un salarié au groupe GG_IT.
+if ($comptes.ContainsKey('ines.rivet')) { throw 'Identifiant réservé au binôme support.' }
+$comptes['ines.rivet'] = @{
+    Name='Ines Rivet'; GivenName='Ines'; Surname='Rivet'; Department='Informatique'
+    Path="OU=Informatique,OU=Utilisateurs,$racine"; EmailAddress='ines.rivet@valdore-services.fr'
+    ChangePasswordAtLogon=$true
+}
+$groupes['GG_IT_USAGERS'] += 'ines.rivet'
+$comptes['adm-ines.rivet'] = @{
+    Name='adm-ines.rivet'; Path="OU=Comptes-Admin,$racine"
+    ChangePasswordAtLogon=$true; AccountNotDelegated=$true
+}
+
 if (-not ($Domaine -or $Appliquer)) {
     return [pscustomobject]@{ Unites=$unites; Comptes=$comptes; Groupes=$groupes }
 }
@@ -159,6 +175,11 @@ $actions = @(
             throw "Groupe en conflit : $nom."
         }
     }
+    foreach ($nom in $groupes.Keys) {
+        foreach ($parent in $parLogin[$nom].memberOf) {
+            if ($parent -notin $noms.Values) { throw "Appartenance inattendue du groupe $nom." }
+        }
+    }
     foreach ($login in ($comptes.Keys | Sort-Object)) {
         $fiche = $comptes[$login]
         $dn = "CN=$($fiche.Name),$($fiche.Path)"
@@ -179,8 +200,12 @@ $actions = @(
             ($existant.userAccountControl -band 2)) {
             throw "Identité en conflit ou compte désactivé : $login."
         }
+        if ($existant.primaryGroupID -ne 513) { throw "Groupe principal inattendu pour $login." }
+        foreach ($parent in $existant.memberOf) {
+            if ($parent -notin $noms.Values) { throw "Appartenance inattendue de $login." }
+        }
         if (-not $fiche.ChangePasswordAtLogon) {
-            if ($existant.memberOf -or $existant.primaryGroupID -ne 513 -or -not $existant.pwdLastSet) {
+            if ($existant.memberOf -or -not $existant.pwdLastSet) {
                 throw "Groupes ou état du compte LDAP à vérifier : $login."
             }
         } elseif ($existant.pwdLastSet -and -not $existant.lastLogon -and -not $existant.lastLogonTimestamp) {
@@ -199,6 +224,9 @@ $actions = @(
     }
 )
 if (-not $Appliquer -or -not $actions.Count) { return $actions }
+if ($InitialiserExistants -and @(Get-ADDomainController -Filter * -Server $dc).Count -ne 1) {
+    throw 'La reprise des anciens comptes est limitée à un domaine à contrôleur unique.'
+}
 if (-not $InitialiserExistants -and 'PremiereConnexion' -in $actions.Type) {
     throw 'Vérifier les anciens comptes avec -Domaine avant de demander -InitialiserExistants.'
 }

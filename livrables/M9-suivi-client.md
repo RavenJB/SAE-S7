@@ -8,6 +8,8 @@ L’[import des comptes et des groupes AD](https://github.com/RavenJB/SAE-S7/iss
 
 Pour respecter Q5, pfSense, Modoboa et Zabbix disposent chacun d’une identité LDAP distincte. La lecture des comptes et des groupes a été vérifiée pour les trois identités. La création sur un annuaire vide simulé et le rejeu sans modification sur le domaine existant ont été acceptés pour la recette du ticket #24.
 
+La [tâche 17](https://github.com/RavenJB/SAE-S7/issues/37) a séparé les comptes courant et administratif du support et limité la délégation au déverrouillage des salariés (Q3). Les [contrôles sur le serveur](procedures/strategies-ad.md) confirment les deux politiques de mots de passe (Q5) et les trois GPO. Aucun poste Windows n’est encore joint. Le contrôle des GPO sur poste (S2), les lecteurs réseau, le proxy et le certificat restent à valider avec les autres services.
+
 ## Séance de travail du 11 décembre 2026
 
 Auteurs : Pierre Badelek et Corentin Meersseman.

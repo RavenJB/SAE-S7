@@ -327,7 +327,7 @@ Ces tâches n'ont pas de prérequis technique :
      - proxy imposé (avec le rôle 1, tâche 28) ;
      - pare-feu Windows actif ;
      - certificat de l'autorité interne déployé.
-  4. Exporter les GPO (`Backup-GPO`) dans `configs/gpo/`.
+  4. Exporter les GPO (`Backup-GPO`) dans `configs/gpo/`. Voir la [procédure et les résultats côté serveur](../livrables/procedures/strategies-ad.md) du [ticket #37](https://github.com/RavenJB/SAE-S7/issues/37).
 - **Fini quand** : sur un poste du domaine, `gpresult /r` montre les GPO appliquées et un compte courant ne peut pas ouvrir les outils d'administration.
 
 ### Tâche 18 – Configurer le DHCP et le DNS interne et public
