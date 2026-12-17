@@ -154,7 +154,7 @@ sudo bash Configurer-Linux.sh RTR-01 enp0s3 enp0s8
 | VM | Réseau de l’essai | IPv4 | Rôle à mettre en service |
 | --- | --- | --- | --- |
 | `LINUX-01` | `UTIL` | DHCP, attribution fixe `10.20.10.11` | Poste Linux, accès aux ressources partagées avec le compte du salarié |
-| `RTR-01` | `WAN` et `EXT` | `203.0.113.1/29`, `198.51.100.1/24` | Routeur pour l’essai local de l’Internet simulé |
+| `RTR-01` | `WAN` et `EXT` | `203.0.113.1/29`, `198.51.100.1/24` | Remplace le routeur Cisco physique pour un essai sur un seul hôte. Inutile sur le rig raccordé au routeur. |
 | `TEL-01` | `EXT` | `198.51.100.20/24` | Client télétravailleur, profil OpenVPN exporté depuis `FW-01` |
 | `EXT-01` | `EXT` | `198.51.100.30/24` | Client externe pour la recette du site, de l’extranet et des échanges |
 | `DNS-EXT-01` | `EXT` | `198.51.100.53/24` | DNS et site externe de test de l’Internet simulé |
