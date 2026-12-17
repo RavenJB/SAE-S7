@@ -28,7 +28,7 @@ grep -q '^qm create 1000 --name fw-01 .*--net1 virtio,bridge=vmbr0,trunks=10;20;
 grep -q '^qm create 1005 --name rtr-01 .*--net0 virtio,bridge=vmbr90 --net1 virtio,bridge=vmbr91 ' <<< "$complet"
 grep -q 'name web-01 .*bridge=vmbr0,tag=30 ' <<< "$complet"
 grep -q 'name nas-01 .*--scsi1 local-lvm:80 .*bridge=vmbr0,tag=50 ' <<< "$complet"
-[[ $socle == *'8192 Mio'*'120 Gio'* && $complet == *'33792 Mio'*'476 Gio'* ]]
+[[ $socle == *'10240 Mio'*'120 Gio'* && $complet == *'35840 Mio'*'476 Gio'* ]]
 refuser 'Option inconnue' --port-ad nic1
 refuser 'plage de VMID' --vmid-depart 999999999
 echo 'OK - profils, VLAN, ressources, VMID et exclusion du contrôleur.'

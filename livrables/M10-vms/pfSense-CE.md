@@ -1,5 +1,7 @@
 # Configuration de `FW-01` dans pfSense CE
 
+> **Remplacée.** Depuis le 17 décembre 2026, `FW-01` utilise OPNsense ([ADR-0001](../../docs/adr/ADR-0001-pare-feu.md)). Suivre la [fiche OPNsense](OPNsense.md). Cette fiche reste la trace du premier essai isolé.
+
 Utiliser la console et le configurateur Web de la VM du SAE. L’installateur Netgate actuel télécharge pfSense CE en ligne. Faire l’installation sur une connexion autorisée, ou demander une image CE déjà installée. Une fois l’installation terminée, raccorder les cartes aux réseaux isolés avant de démarrer la maquette. [Installation Netgate](https://docs.netgate.com/pfsense/en/latest/install/install-pfsense.html)
 
 ## Affecter les interfaces

@@ -16,7 +16,7 @@ Le dessin illustre `FW-01` avec pfSense CE. L’[ADR-0001](../docs/adr/ADR-0001-
 
 | VLAN | Zone | Sous-réseau | Passerelle | Machines et adresses |
 | --- | --- | --- | --- | --- |
-| 10 | Utilisateurs | `10.20.10.0/24` | `10.20.10.1` | `PC-01` en DHCP de `10.20.10.50` à `10.20.10.199`. `LINUX-01` en DHCP avec une [attribution fixe](M10-vms/pfSense-CE.md#intégrer-les-autres-vlan) à `10.20.10.11`. DNS `10.20.20.10`. |
+| 10 | Utilisateurs | `10.20.10.0/24` | `10.20.10.1` | `PC-01` en DHCP de `10.20.10.50` à `10.20.10.199`. `LINUX-01` en DHCP avec une [attribution fixe](M10-vms/OPNsense.md#dhcp-du-vlan-10) à `10.20.10.11`. DNS `10.20.20.10`. |
 | 20 | Serveurs internes | `10.20.20.0/24` | `10.20.20.1` | `DC-01` en `10.20.20.10`, `DB-01` en `10.20.20.20`, `FIC-01` en `10.20.20.21`, `SUP-01` en `10.20.20.40`. |
 | 30 | DMZ | `10.20.30.0/27` | `10.20.30.1` | `WEB-01` en `10.20.30.10`, `MAIL-01` en `10.20.30.20`. |
 | 40 | Postes d’administration | `10.20.40.0/27` | `10.20.40.1` | `ADM-01` en `10.20.40.10`. |
