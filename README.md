@@ -13,6 +13,7 @@ Le [plan de maquette et de test](docs/maquette-et-tests.md) décrit l’environn
 
 - [M2 – Dossier documentaire commenté](livrables/M2-dossier-documentaire.md)
 - [M3 – Comparaison et choix des solutions](livrables/M3-choix-solutions.md)
+- [M8 – Analyse de risques de Valdoré Services](livrables/M8-analyse-risques.md)
 - [M9 – Suivi du projet et échanges avec le client](livrables/M9-suivi-client.md)
 - [M10 – Fiche du premier test de la maquette](livrables/M10-premier-test-maquette.md)
 - [M10 – Plan réseau d’intégration](livrables/M10-plan-reseau.md)
