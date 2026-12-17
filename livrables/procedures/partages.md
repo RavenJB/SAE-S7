@@ -14,7 +14,7 @@ L’import de `local:iso/fic-01-samba-45.iso` (109,78 Mio) a abouti. Proxmox a v
 6122327957b285664eaba088c35906cc7a90a95735fb4714d9b0591100416ff2
 ```
 
-Le transfert de `debian-13.8.0-amd64-netinst.iso` est resté à 0 % avant une erreur de réception. L’interface de gestion ne répondait plus depuis le poste Ethernet. Vérifier la liste des ISO, les VMID et le stockage dès la reprise de la liaison. Aucune VM n’a été créée ou modifiée pendant cet essai.
+Après une interruption de la liaison de gestion, le second transfert de `debian-13.8.0-amd64-netinst.iso` (758 Mio) a abouti. Proxmox a vérifié le SHA-512 du média Debian et affiché `TASK OK`. Avant la création, le VMID 1014 était libre. Les seuls disques de `local-lvm` appartenaient aux VM 100 à 105. Le stockage utilisait 5,85 Go sur 70,62 Go et le nœud 6,43 Gio de mémoire sur 15,49 Gio.
 
 ## 1. Contrôler le rig et installer Debian
 
