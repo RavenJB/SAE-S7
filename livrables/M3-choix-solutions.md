@@ -110,26 +110,26 @@ Solutions écartées : Prometheus avec Grafana est puissant et peu dépendant, m
 
 ## Choix 5 – Messagerie : Modoboa, Mailu, mailcow
 
-Exigences principalement concernées : V3, Q4, Q5, Q6, Q7, V8. Le courrier doit être accessible par client et webmail, et les échanges de maquette doivent simuler l’extérieur sans ouvrir le réseau isolé vers Internet.
+Exigences principales · V3, Q4, Q5, Q6, Q7, V8 et V10 (souhaitable). L’essai utilise le client mail, le webmail et un correspondant sur l’Internet simulé.
 
-Critères et poids : SMTP/IMAP/webmail/TLS 20 ; compatibilité avec l’annuaire 15 ; ressources 25 ; simplicité d’exploitation 15 ; maintenance/version documentée 10 ; coût/licence 5 ; documentation et sauvegarde 10. La mémoire reçoit le poids principal parce que les ressources de la maquette sont limitées.
+La pondération existante est conservée. La note de ressources tient compte de la RAM de `MAIL-01` et compare les profils avec antivirus quand les prérequis sont documentés. Les notes représentent une évaluation documentaire du 17 décembre 2026.
 
-| Critère | Poids | Modoboa | Mailu 2.0 (notation initiale) | mailcow |
-|---|---:|---:|---:|---:|
+| Critère | Poids | Modoboa | Mailu 2024.06 | mailcow |
+| --- | ---: | ---: | ---: | ---: |
 | SMTP, IMAP, webmail, TLS | 20 | 5 | 5 | 5 |
 | AD/LDAP | 15 | 4 | 3 | 5 |
-| Ressources | 25 | 4 | 5 | 2 |
+| Ressources | 25 | 3 | 4 | 2 |
 | Exploitation | 15 | 4 | 4 | 4 |
-| Maintenance/version | 10 | 4 | 2 | 5 |
+| Maintenance/version | 10 | 4 | 4 | 5 |
 | Coût/licence | 5 | 5 | 5 | 5 |
 | Documentation/sauvegarde | 10 | 4 | 4 | 5 |
-| Total pondéré / 5 | 100 | 4,25 | 4,15 | 4,10 |
+| Total pondéré / 5 | 100 | 4,00 | 4,10 | 4,10 |
 
-Décision proposée : évaluer Modoboa en premier pour l’administration intégrée et l’authentification LDAP documentée. Tester l’intégration à Active Directory et documenter la procédure de gestion des comptes. La documentation courante indique 4 CPU, 4 Go de RAM et 10 Go de disque, contre 2 CPU et 2 Go de RAM dans la documentation consultée pour la notation initiale (voir R23). La synchronisation LDAP est optionnelle et documentée avec OpenLDAP. La note de ressources de Modoboa doit être revue avec la version évaluée.
+- **Modoboa** passe de 4 à 3 en ressources. Les prérequis actuels sont de 4 CPU, 4 Go de RAM et 10 Go de disque, contre 2 CPU et 2 Go dans l’ancienne documentation R23. C’est une charge proche de l’allocation de `MAIL-01`. La synchronisation optionnelle est documentée avec OpenLDAP et reste à tester avec l’AD. [Prérequis](https://modoboa.readthedocs.io/en/latest/installation/requirements.html) · [Intégration LDAP](https://modoboa.readthedocs.io/en/latest/configuration.html#ldap)
+- **Mailu** passe de 2 à 4 en maintenance. La branche 2024.06 est la stable recommandée et la version 2024.06.79 corrige des vulnérabilités du webmail. Aucune échéance de support n’a été relevée. Le profil avec ClamAV demande 3 Go de RAM et 1 Go de swap, d’où une note de 4 en ressources. Le minimum de 1 Go de RAM avec 1 Go de swap concerne le profil sans antivirus. Une intégration AD de bout en bout reste à démontrer. [Prérequis Mailu](https://mailu.io/2024.06/compose/requirements.html) · [Version stable](https://mailu.io/2024.06/setup.html#pick-a-mailu-version) · [Correctif 2024.06.79](https://github.com/Mailu/Mailu/releases/tag/2024.06.79)
+- **mailcow** conserve son avantage d’intégration AD. Sa configuration par défaut demande 6 Gio de RAM, 1 Gio de swap et 20 Gio de disque hors messages. Les 4 Gio prévus pour `MAIL-01` imposeraient un nouveau dimensionnement. [Prérequis mailcow](https://docs.mailcow.email/getstarted/prerequisite-system/)
 
-Alternatives : la branche stable documentée de Mailu est 2024.06 (R24). Vérifier les ressources et l’intégration AD sur cette branche et réévaluer la note de maintenance qui portait sur 2.0. À notes égales par ailleurs, un point de plus sur ce critère mettrait Mailu à égalité avec Modoboa. mailcow prend en charge LDAP/AD et propose des fonctions de sécurité et de sauvegarde. Sa configuration par défaut demande au moins 6 Gio de RAM, 1 Gio de swap et 20 Gio de disque hors messages.
-
-Limite : aucun de ces logiciels ne garantit la remise de courrier vers les grands fournisseurs depuis le réseau simulé. La recette doit prouver la livraison entre comptes internes et vers un correspondant externe simulé. Elle ne doit pas supposer une connectivité SMTP réelle à Internet.
+**Proposition pour l’arbitrage.** Tester Mailu avec ClamAV en priorité pour V3 dans le budget de `MAIL-01`. Mailu et mailcow sont à égalité et la mémoire les départage sur le rig. Si l’équipe privilégie V10, tester Modoboa avec LDAPS et mesurer sa charge. Tester dans les deux cas SMTP interne et vers le correspondant simulé, IMAP, le webmail, le chiffrement et la restauration d’une boîte avant de conclure. [ADR-0005](../docs/adr/ADR-0005-messagerie.md)
 
 ## Choix 6 – Extranet clients
 
@@ -270,21 +270,23 @@ Ce schéma est une proposition d’étude, pas un plan de configuration : les in
 
 ## Résumé des choix proposés
 
-- [Pare-feu](../docs/adr/ADR-0001-pare-feu.md) — Évaluer pfSense CE en premier, puis OPNsense si besoin.
+- [Pare-feu](../docs/adr/ADR-0001-pare-feu.md) — OPNsense 26.7 pour l’installation hors ligne.
 - [Virtualisation](../docs/adr/ADR-0002-virtualisation.md) — Proxmox VE sur le rig `1476`, VirtualBox et VMware Workstation Pro pour les essais locaux.
 - [NAS et sauvegarde](../docs/adr/ADR-0003-nas-sauvegarde.md) — OpenMediaVault avec Restic et rest-server en mode append-only.
 - [Supervision](../docs/adr/ADR-0004-supervision.md) — Zabbix 8.0 LTS.
-- [Messagerie](../docs/adr/ADR-0005-messagerie.md) — Évaluer Modoboa en premier, puis arbitrer après mise à jour de la comparaison et essai LDAP.
+- [Messagerie](../docs/adr/ADR-0005-messagerie.md) — Proposer un essai Mailu avec ClamAV pour V3 et confirmer la priorité de V10 en équipe.
 - [Extranet](../docs/adr/ADR-0006-extranet.md) — Redmine 7.0 avec un projet privé par client, sous réserve de validation enseignante.
 - [Échange de documents](../docs/adr/ADR-0007-echange-clients.md) — Nextcloud sur HTTPS, avec SFTP en repli.
 - [Serveurs Linux](../docs/adr/ADR-0008-linux.md) — Debian 13 minimal sur les VM de services.
-- [Proxy](../docs/adr/ADR-0010-proxy.md) — Squid sur une VM Debian avec contrôle des sorties par pfSense.
+- [Proxy](../docs/adr/ADR-0010-proxy.md) — Squid sur une VM Debian avec contrôle des sorties par OPNsense.
 - [OpenVPN](../docs/adr/ADR-0011-authentification-vpn.md) — Certificat personnel et compte AD membre de `GG-VPN`, vérifié via LDAPS.
 - [Autorité interne](../docs/adr/ADR-0012-autorite-certification.md) — OpenSSL hors ligne pour la maquette.
 
 ## Présentation au client
 
-Pour la revue de dix minutes, consacrer une minute au contexte et aux critères, quatre minutes aux choix 1 à 5, deux minutes au parcours client (choix 6 à 8), une minute aux accès et aux certificats (choix 9 à 11), puis deux minutes aux questions. Demander en priorité la validation de l’extranet. Le [point de reprise M10](M10-etat-maquette.md) confirme l’installation de Proxmox sur le rig 1476. Avec 15,49 Gio de RAM sur le nœud, le [scénario de recette externe](../docs/adr/ADR-0008-linux.md#conséquences) prévoit cinq VM pour 9 Gio. Le stockage et la charge réelle de WEB-01 restent à contrôler.
+Le [support de la revue M3](M3-revue-choix.md) indique le déroulé de dix minutes, les décisions à consigner et les questions aux enseignants.
+
+Demander en priorité la validation de l’extranet. Le [point de reprise M10](M10-etat-maquette.md) confirme l’installation de Proxmox sur le rig 1476. Avec 15,49 Gio de RAM sur le nœud, le [scénario de recette externe](../docs/adr/ADR-0008-linux.md#conséquences) doit tenir compte des 4 Gio de FW-01. Le stockage et la charge réelle de WEB-01 restent à contrôler.
 
 ## Sources de cette première analyse
 
