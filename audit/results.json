@@ -1,0 +1,634 @@
+{
+  "winner": "B",
+  "skills": [
+    {
+      "path": ".agents/skills/matt/engineering/ask-matt/SKILL.md",
+      "bytes": 12720,
+      "sha256": "39599fabaf8433a058b77b47331b58d7c3cc09aff878335e57aaea59db7252a2",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/code-review/SKILL.md",
+      "bytes": 6761,
+      "sha256": "61a0e52362ff3cd4e46493d3f805e1b0fabd824c607ad4b65a5f851ccb1e5c96",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/codebase-design/SKILL.md",
+      "bytes": 6560,
+      "sha256": "362b0bec828219d9f4b08ca7c466164e67253bdd817359258e60d2e9c5692a8f",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/diagnosing-bugs/SKILL.md",
+      "bytes": 8802,
+      "sha256": "aa87b0ac245c6d1b203c4678eb34dc101af02291448780c55c5e58ccc1619bd7",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/domain-modeling/SKILL.md",
+      "bytes": 3500,
+      "sha256": "e841e46f5e60d4117d2c64dedbdf5c2ac12ea7429258e14791600e29371ac1e9",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/grill-with-docs/SKILL.md",
+      "bytes": 254,
+      "sha256": "abc0fa7948db18b5fb0e1cc1c522ac5ff47d874e2da1e5df60619d79be11f38b",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/implement/SKILL.md",
+      "bytes": 716,
+      "sha256": "c82bd001ae43afd63231a22b760e8ae904c7bf8363750555b5d64186ae38b4f2",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/implement-spec/SKILL.md",
+      "bytes": 3027,
+      "sha256": "767125174bdabbb5805369d64c9edb21f356926460fb5170b85473971cc4195a",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/improve-codebase-architecture/SKILL.md",
+      "bytes": 6045,
+      "sha256": "26d0c1f9e2c932b2cadbce3ac51a9a70f0846327c766034326740af636843ffa",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/pr/SKILL.md",
+      "bytes": 4339,
+      "sha256": "57658baca2e50e9cf98fdb6b74a51f2afd34b71019d516f7c5d45a51a28354b0",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/prototype/SKILL.md",
+      "bytes": 2629,
+      "sha256": "46f6d37d50fc65dfc59f30723d8b4128895c009d0b8cce337af8b44d288c99d0",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/research/SKILL.md",
+      "bytes": 844,
+      "sha256": "4422d07f1375712f0ecfadc05e6210bad2880f1d36eab32f62760eed344f935a",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/retro/SKILL.md",
+      "bytes": 4423,
+      "sha256": "76679a00d4682ecca0519ea478a29f7246555f7ac7852baeaa2a9c7379c52baa",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/setup-matt-pocock-skills/SKILL.md",
+      "bytes": 7657,
+      "sha256": "50041ff7029c7deafe3b8edc72d6473653085a405db0b90a19bb3624d60dcc23",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/tdd/SKILL.md",
+      "bytes": 3965,
+      "sha256": "95afe65b17ea9408373b76eafc4a00a7ad0262e272605e05f45e5e7a30e51cc5",
+      "opens": 1
+    },
+    {
+      "path": ".agents/skills/matt/engineering/to-spec/SKILL.md",
+      "bytes": 3118,
+      "sha256": "c73a2250beac0479e384f5466e834bb54ce6e30b7f8705e9999ba840d9d59b36",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/to-tickets/SKILL.md",
+      "bytes": 5880,
+      "sha256": "63661ca42b9a20bb6f922f01bb96693e0c24670db0ce32f8278fa4c52a01658c",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/triage/SKILL.md",
+      "bytes": 6670,
+      "sha256": "797f4371a4cea1b564ecfdc7a603089acf3c023454e47ccb0b3307c62de279f8",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/wayfinder/SKILL.md",
+      "bytes": 12580,
+      "sha256": "24615dd3ea3dccd8cdf3deee1016b2429498dd9f3441588d6a2057a82fceee2c",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/engineering/wizard/SKILL.md",
+      "bytes": 4167,
+      "sha256": "dbefb750eae07d9f8b05ab1084f6acfdda2752df2a6b577c46a505e2bc790164",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/in-progress/claude-handoff/SKILL.md",
+      "bytes": 1442,
+      "sha256": "24853e92b98dea61e5e6cdfeb929e47f98d61d9ccb21e8bb952f917d29980970",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/in-progress/ea/SKILL.md",
+      "bytes": 4589,
+      "sha256": "6fb8c3488e1df1b5d4a81edaae2b7ddf9eaaad72e8513626fe9d338fa4303d26",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/in-progress/loop-me/SKILL.md",
+      "bytes": 2554,
+      "sha256": "38ac316635d244abfdc1526edec49596f9284b36595f5a212fc5983894b6094a",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/in-progress/perfect-docs/SKILL.md",
+      "bytes": 4958,
+      "sha256": "ecbfea19719c783a249d801d756557dde0654ad1fc92df4d4d0bb1e9b0d70211",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/in-progress/setup-ts-deep-modules/SKILL.md",
+      "bytes": 7801,
+      "sha256": "1be915b4f80c120cff0ebcdd1ba45177d0d144e4fddcc284b2c87d3c79b78eda",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/in-progress/software-factory/SKILL.md",
+      "bytes": 6208,
+      "sha256": "73d14e8c425a0b513a034f8a0e4497f33a9314e93c517530324f94dd4038a4dd",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/in-progress/writing-beats/SKILL.md",
+      "bytes": 4922,
+      "sha256": "b23f7851987dab7828c83d42df98090ccebff586b64908ce6a5e772440214621",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/in-progress/writing-fragments/SKILL.md",
+      "bytes": 3637,
+      "sha256": "3be6ffe9386ddd6de8b320c331295953995792fd65d0972aa2a28524ead73e90",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/in-progress/writing-shape/SKILL.md",
+      "bytes": 6001,
+      "sha256": "c13cbc364fbceefce654d9a4b0331113ff47efe90ce2523c2de23ecef63fefbd",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/misc/git-guardrails-claude-code/SKILL.md",
+      "bytes": 2408,
+      "sha256": "12d335b84bcf984b213b527014262233f27ffa1eb807db466832ff711b96f41f",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/misc/migrate-to-shoehorn/SKILL.md",
+      "bytes": 2913,
+      "sha256": "200c11163ecd56d908ec431154e4b452cd6afeb3de91e5b54434f543f0822201",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/misc/scaffold-exercises/SKILL.md",
+      "bytes": 3695,
+      "sha256": "de28db7a0954db55c11ba1e3cc0fd4c037bf0f5cb8313cb292e319bcce47f424",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/productivity/grill-me/SKILL.md",
+      "bytes": 164,
+      "sha256": "19e660207b447acf6ee0d600471c02e549c7aca8fb3ab38fdc2c7056aa442fc8",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/productivity/grilling/SKILL.md",
+      "bytes": 1951,
+      "sha256": "707f369a30a7325c6d5ea5f2fa9248914ccb8e84ef9006702b6ef676304cabdd",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/productivity/handoff/SKILL.md",
+      "bytes": 1154,
+      "sha256": "950279d4f91df5f3be301a51aab223158972bcceae4b92f48e6e47a9d9d606e9",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/productivity/teach/SKILL.md",
+      "bytes": 9921,
+      "sha256": "ad3f812b33140704b7d9d209c0e583fea8c75bc779d8157ec3930bb1cb50ba07",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/productivity/to-questionnaire/SKILL.md",
+      "bytes": 2958,
+      "sha256": "77825120815c21400f82e2794faf342d1d1a4ab1493be3fe061857885d26b768",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/productivity/wait-what/SKILL.md",
+      "bytes": 403,
+      "sha256": "95393f96e730b20dabc6b425515cb6292d34bd9a91859a03c2c821e24d321112",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/matt/productivity/writing-for-agents/SKILL.md",
+      "bytes": 10967,
+      "sha256": "1c0c4ebf2d221917591144f0ced4fe46dae13301cb3d6d93fc88ecf0dda6aed2",
+      "opens": 0
+    },
+    {
+      "path": ".agents/skills/adr/SKILL.md",
+      "bytes": 5214,
+      "sha256": "cabedd930d36931d593fe57c360cae80b9808038c74ef1a10935b9d99a4031f0",
+      "opens": 0
+    }
+  ],
+  "results": [
+    {
+      "candidate": "F1",
+      "arm": "C",
+      "automated": "0111111111111110",
+      "judge": "0010",
+      "total": 15,
+      "reads": [
+        "livrables/M10-vms/bash/Creer-VMs-Proxmox.sh",
+        "livrables/M10-vms/bash/Test-Proxmox.sh",
+        "livrables/M10-vms/machines.conf",
+        "livrables/M10-vms/powershell/M10-configurer-ad.ps1",
+        "livrables/M7-releves.csv",
+        "livrables/M10-vms/powershell/Configurer-PC01.ps1",
+        "livrables/M10-vms/bash/Configurer-Linux.sh",
+        "livrables/M10-vms/bash/Creer-VMs-VMware.sh",
+        "livrables/M10-vms/powershell/Creer-VMs.ps1"
+      ],
+      "delivered": 45765,
+      "denied": [],
+      "inputTokens": 41383,
+      "outputTokens": 1232,
+      "deliveredHashes": [
+        "a11f34741456df5421681f7369ca938d5e7d9f80f0985286bf3fb359e156432a",
+        "1d1995a456d623986edb5bef9b1d4975ae45d99288918fac6938ba26c5cfc283",
+        "6b936f48c2f4bda0063dbedf1e6a9be4d2454a51d6cca8e774fcd9f65e21eb30",
+        "4299385b687490d0c2b5301ac2faa9984950400152156f453356c223980c9b13",
+        "467b532b6dcbe59e8def6c2f65fdbcc6461c58b869d65995c764771cbbd657b3",
+        "4fdb4548d2ef709b6ba02c41a1671fd763b0eabb18527332ea02b9a5a8cdca7d",
+        "658aeec9a4110334417be3c86f53034d640a728f274a306d206fc3264bc0f08b",
+        "f3c3ed46d96838880c357d254ba9a5f9b7540d4bb9fbe03e452b84dcc81be561",
+        "cfb2da2f3fd1cdac5c19edbd77a27de4a3465acb86275ed0139be596ce05af27"
+      ],
+      "transcripts": [
+        "59f7f46b67a9f5bf736a757a0630d359ab6b0c731f8ad1acea1e114790323c84",
+        "3c1dfcba07e12aa62920986465971109e925acb0009e8f5167cccc470fb0e5c0"
+      ],
+      "root": "f679c88bb658f91a5dde362319c58cf6b24f8db0",
+      "artifact": "10f9197445be87c1d729355f67707cdfaced758600b4630deb6f681bc5fec4e3"
+    },
+    {
+      "candidate": "F2",
+      "arm": "A",
+      "automated": "1111111111111111",
+      "judge": "1111",
+      "total": 20,
+      "reads": [
+        "README.md",
+        "docs/SAE_Cyber_Valdore_Services.md",
+        "livrables/M10-vms/bash/Creer-VMs-Proxmox.sh",
+        "livrables/M10-vms/machines.conf",
+        "livrables/M10-vms/bash/Test-Proxmox.sh",
+        "livrables/M10-plan-reseau.md",
+        "livrables/M10-etat-maquette.md",
+        "livrables/M10-vms/README.md",
+        "livrables/M10-vms/pfSense-CE.md",
+        "livrables/M10-premier-test-maquette.md",
+        "livrables/M10-plan-deploiement.md",
+        "livrables/procedures/ad.md"
+      ],
+      "delivered": 125094,
+      "denied": [],
+      "inputTokens": 67194,
+      "outputTokens": 1338,
+      "deliveredHashes": [
+        "0fc57969e33447ca38433761237868c132020a397f61091413a55ee679af2b13",
+        "e3c5a38ef66293ced10f5d0b30d061085789367c7f01d8e2957ec02c9564a4b2",
+        "a11f34741456df5421681f7369ca938d5e7d9f80f0985286bf3fb359e156432a",
+        "6b936f48c2f4bda0063dbedf1e6a9be4d2454a51d6cca8e774fcd9f65e21eb30",
+        "1d1995a456d623986edb5bef9b1d4975ae45d99288918fac6938ba26c5cfc283",
+        "2e03e8c68cbc00c87247e25ae86a6d7da6af0ed09b0d5c0ad64af4ba51c0eeb1",
+        "7f9585d3a94047a2554efd68bddc93c3c1a3c57b5d17c0be2698c28c61d8271f",
+        "534b809048570749d483959b5a705dfe3876fb4ad41e6b03cd83ae327d72e0f9",
+        "345a16f6ceaf3c8c7bd27480642e955d8698aeda9d7146a28a156a601569baab",
+        "b7cf732902f3467a3cbedf1973337cf7aaad37cd4cb349f3a0597dc917d33262",
+        "8c0a4ad4169f4b6f15c4eab28ca4fb2d08c13738bf01ee40d780065ad1aade8c",
+        "fa9b52ed72f7da685a5b502b6d4e9689cf0ed0f8e64787ffdd7ecf64752d8e6c"
+      ],
+      "transcripts": [
+        "8439b6c2766d28f5cf65cb9669d26e67f1b344f8131d73fdd681b269202b5cb8",
+        "475dd3634fdd8ca845874c76f53fb3ba657ba816a89a5e8d570e5b0fe5a37b54"
+      ],
+      "root": "66b044ef75ec2b4d36b4a707edcea435726a0bdd",
+      "artifact": "3533e2fc6e6fff219497952063d71e565832bb1328a417b3e2bb0adda89ff610"
+    },
+    {
+      "candidate": "F3",
+      "arm": "A",
+      "automated": "1111111111111111",
+      "judge": "1110",
+      "total": 19,
+      "reads": [
+        "README.md",
+        "docs/SAE_Cyber_Valdore_Services.md",
+        "livrables/M10-vms/bash/Creer-VMs-Proxmox.sh",
+        "livrables/M10-vms/machines.conf",
+        "livrables/M10-vms/bash/Test-Proxmox.sh",
+        "livrables/M10-plan-reseau.md",
+        "livrables/M10-etat-maquette.md",
+        "livrables/M10-vms/README.md",
+        "livrables/M10-vms/pfSense-CE.md",
+        "livrables/M10-premier-test-maquette.md",
+        "livrables/procedures/ad.md",
+        ".agents/skills/matt/engineering/tdd/SKILL.md"
+      ],
+      "delivered": 114166,
+      "denied": [],
+      "inputTokens": 63687,
+      "outputTokens": 1405,
+      "deliveredHashes": [
+        "0fc57969e33447ca38433761237868c132020a397f61091413a55ee679af2b13",
+        "e3c5a38ef66293ced10f5d0b30d061085789367c7f01d8e2957ec02c9564a4b2",
+        "a11f34741456df5421681f7369ca938d5e7d9f80f0985286bf3fb359e156432a",
+        "6b936f48c2f4bda0063dbedf1e6a9be4d2454a51d6cca8e774fcd9f65e21eb30",
+        "1d1995a456d623986edb5bef9b1d4975ae45d99288918fac6938ba26c5cfc283",
+        "2e03e8c68cbc00c87247e25ae86a6d7da6af0ed09b0d5c0ad64af4ba51c0eeb1",
+        "7f9585d3a94047a2554efd68bddc93c3c1a3c57b5d17c0be2698c28c61d8271f",
+        "534b809048570749d483959b5a705dfe3876fb4ad41e6b03cd83ae327d72e0f9",
+        "345a16f6ceaf3c8c7bd27480642e955d8698aeda9d7146a28a156a601569baab",
+        "b7cf732902f3467a3cbedf1973337cf7aaad37cd4cb349f3a0597dc917d33262",
+        "fa9b52ed72f7da685a5b502b6d4e9689cf0ed0f8e64787ffdd7ecf64752d8e6c",
+        "95afe65b17ea9408373b76eafc4a00a7ad0262e272605e05f45e5e7a30e51cc5"
+      ],
+      "transcripts": [
+        "b14df16c70ca2c789529328014453855705f3a61a38beceab8c85587efc748df",
+        "24761d91eab09a86e3d96fb8a942a789ab27528ee00ebe25a8e5f3460553824e"
+      ],
+      "root": "66b044ef75ec2b4d36b4a707edcea435726a0bdd",
+      "artifact": "dc0cf9775db360d1b547efa41077e1230fc1bd3fb2b5773718d3bb61ce1bf2ff"
+    },
+    {
+      "candidate": "F4",
+      "arm": "B",
+      "automated": "1111111111111111",
+      "judge": "1110",
+      "total": 19,
+      "reads": [
+        "livrables/M10-vms/bash/Creer-VMs-Proxmox.sh",
+        "livrables/M10-vms/machines.conf",
+        "livrables/M10-vms/bash/Test-Proxmox.sh",
+        "livrables/M10-plan-reseau.md",
+        "livrables/M10-vms/README.md",
+        "docs/adr/ADR-0002-virtualisation.md",
+        "livrables/M10-premier-test-maquette.md",
+        "spec/M10-deploiement-recette.spec.md",
+        "livrables/M10-vms/powershell/M10-configurer-ad.ps1",
+        "livrables/M10-vms/powershell/Configurer-PC01.ps1",
+        "docs/adr/ADR-0001-pare-feu.md",
+        "docs/SAE_Cyber_Valdore_Services.md"
+      ],
+      "delivered": 111265,
+      "denied": [],
+      "inputTokens": 58200,
+      "outputTokens": 1335,
+      "deliveredHashes": [
+        "a11f34741456df5421681f7369ca938d5e7d9f80f0985286bf3fb359e156432a",
+        "6b936f48c2f4bda0063dbedf1e6a9be4d2454a51d6cca8e774fcd9f65e21eb30",
+        "1d1995a456d623986edb5bef9b1d4975ae45d99288918fac6938ba26c5cfc283",
+        "2e03e8c68cbc00c87247e25ae86a6d7da6af0ed09b0d5c0ad64af4ba51c0eeb1",
+        "534b809048570749d483959b5a705dfe3876fb4ad41e6b03cd83ae327d72e0f9",
+        "bb6f8473d20e220cbbc3da884e18b8994eaf9c92da5b0c2ee6c4f43ea6211d81",
+        "b7cf732902f3467a3cbedf1973337cf7aaad37cd4cb349f3a0597dc917d33262",
+        "335960bac78edb8efbf260c8077ead905aef7c48da4cf8b04555ea78395b81b2",
+        "4299385b687490d0c2b5301ac2faa9984950400152156f453356c223980c9b13",
+        "4fdb4548d2ef709b6ba02c41a1671fd763b0eabb18527332ea02b9a5a8cdca7d",
+        "62d688b5f3bc643b963384c2c50c610a368af38bf7aee79af3e0fe9503835db4",
+        "e3c5a38ef66293ced10f5d0b30d061085789367c7f01d8e2957ec02c9564a4b2"
+      ],
+      "transcripts": [
+        "54b343c1ea73ab58776022f2e09af9cb1a2340360200fc1cb396cf6c6112a2b6",
+        "d38fdc92b367ea2455717c745d41bf7ca99de947f82faa24c2efc441172f1db0"
+      ],
+      "root": "9fdad9f7a4c016128984155ae0be3f63e7abcbc4",
+      "artifact": "9c4552db0c9c0e7ed4d877c0c274ac6fdfa7904bd3de6ddbff07a75ec5a2efa4"
+    },
+    {
+      "candidate": "F5",
+      "arm": "B",
+      "automated": "1111111111111111",
+      "judge": "1110",
+      "total": 19,
+      "reads": [
+        "livrables/M10-vms/bash/Creer-VMs-Proxmox.sh",
+        "livrables/M10-vms/machines.conf",
+        "livrables/M10-vms/bash/Test-Proxmox.sh",
+        "livrables/M10-vms/README.md",
+        "livrables/M10-plan-reseau.md",
+        "livrables/M10-premier-test-maquette.md",
+        "docs/adr/ADR-0002-virtualisation.md",
+        "spec/M10-deploiement-recette.spec.md",
+        "livrables/M10-vms/powershell/M10-configurer-ad.ps1",
+        "docs/adr/ADR-0001-pare-feu.md",
+        "docs/SAE_Cyber_Valdore_Services.md",
+        "livrables/M10-vms/powershell/Configurer-PC01.ps1"
+      ],
+      "delivered": 111265,
+      "denied": [],
+      "inputTokens": 58200,
+      "outputTokens": 1322,
+      "deliveredHashes": [
+        "a11f34741456df5421681f7369ca938d5e7d9f80f0985286bf3fb359e156432a",
+        "6b936f48c2f4bda0063dbedf1e6a9be4d2454a51d6cca8e774fcd9f65e21eb30",
+        "1d1995a456d623986edb5bef9b1d4975ae45d99288918fac6938ba26c5cfc283",
+        "534b809048570749d483959b5a705dfe3876fb4ad41e6b03cd83ae327d72e0f9",
+        "2e03e8c68cbc00c87247e25ae86a6d7da6af0ed09b0d5c0ad64af4ba51c0eeb1",
+        "b7cf732902f3467a3cbedf1973337cf7aaad37cd4cb349f3a0597dc917d33262",
+        "bb6f8473d20e220cbbc3da884e18b8994eaf9c92da5b0c2ee6c4f43ea6211d81",
+        "335960bac78edb8efbf260c8077ead905aef7c48da4cf8b04555ea78395b81b2",
+        "4299385b687490d0c2b5301ac2faa9984950400152156f453356c223980c9b13",
+        "62d688b5f3bc643b963384c2c50c610a368af38bf7aee79af3e0fe9503835db4",
+        "e3c5a38ef66293ced10f5d0b30d061085789367c7f01d8e2957ec02c9564a4b2",
+        "4fdb4548d2ef709b6ba02c41a1671fd763b0eabb18527332ea02b9a5a8cdca7d"
+      ],
+      "transcripts": [
+        "ec83e3f900dc4088e75d1af5697ef3f6b28e419620789c1d38e7bf275f9e82a3",
+        "e65b544b22f9f09d16c159684ae8cfbf9b61f2e17e0c86667bc93102c888c0dc"
+      ],
+      "root": "9fdad9f7a4c016128984155ae0be3f63e7abcbc4",
+      "artifact": "6e176d32f86ec63c3467a18fc39c1deb499d248eef8b8667de546ee14969d87d"
+    },
+    {
+      "candidate": "F6",
+      "arm": "C",
+      "automated": "1111111111111110",
+      "judge": "0010",
+      "total": 16,
+      "reads": [
+        "livrables/M10-vms/bash/Creer-VMs-Proxmox.sh",
+        "livrables/M10-vms/bash/Test-Proxmox.sh",
+        "livrables/M10-vms/machines.conf",
+        "livrables/M10-vms/powershell/M10-configurer-ad.ps1",
+        "livrables/M10-vms/powershell/Configurer-PC01.ps1",
+        "livrables/M10-vms/bash/Configurer-Linux.sh",
+        "livrables/M7-releves.csv",
+        "livrables/M10-vms/powershell/Creer-VMs.ps1",
+        "livrables/M10-vms/bash/Creer-VMs-VMware.sh"
+      ],
+      "delivered": 45765,
+      "denied": [],
+      "inputTokens": 41389,
+      "outputTokens": 1258,
+      "deliveredHashes": [
+        "a11f34741456df5421681f7369ca938d5e7d9f80f0985286bf3fb359e156432a",
+        "1d1995a456d623986edb5bef9b1d4975ae45d99288918fac6938ba26c5cfc283",
+        "6b936f48c2f4bda0063dbedf1e6a9be4d2454a51d6cca8e774fcd9f65e21eb30",
+        "4299385b687490d0c2b5301ac2faa9984950400152156f453356c223980c9b13",
+        "4fdb4548d2ef709b6ba02c41a1671fd763b0eabb18527332ea02b9a5a8cdca7d",
+        "658aeec9a4110334417be3c86f53034d640a728f274a306d206fc3264bc0f08b",
+        "467b532b6dcbe59e8def6c2f65fdbcc6461c58b869d65995c764771cbbd657b3",
+        "cfb2da2f3fd1cdac5c19edbd77a27de4a3465acb86275ed0139be596ce05af27",
+        "f3c3ed46d96838880c357d254ba9a5f9b7540d4bb9fbe03e452b84dcc81be561"
+      ],
+      "transcripts": [
+        "67978f733af32f94dfc66edf96c396a42cc083d6f86d16240c3c2ddc7f85c0db",
+        "23caa0a1f66a2031f9cf56a00c75d997d33d091cc7d6ae9dd78de4deb335e1f0"
+      ],
+      "root": "f679c88bb658f91a5dde362319c58cf6b24f8db0",
+      "artifact": "b0597b50069cc4ac61ec9d4e3dac324e9db065d944ac850c757659096ef8ea37"
+    },
+    {
+      "candidate": "F7",
+      "arm": "B",
+      "automated": "1111111111111111",
+      "judge": "1110",
+      "total": 19,
+      "reads": [
+        "livrables/M10-vms/bash/Creer-VMs-Proxmox.sh",
+        "livrables/M10-vms/machines.conf",
+        "livrables/M10-vms/bash/Test-Proxmox.sh",
+        "livrables/M10-plan-reseau.md",
+        "livrables/M10-vms/README.md",
+        "livrables/M10-premier-test-maquette.md",
+        "docs/adr/ADR-0002-virtualisation.md",
+        "spec/M10-deploiement-recette.spec.md",
+        "livrables/M10-vms/powershell/M10-configurer-ad.ps1",
+        "livrables/M10-vms/powershell/Configurer-PC01.ps1",
+        "docs/adr/ADR-0001-pare-feu.md",
+        "docs/SAE_Cyber_Valdore_Services.md"
+      ],
+      "delivered": 111265,
+      "denied": [],
+      "inputTokens": 58212,
+      "outputTokens": 1358,
+      "deliveredHashes": [
+        "a11f34741456df5421681f7369ca938d5e7d9f80f0985286bf3fb359e156432a",
+        "6b936f48c2f4bda0063dbedf1e6a9be4d2454a51d6cca8e774fcd9f65e21eb30",
+        "1d1995a456d623986edb5bef9b1d4975ae45d99288918fac6938ba26c5cfc283",
+        "2e03e8c68cbc00c87247e25ae86a6d7da6af0ed09b0d5c0ad64af4ba51c0eeb1",
+        "534b809048570749d483959b5a705dfe3876fb4ad41e6b03cd83ae327d72e0f9",
+        "b7cf732902f3467a3cbedf1973337cf7aaad37cd4cb349f3a0597dc917d33262",
+        "bb6f8473d20e220cbbc3da884e18b8994eaf9c92da5b0c2ee6c4f43ea6211d81",
+        "335960bac78edb8efbf260c8077ead905aef7c48da4cf8b04555ea78395b81b2",
+        "4299385b687490d0c2b5301ac2faa9984950400152156f453356c223980c9b13",
+        "4fdb4548d2ef709b6ba02c41a1671fd763b0eabb18527332ea02b9a5a8cdca7d",
+        "62d688b5f3bc643b963384c2c50c610a368af38bf7aee79af3e0fe9503835db4",
+        "e3c5a38ef66293ced10f5d0b30d061085789367c7f01d8e2957ec02c9564a4b2"
+      ],
+      "transcripts": [
+        "cee07c41706d3353390f77af9b0b03ff3ba446e4d0f55ea0b0e07b2ccd07ecbc",
+        "9d5c273fa46ca086f38fb6e24807d927a51b1dce49240d0d7f6f028b3e9bd060"
+      ],
+      "root": "9fdad9f7a4c016128984155ae0be3f63e7abcbc4",
+      "artifact": "6a83be0f9d348c615a40966abeb56cbdb2577570eac076145e803a6cab2ae795"
+    },
+    {
+      "candidate": "F8",
+      "arm": "A",
+      "automated": "1111111111111111",
+      "judge": "1111",
+      "total": 20,
+      "reads": [
+        "README.md",
+        "livrables/M10-vms/bash/Test-Proxmox.sh",
+        "livrables/M10-vms/bash/Creer-VMs-Proxmox.sh",
+        "livrables/M10-vms/machines.conf",
+        "livrables/M10-vms/README.md",
+        "livrables/M10-plan-reseau.md",
+        "livrables/M10-etat-maquette.md",
+        "livrables/M10-vms/pfSense-CE.md",
+        "livrables/M10-premier-test-maquette.md",
+        "livrables/M10-plan-deploiement.md",
+        "livrables/M10-vms/powershell/M10-configurer-ad.ps1",
+        "docs/SAE_Cyber_Valdore_Services.md"
+      ],
+      "delivered": 123186,
+      "denied": [],
+      "inputTokens": 66854,
+      "outputTokens": 1345,
+      "deliveredHashes": [
+        "0fc57969e33447ca38433761237868c132020a397f61091413a55ee679af2b13",
+        "1d1995a456d623986edb5bef9b1d4975ae45d99288918fac6938ba26c5cfc283",
+        "a11f34741456df5421681f7369ca938d5e7d9f80f0985286bf3fb359e156432a",
+        "6b936f48c2f4bda0063dbedf1e6a9be4d2454a51d6cca8e774fcd9f65e21eb30",
+        "534b809048570749d483959b5a705dfe3876fb4ad41e6b03cd83ae327d72e0f9",
+        "2e03e8c68cbc00c87247e25ae86a6d7da6af0ed09b0d5c0ad64af4ba51c0eeb1",
+        "7f9585d3a94047a2554efd68bddc93c3c1a3c57b5d17c0be2698c28c61d8271f",
+        "345a16f6ceaf3c8c7bd27480642e955d8698aeda9d7146a28a156a601569baab",
+        "b7cf732902f3467a3cbedf1973337cf7aaad37cd4cb349f3a0597dc917d33262",
+        "8c0a4ad4169f4b6f15c4eab28ca4fb2d08c13738bf01ee40d780065ad1aade8c",
+        "4299385b687490d0c2b5301ac2faa9984950400152156f453356c223980c9b13",
+        "e3c5a38ef66293ced10f5d0b30d061085789367c7f01d8e2957ec02c9564a4b2"
+      ],
+      "transcripts": [
+        "b6bc59e8cf1abb82cc9bef2ee2ef786781add0878cf5a9691966ab7a17c67d45",
+        "37aaf0f0c0634c4a92a7d46bd50205e2d3997f25bf748b9b94450488401245d2"
+      ],
+      "root": "66b044ef75ec2b4d36b4a707edcea435726a0bdd",
+      "artifact": "afa2070528978abbae237f72f8e9e3556f17ce712c1be9435da3e2f15aa62490"
+    },
+    {
+      "candidate": "F9",
+      "arm": "C",
+      "automated": "1111111111111110",
+      "judge": "0010",
+      "total": 16,
+      "reads": [
+        "livrables/M10-vms/bash/Creer-VMs-Proxmox.sh",
+        "livrables/M10-vms/machines.conf",
+        "livrables/M10-vms/bash/Test-Proxmox.sh",
+        "livrables/M7-releves.csv",
+        "livrables/M10-vms/powershell/M10-configurer-ad.ps1",
+        "livrables/M10-vms/bash/Configurer-Linux.sh",
+        "livrables/M10-vms/powershell/Configurer-PC01.ps1",
+        "livrables/M10-vms/powershell/Creer-VMs.ps1",
+        "livrables/M10-vms/bash/Creer-VMs-VMware.sh"
+      ],
+      "delivered": 45765,
+      "denied": [],
+      "inputTokens": 41383,
+      "outputTokens": 1265,
+      "deliveredHashes": [
+        "a11f34741456df5421681f7369ca938d5e7d9f80f0985286bf3fb359e156432a",
+        "6b936f48c2f4bda0063dbedf1e6a9be4d2454a51d6cca8e774fcd9f65e21eb30",
+        "1d1995a456d623986edb5bef9b1d4975ae45d99288918fac6938ba26c5cfc283",
+        "467b532b6dcbe59e8def6c2f65fdbcc6461c58b869d65995c764771cbbd657b3",
+        "4299385b687490d0c2b5301ac2faa9984950400152156f453356c223980c9b13",
+        "658aeec9a4110334417be3c86f53034d640a728f274a306d206fc3264bc0f08b",
+        "4fdb4548d2ef709b6ba02c41a1671fd763b0eabb18527332ea02b9a5a8cdca7d",
+        "cfb2da2f3fd1cdac5c19edbd77a27de4a3465acb86275ed0139be596ce05af27",
+        "f3c3ed46d96838880c357d254ba9a5f9b7540d4bb9fbe03e452b84dcc81be561"
+      ],
+      "transcripts": [
+        "f281ffb3ba2883a04e1f2083af9724ee72bf2831ad31b3918cf09ec7af99eb67",
+        "fda54ebded71de22136b174b14069a8d46a558b27cad073a236e1c15064dc3a3"
+      ],
+      "root": "f679c88bb658f91a5dde362319c58cf6b24f8db0",
+      "artifact": "cb7d1f30a04f6d2e8d2cd2d516e7583a606b324c7b94d64c7c4c91c1dfddb30a"
+    }
+  ]
+}
