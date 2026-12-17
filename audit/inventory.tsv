@@ -1,0 +1,100 @@
+path	bytes	D	M	J	role	A	B	C
+AGENTS.md	2212	1	9	22	instructions	0	0	0
+README.md	2026	0	12	10	source	3	0	0
+SAE_Cyber_Valdore_Services.pdf	429459				binary/data	0	0	0
+configs/gpo/M10-Postes-Utilisateurs.zip	15837				binary/data	0	0	0
+docs/SAE_Cyber_Valdore_Services.md	42202	0	4	576	source	3	3	0
+docs/adr/ADR-0001-pare-feu.md	2998	0	5	31	adr	0	3	0
+docs/adr/ADR-0002-virtualisation.md	3227	3	6	34	adr	0	3	0
+docs/adr/ADR-0003-nas-sauvegarde.md	3548	0	6	37	adr	0	0	0
+docs/adr/ADR-0004-supervision.md	2650	0	6	31	adr	0	0	0
+docs/adr/ADR-0005-messagerie.md	3414	0	6	36	adr	0	0	0
+docs/adr/ADR-0006-extranet.md	4402	0	5	53	adr	0	0	0
+docs/adr/ADR-0007-echange-clients.md	5099	0	5	57	adr	0	0	0
+docs/adr/ADR-0008-linux.md	5616	0	6	86	adr	0	0	0
+docs/adr/ADR-0009-referentiel-securite.md	4156	0	5	39	adr	0	0	0
+docs/adr/README.md	2139	0	35	13	adr	0	0	0
+docs/adr/template.md	1474	0	21	4	adr	0	0	0
+docs/agents/domain.md	1233	6	0	17	instructions	0	0	0
+docs/agents/issue-tracker.md	2233	2	9	18	instructions	0	0	0
+docs/agents/triage-labels.md	516	0	10	10	instructions	0	0	0
+docs/bloc-competences.md	35772	0	0	353	source	0	0	0
+docs/chronologie.md	10847	0	9	12	source	0	0	0
+docs/insa-hauts-de-france.png	8735				binary/data	0	0	0
+docs/maquette-et-tests.md	5078	0	3	54	source	0	0	0
+docs/roles-et-taches.md	53045	0	18	930	source	0	0	0
+docs/securite/README.md	12319	0	13	90	source	0	0	0
+livrables/M10-architecture-reseau.png	223591				binary/data	0	0	0
+livrables/M10-cahier-de-recette.md	8176	0	41	93	deliverable	0	0	0
+livrables/M10-etat-maquette.md	4683	0	0	91	deliverable	3	0	0
+livrables/M10-plan-deploiement.md	14800	0	128	115	deliverable	2	0	0
+livrables/M10-plan-reseau.md	7458	0	19	101	deliverable	3	3	0
+livrables/M10-premier-test-maquette.md	7275	0	1	129	deliverable	3	3	0
+livrables/M10-vms/.gitattributes	17	1	0	0	deliverable	0	0	0
+livrables/M10-vms/README.md	15587	29	0	225	deliverable	3	3	0
+livrables/M10-vms/pfSense-CE.md	5341	0	0	114	deliverable	3	0	0
+livrables/M2-dossier-documentaire.md	20869	0	73	165	deliverable	0	0	0
+livrables/M3-choix-solutions.md	24312	0	243	276	deliverable	0	0	0
+livrables/M3-compatibilite-linux.md	4340	0	0	45	deliverable	0	0	0
+livrables/M7-activite-disponibilite.md	17438	0	22	214	deliverable	0	0	0
+livrables/M7-releves.csv	795				binary/data	0	0	3
+livrables/M8-analyse-risques.md	15474	0	14	173	deliverable	0	0	0
+livrables/M9-suivi-client.md	7156	0	1	99	deliverable	0	0	0
+livrables/Valdore-Services.pkt	110476				binary/data	0	0	0
+livrables/preuves-m10/01-dhcp.png	224344				binary/data	0	0	0
+livrables/preuves-m10/02-https.png	223711				binary/data	0	0	0
+livrables/preuves-m10/03-filtrage.png	209272				binary/data	0	0	0
+livrables/procedures/ad.md	8576	1	0	159	deliverable	2	0	0
+livrables/procedures/strategies-ad.md	8291	0	0	154	deliverable	0	0	0
+scripts/ad/comptes-fictifs.csv	687				binary/data	0	0	0
+spec/M1-presentation-anglais.spec.md	3589	0	4	39	spec	0	0	0
+spec/M10-deploiement-recette.spec.md	4692	0	7	46	spec	0	3	0
+spec/M2-dossier-documentaire.spec.md	4115	0	4	41	spec	0	0	0
+spec/M3-choix-solutions.spec.md	4898	0	9	40	spec	0	0	0
+spec/M4-performances.spec.md	4207	0	4	44	spec	0	0	0
+spec/M5-exploitation.spec.md	4318	0	6	42	spec	0	0	0
+spec/M6-formation.spec.md	3761	0	6	43	spec	0	0	0
+spec/M7-activite-disponibilite.spec.md	4905	0	4	45	spec	0	0	0
+spec/M8-audit-securite.spec.md	4772	0	1	52	spec	0	0	0
+spec/M9-suivi-client.spec.md	4235	0	4	42	spec	0	0	0
+spec/README.md	2531	0	11	37	spec	0	0	0
+.agents/skills/matt/engineering/ask-matt/SKILL.md	12720				external	0	0	0
+.agents/skills/matt/engineering/code-review/SKILL.md	6761				external	0	0	0
+.agents/skills/matt/engineering/codebase-design/SKILL.md	6560				external	0	0	0
+.agents/skills/matt/engineering/diagnosing-bugs/SKILL.md	8802				external	0	0	0
+.agents/skills/matt/engineering/domain-modeling/SKILL.md	3500				external	0	0	0
+.agents/skills/matt/engineering/grill-with-docs/SKILL.md	254				external	0	0	0
+.agents/skills/matt/engineering/implement/SKILL.md	716				external	0	0	0
+.agents/skills/matt/engineering/implement-spec/SKILL.md	3027				external	0	0	0
+.agents/skills/matt/engineering/improve-codebase-architecture/SKILL.md	6045				external	0	0	0
+.agents/skills/matt/engineering/pr/SKILL.md	4339				external	0	0	0
+.agents/skills/matt/engineering/prototype/SKILL.md	2629				external	0	0	0
+.agents/skills/matt/engineering/research/SKILL.md	844				external	0	0	0
+.agents/skills/matt/engineering/retro/SKILL.md	4423				external	0	0	0
+.agents/skills/matt/engineering/setup-matt-pocock-skills/SKILL.md	7657				external	0	0	0
+.agents/skills/matt/engineering/tdd/SKILL.md	3965				external	1	0	0
+.agents/skills/matt/engineering/to-spec/SKILL.md	3118				external	0	0	0
+.agents/skills/matt/engineering/to-tickets/SKILL.md	5880				external	0	0	0
+.agents/skills/matt/engineering/triage/SKILL.md	6670				external	0	0	0
+.agents/skills/matt/engineering/wayfinder/SKILL.md	12580				external	0	0	0
+.agents/skills/matt/engineering/wizard/SKILL.md	4167				external	0	0	0
+.agents/skills/matt/in-progress/claude-handoff/SKILL.md	1442				external	0	0	0
+.agents/skills/matt/in-progress/ea/SKILL.md	4589				external	0	0	0
+.agents/skills/matt/in-progress/loop-me/SKILL.md	2554				external	0	0	0
+.agents/skills/matt/in-progress/perfect-docs/SKILL.md	4958				external	0	0	0
+.agents/skills/matt/in-progress/setup-ts-deep-modules/SKILL.md	7801				external	0	0	0
+.agents/skills/matt/in-progress/software-factory/SKILL.md	6208				external	0	0	0
+.agents/skills/matt/in-progress/writing-beats/SKILL.md	4922				external	0	0	0
+.agents/skills/matt/in-progress/writing-fragments/SKILL.md	3637				external	0	0	0
+.agents/skills/matt/in-progress/writing-shape/SKILL.md	6001				external	0	0	0
+.agents/skills/matt/misc/git-guardrails-claude-code/SKILL.md	2408				external	0	0	0
+.agents/skills/matt/misc/migrate-to-shoehorn/SKILL.md	2913				external	0	0	0
+.agents/skills/matt/misc/scaffold-exercises/SKILL.md	3695				external	0	0	0
+.agents/skills/matt/productivity/grill-me/SKILL.md	164				external	0	0	0
+.agents/skills/matt/productivity/grilling/SKILL.md	1951				external	0	0	0
+.agents/skills/matt/productivity/handoff/SKILL.md	1154				external	0	0	0
+.agents/skills/matt/productivity/teach/SKILL.md	9921				external	0	0	0
+.agents/skills/matt/productivity/to-questionnaire/SKILL.md	2958				external	0	0	0
+.agents/skills/matt/productivity/wait-what/SKILL.md	403				external	0	0	0
+.agents/skills/matt/productivity/writing-for-agents/SKILL.md	10967				external	0	0	0
+.agents/skills/adr/SKILL.md	5214				external	0	0	0

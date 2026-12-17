@@ -1,6 +1,6 @@
 # ADR-0001 – Choisir le pare-feu de la maquette
 
-**Statut** : accepté · **Date de proposition** : 2026-11-26 · **Date de décision** : 2026-12-17
+**Statut** · Accepté le 17 décembre 2026 · Proposition du 26 novembre 2026
 
 ## Contexte et critères décisifs
 

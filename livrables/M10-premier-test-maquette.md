@@ -1,6 +1,6 @@
 # M10 – Fiche du premier test de la maquette
 
-Le [premier test M10](../docs/maquette-et-tests.md#premier-scénario-à-reproduire) reprend les zones utilisateurs, serveurs et administration de la [maquette Packet Tracer](Valdore-Services.pkt). Sur le rig `1476` sous Proxmox VE, `FW-01` route et filtre les échanges entre ces zones. L’essai utilise des réseaux virtuels isolés et des comptes fictifs.
+Le premier test M10 reprend les zones utilisateurs, serveurs et administration de la [maquette Packet Tracer](Valdore-Services.pkt). Sur le rig `1476` sous Proxmox VE, `FW-01` route et filtre les échanges entre ces zones. L’essai utilise des réseaux virtuels isolés et des comptes fictifs.
 
 ## Adressage et rôles
 
