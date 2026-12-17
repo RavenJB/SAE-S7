@@ -2,6 +2,12 @@
 
 État : suivi initial. Le dépôt Git est l’espace de travail ; GitHub Issues reste la source de vérité des tickets lorsque l’accès sera disponible.
 
+## Séance de travail du 17 décembre 2026
+
+L’[import des comptes et des groupes AD](https://github.com/RavenJB/SAE-S7/issues/24) a été testé en simulation puis exécuté sur `serveur-34`. La [procédure et les résultats](procedures/ad.md) couvrent l’organisation des 20 comptes fictifs, les droits par service et par projet et la création en masse (S1, S6, Q1, T5). Le second passage sur le serveur n’a apporté aucune modification.
+
+Pour respecter Q5, pfSense, Modoboa et Zabbix disposent chacun d’une identité LDAP distincte. La lecture des comptes et des groupes a été vérifiée pour les trois identités. La création sur un annuaire vide simulé et le rejeu sans modification sur le domaine existant ont été acceptés pour la recette du ticket #24.
+
 ## Séance de travail du 11 décembre 2026
 
 Auteurs : Pierre Badelek et Corentin Meersseman.

@@ -312,7 +312,7 @@ Ces tâches n'ont pas de prérequis technique :
      - `GG-VPN` pour les télétravailleurs.
   3. Comptes : au moins 20 comptes fictifs répartis sur les cinq services, au format `prenom.nom`, avec l'attribut `mail` rempli.
   4. Écrire le script PowerShell de création en masse à partir d'un CSV (`scripts/ad/New-ValdoreUsers.ps1` et `comptes-fictifs.csv`). Le mot de passe initial est généré et le changement est forcé à la première connexion (T5).
-  5. Créer le compte de service LDAP en lecture seule utilisé par pfSense, Modoboa et Zabbix (mot de passe hors Git).
+  5. Créer un compte LDAP de lecture par application (pfSense, Modoboa et Zabbix), avec trois mots de passe distincts hors Git (Q5). Voir la [procédure AD et la matrice des droits](../livrables/procedures/ad.md).
 - **Fini quand** : le script, rejoué sur un domaine vide, recrée tous les objets, et le tableau « groupe → ressource → droit » est dans la procédure.
 
 ### Tâche 17 – Écrire les GPO, la politique de mots de passe et les comptes d'administration

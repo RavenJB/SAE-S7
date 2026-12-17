@@ -52,6 +52,8 @@ dcdiag /test:Advertising /test:Services /test:NetLogons /test:SysVolCheck /test:
 
 Le redirecteur attendu est `198.51.100.53`, sans recours aux serveurs racines. La propriété `EnabledScopes` doit contenir `CN=Partitions,CN=Configuration,DC=ad,DC=valdore-services,DC=fr`. Le contrôle depuis le VLAN 20 relève du [ticket Catalyst #29](https://github.com/RavenJB/SAE-S7/issues/29).
 
+Pour créer les unités d’organisation, les comptes et les groupes ou vérifier un import existant, suivre la [procédure AD de la tâche 16](../procedures/ad.md).
+
 ### 3. Poste Windows
 
 Sur Windows 11 Pro, laisse la carte reliée à `vmbr10` en DHCP. Copie [Configurer-PC01.ps1](powershell/Configurer-PC01.ps1), puis lance la jonction avec un compte habilité. Utilise le nom Windows du contrôleur dans les deux commandes.
