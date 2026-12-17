@@ -43,5 +43,10 @@ for base in passwd group; do
     grep -Eq "^$base:.*[[:space:]]winbind([[:space:]]|$)" /etc/nsswitch.conf ||
         refus "Vérifier la ligne $base dans /etc/nsswitch.conf."
 done
-systemctl enable --now rsyslog
+# Dans l’installateur Debian, PID 1 appartient à l’environnement d’installation.
+if systemd-detect-virt --chroot; then
+    systemctl enable rsyslog
+else
+    systemctl enable --now rsyslog
+fi
 echo "Configuration prête. Contrôler DNS et Kerberos avant de joindre le domaine."

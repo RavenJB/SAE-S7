@@ -2,7 +2,7 @@
 
 [Ticket #45](https://github.com/RavenJB/SAE-S7/issues/45) · [Plan réseau](../M10-plan-reseau.md) · [Matrice des groupes AD](ad.md) · [Droits attendus](../configs/fic-01/droits-attendus.csv)
 
-**Au 17 décembre 2026**, la configuration et les droits ont été testés sur un domaine Samba isolé. La VM `fic-01` est créée et l’installateur Debian communique avec le contrôleur Windows. L’installation sur disque, la jonction au domaine et les recettes des deux postes restent à réaliser. Voir les [résultats du laboratoire](../preuves-m10/22-partages-laboratoire.md).
+**Au 17 décembre 2026**, la configuration et les droits ont été testés sur un domaine Samba isolé. La VM 1014 démarre sur son disque sous Debian 13.8. Samba et Winbind sont installés. Les services de partage restent masqués en attendant la jonction au domaine Windows et la création des dossiers. Les recettes sur les deux postes restent à réaliser. Voir les [résultats du laboratoire](../preuves-m10/22-partages-laboratoire.md).
 
 ## État du rig 1476 le 17 décembre
 
@@ -32,7 +32,33 @@ L’installateur a démarré avec `netcfg/disable_autoconfig=true`. La console d
 
 Le contrôleur est joignable sur le même sous-réseau. Le routage entre VLAN reste à tester depuis les postes. L’horloge de l’installateur affichait environ une heure d’avance sur le poste de gestion en UTC. Comparer l’heure de la VM à celle du contrôleur avant Kerberos, sans modifier l’horloge de l’hôte Proxmox.
 
-L’installation s’est poursuivie avec le nom `fic-01`, le domaine DNS `ad.valdore-services.fr` et le choix d’un compte nominatif avec `sudo`. Reprendre à la création du compte local.
+### Installation sur disque et reprise
+
+Debian 13.8 amd64 a été installé sans miroir réseau sur le disque vierge `/dev/sda`. Le profil serveur sépare `/`, `/var` et `/srv` sur ext4. Les partages disposeront de la partition `/dev/sda7` montée sur `/srv` (16,5 Go). Le premier utilisateur nominatif appartient au groupe `sudo`. Le compte root est verrouillé pour les connexions par mot de passe.
+
+Le kit initial a échoué avant le dépaquetage. Les utilitaires standard de Debian avaient installé `krb5-locales` en version `1.21.3-5+deb13u1`. APT demandait la version `1.21.3-5+deb13u2`, absente du kit testé sur un système minimal. Après vérification de l’état de dpkg et de l’absence de Samba, la sauvegarde précédant le masquage des services a été conservée dans `/root/avant-fic-01-initial`. C’est la référence pour revenir à l’état initial. La sauvegarde du second essai reste dans `/root/avant-fic-01`.
+
+Le kit **`fic-01-samba-45-v2.iso`** ajoute le paquet dont le SHA-256 correspond à l’index de sécurité Debian signé. Les 145 autres fichiers sont identiques. Proxmox et la VM ont vérifié l’empreinte de la nouvelle ISO.
+
+```text
+57dada5736096d306567cb09ef5fb460c7465bc5814615572a47af9996b011f1
+```
+
+Avant le premier redémarrage, le kit a été monté en lecture seule sous `/target/mnt/fic`. L’exécution de `in-target --pass-stdout bash /mnt/fic/kit/preparer.sh` a installé les paquets et les configurations. La dernière commande du kit v2 a échoué car systemd ne tournait pas dans la cible de l’installateur. La commande `chroot /target systemctl enable rsyslog` a activé la journalisation pour le prochain démarrage. Le script du dépôt tient désormais compte de ce cas.
+
+| Vérification dans la cible avant redémarrage | Résultat |
+| --- | --- |
+| `dpkg --audit` et `apt-get check` | Aucune anomalie, dépendances satisfaites |
+| `smbd -V` et `wbinfo -V` | `4.22.11-Debian-4.22.11+dfsg-0+deb13u3` |
+| `cmp` avec le kit | `smb.conf`, `krb5.conf`, `partages.py` et `comptes-fictifs.csv` identiques |
+| `testparm -s --parameter-name='server role'` | `member server`. Seule la configuration est validée à cette étape. |
+| `systemctl is-enabled rsyslog smbd nmbd winbind` | `enabled`, `masked`, `masked`, `masked` |
+| DNS SRV pour LDAP et Kerberos | `serv2k-25-hp.ad.valdore-services.fr` sur les ports 389 et 88 |
+| `net ads info` | LDAP et KDC en `10.20.20.10`, domaine `VALDORE`. Écart de −3 512 s, puis −1 s après mise à l’heure de la VM sur le contrôleur. |
+
+Le contrôleur a répondu en NTP. Le fichier `/etc/systemd/timesyncd.conf.d/20-valdore.conf` de la VM fixe `NTP=10.20.20.10` et vide `FallbackNTP=` dans la section `[Time]`. Après éjection du média, GRUB a démarré le noyau `6.12.117+deb13-amd64` et la console a affiché `Debian GNU/Linux 13 fic-01 tty1`.
+
+**Reprise sur le rig** · Passer directement à la [jonction au domaine](#3-joindre-le-domaine-et-publier-les-dossiers). Après connexion locale, vérifier `ip -br a`, `timedatectl timesync-status`, `systemctl is-active rsyslog` et `net ads info` avant tout ticket Kerberos. Ne pas relancer l’installation.
 
 ## 1. Contrôler le rig et installer Debian
 
@@ -46,9 +72,9 @@ L’installation s’est poursuivie avec le nom `fic-01`, le domaine DNS `ad.val
 Sur un poste de préparation connecté, hors du rig, réunir dans un même ISO les éléments suivants.
 
 - Dans `kit/`, copier les fichiers de [configuration](../configs/fic-01/) et [comptes-fictifs.csv](../../scripts/ad/comptes-fictifs.csv). Ne transférer aucun secret.
-- Dans `debian/` et `debian-security/`, conserver la structure des miroirs Debian amd64 pour `trixie` et `trixie-security`. Inclure `dists/<suite>/InRelease`, l'index non compressé `main/binary-amd64/Packages` sous cette suite et les paquets avec leurs chemins `pool/`. Résoudre les dépendances des paquets de [preparer.sh](../configs/fic-01/preparer.sh) depuis un état vide avec APT et `--no-install-recommends`. Utiliser Rock Ridge pour conserver les chemins. Renouveler les index et les paquets si la signature ou la date de validité ne convient plus.
+- Dans `debian/` et `debian-security/`, conserver la structure des miroirs Debian amd64 pour `trixie` et `trixie-security`. Inclure `dists/<suite>/InRelease`, l'index non compressé `main/binary-amd64/Packages` sous cette suite et les paquets avec leurs chemins `pool/`. Résoudre les dépendances des paquets de [preparer.sh](../configs/fic-01/preparer.sh) et de `krb5-locales` avec APT et `--no-install-recommends`. Vérifier aussi la résolution depuis l’état d’une installation netinst avec les utilitaires standard. Un état vide peut omettre des mises à jour requises par les paquets déjà installés. Utiliser Rock Ridge pour conserver les chemins. Renouveler les index et les paquets si la signature ou la date de validité ne convient plus.
 
-Le média local `fic-01-samba-45.iso` du 17 décembre contient les 134 paquets retenus. Son index de sécurité expire le **24 décembre 2026 à 12 h 38 UTC**. Laisser APT contrôler les signatures et les empreintes. Monter le média en lecture seule sur la VM. Dans un shell administrateur de **fic-01** uniquement, exécuter les blocs dans l'ordre et s'arrêter au premier échec.
+Utiliser la version `fic-01-samba-45-v2.iso` du 17 décembre (135 paquets). Son index de sécurité expire le **24 décembre 2026 à 12 h 38 UTC**. Laisser APT contrôler les signatures et les empreintes. Monter le média en lecture seule sur la VM. Dans un shell administrateur de **fic-01** uniquement, exécuter les blocs dans l'ordre et s'arrêter au premier échec.
 
 ```bash
 mkdir -p /mnt/fic
