@@ -1,0 +1,14 @@
+# Extrait de référence pour l’hôte. Choisir des noms libres.
+# Transit WAN entre FW-01 et RTR-01.
+auto vmbr90
+iface vmbr90 inet manual
+    bridge-ports none
+    bridge-stp off
+    bridge-fd 0
+
+# Internet simulé pour RTR-01 et les machines externes.
+auto vmbr91
+iface vmbr91 inet manual
+    bridge-ports none
+    bridge-stp off
+    bridge-fd 0

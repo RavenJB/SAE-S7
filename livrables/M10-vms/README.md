@@ -78,6 +78,8 @@ Une fois les VM installées sur VMware ou VirtualBox, reprends la [configuration
 
 ## Préparer les autres VM
 
+Pour simuler le routeur Cisco avec `RTR-01` sur le rig, suivre la [procédure Proxmox de la tâche 13](routeur-operateur.md). Elle couvre les deux ponts isolés, l’installation Debian minimale et la recette de routage.
+
 Le profil `Complet` relie les VM par segments isolés. Sur Proxmox, utiliser l’[inventaire](machines.conf) pour les ressources des VM et le [plan réseau](../M10-plan-reseau.md#raccordement) pour raccorder les cartes par VLAN. Pour le pare-feu, suivre la [fiche d’intégration](pfSense-CE.md#intégrer-les-autres-vlan) pour la carte WAN et le trunk. Une fois le VLAN 60 prêt, ajouter `--integration` à la commande de configuration d’`ADM-01` pour lui donner sa passerelle et le DNS interne.
 
 Les 16 VM du profil `Complet` totalisent 37 Gio de RAM. Sur un hôte de 32 Go, démarrer les VM requises pour le scénario en cours.

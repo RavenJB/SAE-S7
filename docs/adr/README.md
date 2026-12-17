@@ -15,3 +15,9 @@ Les ADR documentent les décisions de la maquette Valdoré Services. Les choix d
 | [0009 – Référentiel de sécurité](ADR-0009-referentiel-securite.md) | Guides ANSSI pour Q1 à Q10, benchmarks CIS en complément par produit. | Proposé | 2026-12-17 |
 
 Pour proposer une décision, copier le [modèle d’ADR](template.md) dans `ADR-NNNN-sujet.md` avec le prochain numéro disponible, puis ajouter l’ADR à l’index. Après l’arbitrage, reporter le statut dans les deux fichiers. Si une décision acceptée doit être remplacée, rédiger un nouvel ADR, relier les deux et marquer l’ancien **Remplacé**.
+
+## Intégration M10
+
+| ADR | Proposition | Statut | Date de proposition |
+| --- | --- | --- | --- |
+| [0013 – Routeur opérateur](ADR-0013-routeur-operateur.md) | Utiliser la VM Debian RTR-01 entre les deux ponts isolés. | Proposé | 2026-12-17 |
