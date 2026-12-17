@@ -6,6 +6,8 @@
 Joint le client Windows de la maquette M10 à l’AD et vérifie la jonction.
 .PARAMETER NomWindows
 Nom actuel renvoyé par hostname. La jonction attribue le nom PC-01.
+.PARAMETER NomControleur
+Nom Windows du contrôleur de la maquette. Par défaut : DC-01.
 #>
 [CmdletBinding()]
 param(
@@ -13,12 +15,15 @@ param(
     [string] $Etape = 'Jonction',
 
     [ValidateNotNullOrEmpty()]
-    [string] $NomWindows = 'PC-01'
+    [string] $NomWindows = 'PC-01',
+
+    [ValidatePattern('^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,13}[a-zA-Z0-9])?$')]
+    [string] $NomControleur = 'DC-01'
 )
 
 $ErrorActionPreference = 'Stop'
 $domainName = 'ad.valdore-services.fr'
-$dcHost = "dc-01.$domainName"
+$dcHost = "$NomControleur.$domainName".ToLowerInvariant()
 $dcIp = '10.20.20.10'
 $gateway = '10.20.10.1'
 $clientName = 'PC-01'

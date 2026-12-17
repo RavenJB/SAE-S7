@@ -24,6 +24,7 @@ Les scripts et la recette utilisent déjà `DC-01`, `PC-01`, `WEB-01` et `SUP-01
 | Liaison | Configuration cible |
 | --- | --- |
 | Catalyst ↔ Proxmox | Trunk 802.1Q sur le pont LAN compatible VLAN. Transporter les VLAN 10, 20, 30, 40, 50 et 60. Le Catalyst commute le trafic et utilise le VLAN 60 pour sa gestion. |
+| Catalyst ↔ `serveur-34` | Utiliser un port d’accès dans le VLAN 20 pour la carte dédiée à Active Directory. L’adresse prévue reste `10.20.20.10/24`. |
 | Pont LAN Proxmox ↔ `FW-01` | Une carte virtuelle LAN en trunk, avec les interfaces VLAN dans le pare-feu. Le routage et le filtrage inter-VLAN passent par `FW-01`. |
 | Pont LAN Proxmox ↔ autres VM | Attribuer à chaque carte le tag du VLAN de sa machine dans Proxmox. Une VM qui n’utilise qu’un VLAN reçoit son trafic sans tag. |
 | `FW-01` ↔ routeur Cisco | Carte virtuelle WAN sur un segment de transit isolé. Pare-feu en `203.0.113.2/29` avec `203.0.113.1` comme passerelle. Routeur en `203.0.113.1/29`. |

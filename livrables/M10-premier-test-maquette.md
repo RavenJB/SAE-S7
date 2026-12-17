@@ -4,7 +4,7 @@ Le [premier test M10](../docs/maquette-et-tests.md#premier-scénario-à-reprodui
 
 ## Adressage et rôles
 
-`DC-01` (Windows Server) héberge AD DS et le DNS du domaine proposé `ad.valdore-services.fr` (NetBIOS `VALDORE`). Configure `10.20.20.10` comme DNS sur le serveur et distribue cette même adresse à `PC-01` (Windows 11 Pro) par DHCP.
+`DC-01` désigne le rôle AD DS et DNS du domaine `ad.valdore-services.fr` (NetBIOS `VALDORE`). Il est assuré par `serveur-34`, dont le nom Windows est `Serv2K-25-HP`. Configure `10.20.20.10` comme DNS sur le serveur et distribue cette même adresse à `PC-01` (Windows 11 Pro) par DHCP.
 
 ### Correspondance entre Packet Tracer et Proxmox
 
@@ -16,10 +16,10 @@ Le [premier test M10](../docs/maquette-et-tests.md#premier-scénario-à-reprodui
 | `FW-01` · SRV | `FW-SITE-IOS` | 20 · Serveurs | `10.20.20.1/24` | Aucune | `vmbr20` |
 | `FW-01` · DMZ (hors premier essai) | `FW-SITE-IOS` | 30 · DMZ | `10.20.30.1/27` dans le plan cible | Aucune | Pont LAN avec VLAN 30 à l’intégration |
 | `ADM-01` | `PC-ADMIN` | 40 · Administration | `10.20.40.10/27` | Aucune pour l’accès local au pare-feu | `vmbr40` |
-| `DC-01` | `DC-01-DNS` | 20 · Serveurs | `10.20.20.10/24` | `10.20.20.1` | `vmbr20` |
+| `serveur-34` (`DC-01`) | `DC-01-DNS` | 20 · Serveurs | `10.20.20.10/24` | `10.20.20.1` | Liaison dédiée au réseau isolé de `vmbr20` |
 | `PC-01` | `PC-WINDOWS` | 10 · Utilisateurs | DHCP de `10.20.10.50` à `10.20.10.199`, en `/24` | `10.20.10.1` via DHCP | `vmbr10` |
 
-Crée un pont Linux par segment, sans port physique, IP ni passerelle sur le pont lui-même. Raccorde chaque carte au pont de sa zone et laisse le champ de tag VLAN vide. Le WAN reste isolé pour cet essai. Lors du raccordement au routeur de l’Internet simulé, sa passerelle prévue est `203.0.113.1`. Le choix des ports et des tags 802.1Q se fera lors du raccordement au Catalyst. Tout accès au réseau de l’établissement ou à Internet requiert l’accord de l’équipe enseignante.
+Crée un pont Linux par segment, sans adresse IP ni passerelle sur le pont lui-même. Pour la recette AD, `vmbr20` reçoit le seul port physique dédié à la liaison isolée vers `serveur-34`. Raccorde chaque carte de VM au pont de sa zone et laisse le champ de tag VLAN vide. Le WAN reste isolé pour cet essai. Lors du raccordement au routeur de l’Internet simulé, sa passerelle prévue est `203.0.113.1`. Le choix des ports et des tags 802.1Q se fera lors du raccordement au Catalyst. Tout accès au réseau de l’établissement ou à Internet requiert l’accord de l’équipe enseignante.
 
 Utilise `ADM-01` pour ouvrir l’interface du pare-feu. Si cette VM est indisponible, déplace temporairement `PC-01` sur `vmbr40` et configure `10.20.40.10/27`. Remets ensuite sa carte sur `vmbr10` et réactive le DHCP.
 
@@ -39,7 +39,7 @@ Ces contrôles restent à exécuter sur Proxmox.
 | --- | --- |
 | Ouvrir `https://10.20.40.1` depuis le VLAN 40. | L’interface s’ouvre. Conserver une capture après connexion. |
 | Démarrer `PC-01` en DHCP sur `vmbr10`. | Conserver la sortie de `ipconfig /all` avec un bail dans la plage prévue, la passerelle `10.20.10.1` et le DNS `10.20.20.10`. |
-| Exécuter `Resolve-DnsName dc-01.ad.valdore-services.fr`. | Le nom renvoie `10.20.20.10`. Conserver la sortie. |
+| Exécuter `Resolve-DnsName Serv2K-25-HP.ad.valdore-services.fr`. | Le nom renvoie `10.20.20.10`. Conserver la sortie. |
 | Créer le compte standard `test.m10` dans AD. Joindre le poste au domaine avec un compte autorisé, redémarrer et ouvrir une session avec `test.m10`. | `whoami` affiche `valdore\test.m10`. Conserver la sortie. |
 | Tester `Test-NetConnection 10.20.40.1 -Port 443` depuis le VLAN 10. | `TcpTestSucceeded` vaut `False`. Conserver la sortie et le blocage dans le journal du pare-feu. |
 
