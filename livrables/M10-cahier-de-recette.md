@@ -23,7 +23,7 @@ La [fiche du premier test](M10-premier-test-maquette.md) donne l’adressage du 
 **Étapes**
 
 1. Raccorder `PC-01` au VLAN utilisateurs et laisser son interface en DHCP. Relever le bail avec `ipconfig /all`.
-2. Résoudre `dc-01.ad.valdore-services.fr`, puis `www.valdore-services.fr` avec `Resolve-DnsName` depuis le même poste.
+2. Résoudre `Serv2K-25-HP.ad.valdore-services.fr`, puis `www.valdore-services.fr` avec `Resolve-DnsName` depuis le même poste.
 
 **Résultat attendu** · Le poste obtient une adresse de `10.20.10.50` à `10.20.10.199` en `/24`, la passerelle `10.20.10.1` et le DNS `10.20.20.10`. Le nom interne renvoie `10.20.20.10` et le nom public renvoie l’adresse publiée dans l’Internet simulé.
 

@@ -4,7 +4,9 @@ Utiliser la console et le configurateur Web de la VM du SAE. L’installateur Ne
 
 ## Affecter les interfaces
 
-Pour l’essai sur un seul hôte, associer les cartes par ordre et adresse MAC. Sur VMware et VirtualBox, les segments portent par défaut le préfixe `SAE-S7-`. Sur Proxmox, utiliser les ponts de la [fiche du premier essai](../M10-premier-test-maquette.md#correspondance-entre-packet-tracer-et-proxmox).
+Pour le premier essai, associer les cartes par ordre et adresse MAC. Sur VMware et VirtualBox, les segments portent par défaut le préfixe `SAE-S7-`. Sur le rig, la carte WAN utilise `vmbr90` sans tag. Les cartes ADM, UTIL et SRV du profil `Socle` utilisent `vmbr0` avec les tags 40, 10 et 20 côté Proxmox. Elles reçoivent du trafic sans étiquette dans pfSense. [Fiche du premier essai](../M10-premier-test-maquette.md#correspondance-entre-packet-tracer-et-proxmox)
+
+Le tableau décrit le montage par cartes distinctes. Sur Proxmox, le profil `Complet` utilise seulement deux cartes, WAN et trunk LAN. Suivre alors la [procédure d’intégration](#intégrer-les-autres-vlan).
 
 | Carte de la VM | Segment LAN | Interface pfSense | IPv4 statique |
 | --- | --- | --- | --- |
