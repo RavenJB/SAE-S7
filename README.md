@@ -20,5 +20,7 @@ Active Directory sera déployé et testé sur `serveur-42`. Les autres composant
 
 ## Suivi du projet
 
+[17 décembre 2026 · Tâche 07](livrables/M9-suivi-client.md#séance-du-17-décembre-2026--tâche-07) — Jules Baron, avec l’aide de Codex, a préparé trois propositions pour M3 (T1 en cours). L’adresse initialement envisagée pour le proxy est déjà réservée. Confirmer la nouvelle adresse et arbitrer les ADR 0010 à 0012 en équipe.
+
 - [Rôles et tâches](docs/roles-et-taches.md) : répartition proposée et détail de chaque tâche.
 - [Chronologie des travaux](docs/chronologie.md)

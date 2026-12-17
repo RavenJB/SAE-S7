@@ -2,6 +2,12 @@
 
 État : suivi initial. Le dépôt Git est l’espace de travail ; GitHub Issues reste la source de vérité des tickets lorsque l’accès sera disponible.
 
+## Séance du 17 décembre 2026 – Tâche 07
+
+Jules Baron, avec l’aide de Codex, a préparé les [comparaisons M3](M3-choix-solutions.md#choix-9--proxy-de-navigation), les [ADR 0010 à 0012](../docs/adr/README.md#tâche-07--accès-et-certificats) et les [références M2](M2-dossier-documentaire.md#proxy-vpn-et-certificats) du [ticket #19](https://github.com/RavenJB/SAE-S7/issues/19). T1 reste en cours. Les contrôles documentaires ne valident pas le déploiement de R5, R6, V7, Q4, Q6, Q7 ou Q10.
+
+Le plan M10 affecte `10.20.20.40` à la supervision. Confirmer `.41` pour le proxy et vérifier avec le rôle 2 le groupe VPN, le nom du contrôleur et la révocation des certificats. Consigner l’arbitrage d’équipe avant de fermer le ticket. Les essais sur la maquette relèvent des tâches 28 à 30.
+
 ## Séance de travail du 11 décembre 2026
 
 Auteurs : Pierre Badelek et Corentin Meersseman.

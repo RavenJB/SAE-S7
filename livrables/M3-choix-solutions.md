@@ -1,7 +1,7 @@
 # M3 – Comparer et sélectionner les solutions
 
 État : proposition initiale à valider avec l’équipe et l’équipe enseignante.
-Première étude du 26 novembre 2026, complétée le 15 décembre 2026 pour les choix 6 à 8 ([tâche 06](https://github.com/RavenJB/SAE-S7/issues/18)).
+Première étude du 26 novembre 2026, complétée le 15 décembre 2026 pour les choix 6 à 8 ([tâche 06](https://github.com/RavenJB/SAE-S7/issues/18)) et le 17 décembre 2026 pour les choix 9 à 11 ([tâche 07](https://github.com/RavenJB/SAE-S7/issues/19)).
 Périmètre : choix de solutions pour la maquette Valdoré Services, en tenant compte du brief SAE et de ses exigences R, S, V, Q et T.
 
 ## Contexte et hypothèses
@@ -198,6 +198,66 @@ Pour la revue, présenter les dossiers fictifs A et B et le parcours attendu dep
 - [ ] Consigner la réponse datée des enseignants et les éventuelles réserves dans le [registre M9](M9-suivi-client.md).
 - [ ] Faire arbitrer les ADR 0006 à 0008 par l’équipe et reporter la décision dans l’[index](../docs/adr/README.md) et le [ticket #18](https://github.com/RavenJB/SAE-S7/issues/18).
 
+## Choix 9 – Proxy de navigation
+
+Pour la [tâche 07](https://github.com/RavenJB/SAE-S7/issues/19), le contrôle des sorties et la maintenance comptent chacun pour un quart de la note. Une solution dépréciée échoue à Q6 quel que soit son score. Les ressources et la charge d’exploitation des choix 9 à 11 restent des estimations.
+
+| Critère | Poids | Squid sur Debian 13 | Squid sur pfSense CE |
+| --- | ---: | ---: | ---: |
+| Filtrage et consultation des traces (V7, R6) | 25 | 5 | 4 |
+| Correctifs et maintien en sécurité | 25 | 4 | 1 |
+| Isolation du pare-feu et du VPN | 15 | 5 | 2 |
+| Intégration aux VLAN et aux postes | 10 | 4 | 4 |
+| Ressources du rig | 10 | 3 | 5 |
+| Exploitation par une personne | 5 | 3 | 3 |
+| Licence et coût | 5 | 5 | 5 |
+| Documentation | 5 | 4 | 3 |
+| Total pondéré / 5 | 100 | 4,30 | 3,00 |
+
+**[Squid sur une VM Debian](../docs/adr/ADR-0010-proxy.md)** ajoute une machine, mais sépare les journaux et la charge de navigation du pare-feu. [Netgate recommande de désinstaller le paquet pfSense](https://docs.netgate.com/pfsense/en/latest/packages/list.html). Vérifier aussi les [correctifs Debian](https://security-tracker.debian.org/tracker/source-package/squid). Pour la recette, afficher une visite autorisée, un refus par le proxy et un refus de sortie directe par le pare-feu. En HTTPS, seul le tunnel vers la destination est observable sans déchiffrement.
+
+## Choix 10 – Authentification OpenVPN
+
+Le choix porte sur la manière de reconnaître le salarié. OpenVPN sur le pare-feu est imposé. Les 50 premiers points mesurent la résistance à la perte d’un justificatif et le retrait des droits par l’annuaire. Les trois modes utilisent la même plateforme et le même filtrage réseau.
+
+| Critère | Poids | Certificat et AD | Certificat seul | AD seul |
+| --- | ---: | ---: | ---: | ---: |
+| Résistance au vol d’un seul justificatif | 25 | 5 | 2 | 2 |
+| Contrôle du groupe et de la désactivation AD | 25 | 5 | 1 | 5 |
+| Intégration AD sur LDAPS | 15 | 5 | 1 | 5 |
+| Exploitation et renouvellement | 10 | 3 | 3 | 5 |
+| Maintenance et correctifs | 10 | 4 | 4 | 4 |
+| Ressources supplémentaires sur le rig | 5 | 5 | 5 | 5 |
+| Licence et coût | 5 | 5 | 5 | 5 |
+| Documentation | 5 | 5 | 5 | 5 |
+| Total pondéré / 5 | 100 | 4,70 | 2,35 | 4,15 |
+
+**[Certificat individuel et compte AD sur LDAPS](../docs/adr/ADR-0011-authentification-vpn.md)**. Seul un membre de `GG-VPN` avec la clé correspondant à son propre certificat doit entrer. Le certificat seul laisse l’accès indépendant de l’AD. Le compte seul dispense du justificatif individuel de possession. Le [mode combiné](https://docs.netgate.com/pfsense/en/latest/recipes/openvpn-ra.html) impose davantage de suivi, mais permet de révoquer une clé perdue tout en conservant le compte du salarié. Q10 reste à démontrer.
+
+## Choix 11 – Autorité de certification
+
+La protection de la clé de signature pèse 25 points. Une compromission toucherait tous les services qui font confiance à l’autorité. Les ressources comptent pour 15 points compte tenu des 15,49 Gio du rig. L’évaluation suppose une autorité AD CS d’entreprise distincte du contrôleur et une licence Windows Server déjà disponible, à confirmer.
+
+| Critère | Poids | OpenSSL hors ligne | pfSense | AD CS |
+| --- | ---: | ---: | ---: | ---: |
+| Isolation de la clé de signature | 25 | 5 | 2 | 4 |
+| Compatibilité Windows, Linux et VPN | 20 | 4 | 4 | 5 |
+| Émission, renouvellement et révocation | 15 | 3 | 5 | 5 |
+| Ressources permanentes | 15 | 5 | 5 | 2 |
+| Exploitation par une personne | 10 | 3 | 4 | 3 |
+| Maintenance et support | 5 | 4 | 4 | 4 |
+| Licence et coût | 5 | 5 | 5 | 5 |
+| Documentation | 5 | 5 | 5 | 5 |
+| Total pondéré / 5 | 100 | 4,25 | 3,90 | 4,05 |
+
+**[Autorité OpenSSL hors ligne](../docs/adr/ADR-0012-autorite-certification.md)** pour l’échantillon de la maquette. La signature manuelle limite les ressources permanentes et évite de placer la clé sur le pare-feu exposé. Si la note de ressources d’AD CS passe de 2 à 4 grâce à un serveur dédié déjà disponible, AD CS atteint 4,35/5 et passe devant OpenSSL. Réexaminer ce point avec le rôle 2. [Sources techniques des choix 9 à 11](M2-dossier-documentaire.md#proxy-vpn-et-certificats).
+
+## Validation de la tâche 07
+
+- [ ] **Réseau et virtualisation** · Confirmer `10.20.20.41` et les ressources de `PRX-01`. L’adresse `.40` revient à la supervision dans le [plan M10](M10-plan-reseau.md).
+- [ ] **Réseau et annuaire** · Vérifier le groupe `GG-VPN`, le nom DNS du contrôleur, le compte de lecture et la personne chargée de renouveler la liste de révocation. Préparer l’autorité et LDAPS en tâche 30 avant le test VPN de la tâche 29.
+- [ ] **Équipe** · Consigner la date et le lien de l’arbitrage dans chaque ADR, mettre à jour l’[index](../docs/adr/README.md) et reporter le résultat sur [#19](https://github.com/RavenJB/SAE-S7/issues/19). Les essais des tâches 28 à 30 relèvent de M10.
+
 ## Proposition d’architecture réseau liée à ces choix
 
 Le plan proposé utilise des plages RFC1918 et réserve une plage /24 aux postes, capable d’accueillir au moins 120 équipements. Les zones proposées sont : utilisateurs `10.20.10.0/24`, serveurs internes `10.20.20.0/24`, DMZ `10.20.30.0/27`, administration `10.20.40.0/27`, sauvegarde/NAS `10.20.50.0/27`, réseau de gestion des équipements `10.20.60.0/27`. Ces adresses sont des propositions et devront être vérifiées contre les contraintes de l’environnement de séance.
@@ -216,10 +276,13 @@ Ce schéma est une proposition d’étude, pas un plan de configuration : les in
 - [Extranet](../docs/adr/ADR-0006-extranet.md) — Redmine 7.0 avec un projet privé par client, sous réserve de validation enseignante.
 - [Échange de documents](../docs/adr/ADR-0007-echange-clients.md) — Nextcloud sur HTTPS, avec SFTP en repli.
 - [Serveurs Linux](../docs/adr/ADR-0008-linux.md) — Debian 13 minimal sur les VM de services.
+- [Proxy](../docs/adr/ADR-0010-proxy.md) — Squid sur une VM Debian avec contrôle des sorties par pfSense.
+- [OpenVPN](../docs/adr/ADR-0011-authentification-vpn.md) — Certificat personnel et compte AD membre de `GG-VPN`, vérifié via LDAPS.
+- [Autorité interne](../docs/adr/ADR-0012-autorite-certification.md) — OpenSSL hors ligne pour la maquette.
 
 ## Présentation au client
 
-Pour la revue de dix minutes, consacrer une minute au contexte et aux critères, quatre minutes aux choix 1 à 5, trois minutes au parcours client et aux choix 6 à 8, puis deux minutes aux questions. Demander en priorité la validation de l’extranet. Le [point de reprise M10](M10-etat-maquette.md) confirme l’installation de Proxmox sur le rig 1476. Avec 15,49 Gio de RAM sur le nœud, le [scénario de recette externe](../docs/adr/ADR-0008-linux.md#conséquences) prévoit cinq VM pour 9 Gio. Le stockage et la charge réelle de WEB-01 restent à contrôler.
+Pour la revue de dix minutes, consacrer une minute au contexte et aux critères, quatre minutes aux choix 1 à 5, deux minutes au parcours client (choix 6 à 8), une minute aux accès et aux certificats (choix 9 à 11), puis deux minutes aux questions. Demander en priorité la validation de l’extranet. Le [point de reprise M10](M10-etat-maquette.md) confirme l’installation de Proxmox sur le rig 1476. Avec 15,49 Gio de RAM sur le nœud, le [scénario de recette externe](../docs/adr/ADR-0008-linux.md#conséquences) prévoit cinq VM pour 9 Gio. Le stockage et la charge réelle de WEB-01 restent à contrôler.
 
 ## Sources de cette première analyse
 
