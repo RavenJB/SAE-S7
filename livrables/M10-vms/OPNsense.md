@@ -14,7 +14,7 @@ Les chemins de menu sont ceux de la version 26.7. Les règles de pare-feu utilis
 
 ## Créer la VM
 
-Reprendre les ressources de l’[inventaire](machines.conf) : 2 vCPU, 2 048 Mio de RAM et 16 Gio de disque. OPNsense indique 4 Go de RAM pour le profil raisonnable. Relever la mémoire utilisée une fois OpenVPN en service.
+Reprendre les ressources de l’[inventaire](machines.conf) : 2 vCPU, 4 096 Mio de RAM et 16 Gio de disque. Avec 2 048 Mio, l’installateur d’OPNsense 26.7 avertit que la copie du système sur le disque demande au moins 3 000 Mo de RAM. Relever la mémoire utilisée une fois OpenVPN en service.
 
 | Carte Proxmox | Pont | Tag | Rôle dans OPNsense |
 | --- | --- | --- | --- |

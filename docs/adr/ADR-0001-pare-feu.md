@@ -27,7 +27,7 @@ L’écart de 0,05 point de la matrice M3 ne compense pas cette contrainte d’i
 - Un seul pare-feu porte le routage inter-VLAN et le VPN dans la maquette. Son indisponibilité coupe ces accès.
 - La fiche pfSense CE du premier essai est remplacée par la [fiche OPNsense](../../livrables/M10-vms/OPNsense.md). Les règles du premier essai sont transposées dans les menus OPNsense.
 - La configuration versionnée suit le format `config.xml` d’OPNsense, expurgée de ses secrets avant l’ajout au dépôt.
-- L’[inventaire des VM](../../livrables/M10-vms/machines.conf) prévoit 2 Go de RAM pour `FW-01`, alors qu’OPNsense indique 4 Go pour le profil raisonnable. Mesurer la mémoire utilisée une fois les règles, le NAT et OpenVPN en service, puis ajuster l’allocation si besoin.
+- `FW-01` reçoit 4 Go de RAM dans l’[inventaire des VM](../../livrables/M10-vms/machines.conf). Avec 2 Go, l’installateur d’OPNsense 26.7 avertit que la copie du système sur le disque demande au moins 3 000 Mo. Le rig dispose de 16 Go. Mesurer la mémoire utilisée une fois les règles, le NAT et OpenVPN en service.
 
 ## Validation
 
