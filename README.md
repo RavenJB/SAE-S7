@@ -20,6 +20,7 @@ Le [plan de maquette et de test](docs/maquette-et-tests.md) décrit l’environn
 - [M10 – Plan réseau d’intégration](livrables/M10-plan-reseau.md)
 - [M10 – Plan de déploiement de la maquette](livrables/M10-plan-deploiement.md)
 - [M10 – Cahier de recette de la maquette](livrables/M10-cahier-de-recette.md)
+- [M10 – Procédure de l’hyperviseur Proxmox](livrables/procedures/proxmox.md)
 
 ## Suivi du projet
 
