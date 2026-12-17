@@ -60,7 +60,15 @@ Le contrôleur a répondu en NTP. Le fichier `/etc/systemd/timesyncd.conf.d/20-v
 
 Après connexion, `hostname -f` a renvoyé `fic-01.ad.valdore-services.fr`. L'adresse `10.20.20.21/24`, le DNS interne et les montages `/`, `/var` et `/srv` ont persisté. Aucun service en échec. `rsyslog` est actif. Les versions de Samba et Winbind sont confirmées. `smbd`, `nmbd` et `winbind` sont toujours masqués. `testparm` signale l’absence de `/run/samba` avant le démarrage des services.
 
-**Reprise sur le rig** · La synchronisation est à corriger avant la [jonction au domaine](#3-joindre-le-domaine-et-publier-les-dossiers). Après redémarrage, `net ads info` a de nouveau mesuré −3 512 s et `timedatectl` indiquait `NTPSynchronized=no`. Le serveur NTP répond, mais la [dispersion NTP](https://www.rfc-editor.org/rfc/rfc5905.html#section-7.3) annoncée, environ 10 s, dépasse à elle seule la [limite de distance](https://manpages.debian.org/trixie/systemd-timesyncd/timesyncd.conf.5.en.html) de 5 s relevée sur la VM. Contrôler le journal de `systemd-timesyncd` et vérifier la source de temps de la maquette. Exiger une synchronisation effective et contrôler l’écart après redémarrage. Ne pas relancer l’installation.
+### Synchronisation avec le contrôleur
+
+Après redémarrage, `net ads info` a de nouveau mesuré −3 512 s et `timedatectl` indiquait `NTPSynchronized=no`. Le journal de `systemd-timesyncd` indiquait à deux reprises `Server has too large root distance`. La [dispersion NTP](https://www.rfc-editor.org/rfc/rfc5905.html#section-7.3) annoncée par le contrôleur, environ 10 s, dépassait à elle seule la [limite de distance](https://manpages.debian.org/trixie/systemd-timesyncd/timesyncd.conf.5.en.html) de 5 s sur la VM.
+
+Sur FIC-01 uniquement, le [fichier de configuration](../configs/fic-01/20-valdore.conf) fixe désormais `RootDistanceMaxSec=12s`. La copie d’origine est conservée à côté du fichier, avec le suffixe `.avant-ntp`. Cette limite admet la source locale du rig (`LOCL`, distance mesurée de 10,06 s). Elle ne change pas la tolérance de Kerberos. L’exactitude du contrôleur par rapport à UTC reste à vérifier.
+
+Après redémarrage de `systemd-timesyncd`, le journal confirme la synchronisation initiale avec `10.20.20.10:123`. Au troisième paquet, `timedatectl timesync-status` indiquait un écart inférieur à 1 ms et `NTPSynchronized=yes` était confirmé par `timedatectl show`. Samba a mesuré 0 s d’écart à deux reprises. Le service est activé au démarrage. Refaire le contrôle au prochain redémarrage de la VM.
+
+**Reprise sur le rig** · Passer à la [jonction au domaine](#3-joindre-le-domaine-et-publier-les-dossiers). `net ads testjoin` n’a trouvé aucune identité machine et aucun ticket Kerberos valide n’était disponible pour la jonction. Les partages restent fermés.
 
 ## 1. Contrôler le rig et installer Debian
 
@@ -85,6 +93,20 @@ bash /mnt/fic/kit/preparer.sh
 ```
 
 Le script réserve la première installation à une VM vierge. Il sauvegarde `/etc` et la liste des paquets dans `/root/avant-fic-01`, masque les services Samba, installe les paquets depuis le média et vérifie la configuration. Les archives restent sur la VM avec accès administrateur uniquement. Les conserver dans le stockage de sauvegarde protégé avant toute nouvelle intervention.
+
+### Contrôler l’heure avant la jonction
+
+Sur une nouvelle installation de FIC-01, comparer la configuration NTP à [20-valdore.conf](../configs/fic-01/20-valdore.conf). L’ISO v2 précède ce correctif. Si le contrôleur du rig présente toujours la même dispersion et que le journal confirme le rejet, sauvegarder la configuration et placer le fichier dans `/etc/systemd/timesyncd.conf.d/20-valdore.conf` avant de redémarrer `systemd-timesyncd`. Ne pas étendre ce réglage aux autres machines.
+
+```bash
+systemctl is-enabled systemd-timesyncd
+journalctl -b -u systemd-timesyncd --no-pager -n 10
+timedatectl timesync-status
+timedatectl show -p NTPSynchronized
+net ads info
+```
+
+Vérifier que le serveur est `10.20.20.10`, que le compteur de paquets progresse, que `NTPSynchronized=yes` et que l’écart avec le contrôleur reste proche de zéro. En cas de nouveau rejet, vérifier la référence de temps du contrôleur avant de poursuivre.
 
 ## 3. Joindre le domaine et publier les dossiers
 
