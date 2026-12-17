@@ -2,7 +2,19 @@
 
 [Ticket #45](https://github.com/RavenJB/SAE-S7/issues/45) · [Plan réseau](../M10-plan-reseau.md) · [Matrice des groupes AD](ad.md) · [Droits attendus](../configs/fic-01/droits-attendus.csv)
 
-**Au 17 décembre 2026**, la configuration et les droits ont été testés sur un domaine Samba isolé. Le déploiement sur le rig, la jonction au contrôleur Windows et les recettes des deux postes restent à réaliser. Voir les [résultats du laboratoire](../preuves-m10/22-partages-laboratoire.md).
+**Au 17 décembre 2026**, la configuration et les droits ont été testés sur un domaine Samba isolé. Le kit hors ligne a été importé sur le rig. L’installation de la VM, la jonction au contrôleur Windows et les recettes des deux postes restent à réaliser. Voir les [résultats du laboratoire](../preuves-m10/22-partages-laboratoire.md).
+
+## État du rig 1476 le 17 décembre
+
+L’interface Proxmox VE 9.3.1 du nœud `pve` affichait six VM (100 à 105). Aucune ne portait le nom `fic-01`. Le pont `vmbr0` était actif sur `nic0` avec prise en charge des VLAN. Cette observation ne confirme pas le raccordement au contrôleur AD.
+
+L’import de `local:iso/fic-01-samba-45.iso` (109,78 Mio) a abouti. Proxmox a vérifié le SHA-256 et affiché `TASK OK`.
+
+```text
+6122327957b285664eaba088c35906cc7a90a95735fb4714d9b0591100416ff2
+```
+
+Le transfert de `debian-13.8.0-amd64-netinst.iso` est resté à 0 % avant une erreur de réception. L’interface de gestion ne répondait plus depuis le poste Ethernet. Vérifier la liste des ISO, les VMID et le stockage dès la reprise de la liaison. Aucune VM n’a été créée ou modifiée pendant cet essai.
 
 ## 1. Contrôler le rig et installer Debian
 
