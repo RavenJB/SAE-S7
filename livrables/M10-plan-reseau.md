@@ -2,6 +2,14 @@
 
 Cible pour la maquette Proxmox et Cisco, à relire en équipe dans le cadre du [ticket #20](https://github.com/RavenJB/SAE-S7/issues/20). Les VLAN, les passerelles et les adresses déjà configurées suivent la [maquette Packet Tracer](Valdore-Services.pkt). Les rôles ajoutés complètent cette topologie pour couvrir les exigences R1 à R4 du [cahier des charges](../docs/SAE_Cyber_Valdore_Services.md#43-exigences).
 
+## Schéma réseau
+
+Le schéma représente la topologie cible. Les blocs verts regroupent les équipements par VLAN. Le rôle `DC-01` (AD et DNS) est assuré par le [serveur physique `serveur-34`](../docs/adr/ADR-0002-virtualisation.md). Le plan prévoit de raccorder ce serveur au VLAN 20 (`10.20.20.10`) et de gérer Proxmox sur le rig `1476` via le VLAN 60 (`10.20.60.3`).
+
+Le dessin illustre `FW-01` avec pfSense CE. L’[ADR-0001](../docs/adr/ADR-0001-pare-feu.md) précise le statut du choix du pare-feu.
+
+![Du réseau Internet simulé au routeur et à FW-01, puis aux six VLAN reliés au Catalyst 3750 par le pont vmbr0 de Proxmox](M10-architecture-reseau.png)
+
 ## VLAN et adresses
 
 `FW-01` porte la passerelle de chaque VLAN. Le domaine reste `ad.valdore-services.fr` et le DNS interne reste sur `DC-01`. Le DHCP du VLAN 10 distribue 150 adresses, ce qui couvre les 120 équipements demandés.
