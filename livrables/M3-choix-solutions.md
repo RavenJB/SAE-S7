@@ -1,7 +1,7 @@
 # M3 – Comparer et sélectionner les solutions
 
 État : proposition initiale à valider avec l’équipe et l’équipe enseignante.
-Première étude du 26 novembre 2026, complétée le 15 décembre 2026 pour les choix 6 à 8 ([tâche 06](https://github.com/RavenJB/SAE-S7/issues/18)).
+Première étude du 26 novembre 2026, complétée le 15 décembre 2026 pour les choix 6 à 8 ([tâche 06](https://github.com/RavenJB/SAE-S7/issues/18)) et le 17 décembre 2026 pour les choix 9 à 11 ([tâche 07](https://github.com/RavenJB/SAE-S7/issues/19)).
 Périmètre : choix de solutions pour la maquette Valdoré Services, en tenant compte du brief SAE et de ses exigences R, S, V, Q et T.
 
 ## Contexte et hypothèses
@@ -34,6 +34,8 @@ Critères et poids : couverture du besoin pare-feu/OpenVPN/NAT/filtrage 30 ; co�
 | Total pondéré / 5 | 100 | 4,60 | 4,65 |
 
 Décision proposée : évaluer pfSense CE en premier, sous réserve de confirmer l’image disponible. Les deux options couvrent OpenVPN, NAT, filtrage stateful, VLAN et journaux. pfSense CE a 0,05 point d’avance grâce aux notes de documentation et de ressources. Le gain de ressources reste à mesurer à périmètre égal sur la VM de pare-feu. OPNsense reste l’alternative à évaluer si pfSense CE échoue à l’essai.
+
+Arbitrage du 17 décembre 2026 : OPNsense 26.7 est retenu. L’installateur Netgate télécharge pfSense CE en ligne, alors que la maquette du rig est isolée. L’image complète d’OPNsense s’installe sans réseau. [ADR-0001](../docs/adr/ADR-0001-pare-feu.md)
 
 Solutions écartées : aucune des deux solutions autorisées par le brief n’est écartée à ce stade. Les offres payantes et les VPN tiers sont hors périmètre.
 
@@ -108,26 +110,26 @@ Solutions écartées : Prometheus avec Grafana est puissant et peu dépendant, m
 
 ## Choix 5 – Messagerie : Modoboa, Mailu, mailcow
 
-Exigences principalement concernées : V3, Q4, Q5, Q6, Q7, V8. Le courrier doit être accessible par client et webmail, et les échanges de maquette doivent simuler l’extérieur sans ouvrir le réseau isolé vers Internet.
+Exigences principales · V3, Q4, Q5, Q6, Q7, V8 et V10 (souhaitable). L’essai utilise le client mail, le webmail et un correspondant sur l’Internet simulé.
 
-Critères et poids : SMTP/IMAP/webmail/TLS 20 ; compatibilité avec l’annuaire 15 ; ressources 25 ; simplicité d’exploitation 15 ; maintenance/version documentée 10 ; coût/licence 5 ; documentation et sauvegarde 10. La mémoire reçoit le poids principal parce que les ressources de la maquette sont limitées.
+La pondération existante est conservée. La note de ressources tient compte de la RAM de `MAIL-01` et compare les profils avec antivirus quand les prérequis sont documentés. Les notes représentent une évaluation documentaire du 17 décembre 2026.
 
-| Critère | Poids | Modoboa | Mailu 2.0 (notation initiale) | mailcow |
-|---|---:|---:|---:|---:|
+| Critère | Poids | Modoboa | Mailu 2024.06 | mailcow |
+| --- | ---: | ---: | ---: | ---: |
 | SMTP, IMAP, webmail, TLS | 20 | 5 | 5 | 5 |
 | AD/LDAP | 15 | 4 | 3 | 5 |
-| Ressources | 25 | 4 | 5 | 2 |
+| Ressources | 25 | 3 | 4 | 2 |
 | Exploitation | 15 | 4 | 4 | 4 |
-| Maintenance/version | 10 | 4 | 2 | 5 |
+| Maintenance/version | 10 | 4 | 4 | 5 |
 | Coût/licence | 5 | 5 | 5 | 5 |
 | Documentation/sauvegarde | 10 | 4 | 4 | 5 |
-| Total pondéré / 5 | 100 | 4,25 | 4,15 | 4,10 |
+| Total pondéré / 5 | 100 | 4,00 | 4,10 | 4,10 |
 
-Décision proposée : évaluer Modoboa en premier pour l’administration intégrée et l’authentification LDAP documentée. Tester l’intégration à Active Directory et documenter la procédure de gestion des comptes. La documentation courante indique 4 CPU, 4 Go de RAM et 10 Go de disque, contre 2 CPU et 2 Go de RAM dans la documentation consultée pour la notation initiale (voir R23). La synchronisation LDAP est optionnelle et documentée avec OpenLDAP. La note de ressources de Modoboa doit être revue avec la version évaluée.
+- **Modoboa** passe de 4 à 3 en ressources. Les prérequis actuels sont de 4 CPU, 4 Go de RAM et 10 Go de disque, contre 2 CPU et 2 Go dans l’ancienne documentation R23. C’est une charge proche de l’allocation de `MAIL-01`. La synchronisation optionnelle est documentée avec OpenLDAP et reste à tester avec l’AD. [Prérequis](https://modoboa.readthedocs.io/en/latest/installation/requirements.html) · [Intégration LDAP](https://modoboa.readthedocs.io/en/latest/configuration.html#ldap)
+- **Mailu** passe de 2 à 4 en maintenance. La branche 2024.06 est la stable recommandée et la version 2024.06.79 corrige des vulnérabilités du webmail. Aucune échéance de support n’a été relevée. Le profil avec ClamAV demande 3 Go de RAM et 1 Go de swap, d’où une note de 4 en ressources. Le minimum de 1 Go de RAM avec 1 Go de swap concerne le profil sans antivirus. Une intégration AD de bout en bout reste à démontrer. [Prérequis Mailu](https://mailu.io/2024.06/compose/requirements.html) · [Version stable](https://mailu.io/2024.06/setup.html#pick-a-mailu-version) · [Correctif 2024.06.79](https://github.com/Mailu/Mailu/releases/tag/2024.06.79)
+- **mailcow** conserve son avantage d’intégration AD. Sa configuration par défaut demande 6 Gio de RAM, 1 Gio de swap et 20 Gio de disque hors messages. Les 4 Gio prévus pour `MAIL-01` imposeraient un nouveau dimensionnement. [Prérequis mailcow](https://docs.mailcow.email/getstarted/prerequisite-system/)
 
-Alternatives : la branche stable documentée de Mailu est 2024.06 (R24). Vérifier les ressources et l’intégration AD sur cette branche et réévaluer la note de maintenance qui portait sur 2.0. À notes égales par ailleurs, un point de plus sur ce critère mettrait Mailu à égalité avec Modoboa. mailcow prend en charge LDAP/AD et propose des fonctions de sécurité et de sauvegarde. Sa configuration par défaut demande au moins 6 Gio de RAM, 1 Gio de swap et 20 Gio de disque hors messages.
-
-Limite : aucun de ces logiciels ne garantit la remise de courrier vers les grands fournisseurs depuis le réseau simulé. La recette doit prouver la livraison entre comptes internes et vers un correspondant externe simulé. Elle ne doit pas supposer une connectivité SMTP réelle à Internet.
+**Proposition pour l’arbitrage.** Tester Mailu avec ClamAV en priorité pour V3 dans le budget de `MAIL-01`. Mailu et mailcow sont à égalité et la mémoire les départage sur le rig. Si l’équipe privilégie V10, tester Modoboa avec LDAPS et mesurer sa charge. Tester dans les deux cas SMTP interne et vers le correspondant simulé, IMAP, le webmail, le chiffrement et la restauration d’une boîte avant de conclure. [ADR-0005](../docs/adr/ADR-0005-messagerie.md)
 
 ## Choix 6 – Extranet clients
 
@@ -198,6 +200,66 @@ Pour la revue, présenter les dossiers fictifs A et B et le parcours attendu dep
 - [ ] Consigner la réponse datée des enseignants et les éventuelles réserves dans le [registre M9](M9-suivi-client.md).
 - [ ] Faire arbitrer les ADR 0006 à 0008 par l’équipe et reporter la décision dans l’[index](../docs/adr/README.md) et le [ticket #18](https://github.com/RavenJB/SAE-S7/issues/18).
 
+## Choix 9 – Proxy de navigation
+
+Pour la [tâche 07](https://github.com/RavenJB/SAE-S7/issues/19), le contrôle des sorties et la maintenance comptent chacun pour un quart de la note. Une solution dépréciée échoue à Q6 quel que soit son score. Les ressources et la charge d’exploitation des choix 9 à 11 restent des estimations.
+
+| Critère | Poids | Squid sur Debian 13 | Squid sur pfSense CE |
+| --- | ---: | ---: | ---: |
+| Filtrage et consultation des traces (V7, R6) | 25 | 5 | 4 |
+| Correctifs et maintien en sécurité | 25 | 4 | 1 |
+| Isolation du pare-feu et du VPN | 15 | 5 | 2 |
+| Intégration aux VLAN et aux postes | 10 | 4 | 4 |
+| Ressources du rig | 10 | 3 | 5 |
+| Exploitation par une personne | 5 | 3 | 3 |
+| Licence et coût | 5 | 5 | 5 |
+| Documentation | 5 | 4 | 3 |
+| Total pondéré / 5 | 100 | 4,30 | 3,00 |
+
+**[Squid sur une VM Debian](../docs/adr/ADR-0010-proxy.md)** ajoute une machine, mais sépare les journaux et la charge de navigation du pare-feu. [Netgate recommande de désinstaller le paquet pfSense](https://docs.netgate.com/pfsense/en/latest/packages/list.html). Vérifier aussi les [correctifs Debian](https://security-tracker.debian.org/tracker/source-package/squid). Pour la recette, afficher une visite autorisée, un refus par le proxy et un refus de sortie directe par le pare-feu. En HTTPS, seul le tunnel vers la destination est observable sans déchiffrement.
+
+## Choix 10 – Authentification OpenVPN
+
+Le choix porte sur la manière de reconnaître le salarié. OpenVPN sur le pare-feu est imposé. Les 50 premiers points mesurent la résistance à la perte d’un justificatif et le retrait des droits par l’annuaire. Les trois modes utilisent la même plateforme et le même filtrage réseau.
+
+| Critère | Poids | Certificat et AD | Certificat seul | AD seul |
+| --- | ---: | ---: | ---: | ---: |
+| Résistance au vol d’un seul justificatif | 25 | 5 | 2 | 2 |
+| Contrôle du groupe et de la désactivation AD | 25 | 5 | 1 | 5 |
+| Intégration AD sur LDAPS | 15 | 5 | 1 | 5 |
+| Exploitation et renouvellement | 10 | 3 | 3 | 5 |
+| Maintenance et correctifs | 10 | 4 | 4 | 4 |
+| Ressources supplémentaires sur le rig | 5 | 5 | 5 | 5 |
+| Licence et coût | 5 | 5 | 5 | 5 |
+| Documentation | 5 | 5 | 5 | 5 |
+| Total pondéré / 5 | 100 | 4,70 | 2,35 | 4,15 |
+
+**[Certificat individuel et compte AD sur LDAPS](../docs/adr/ADR-0011-authentification-vpn.md)**. Seul un membre de `GG-VPN` avec la clé correspondant à son propre certificat doit entrer. Le certificat seul laisse l’accès indépendant de l’AD. Le compte seul dispense du justificatif individuel de possession. Le [mode combiné](https://docs.netgate.com/pfsense/en/latest/recipes/openvpn-ra.html) impose davantage de suivi, mais permet de révoquer une clé perdue tout en conservant le compte du salarié. Q10 reste à démontrer.
+
+## Choix 11 – Autorité de certification
+
+La protection de la clé de signature pèse 25 points. Une compromission toucherait tous les services qui font confiance à l’autorité. Les ressources comptent pour 15 points compte tenu des 15,49 Gio du rig. L’évaluation suppose une autorité AD CS d’entreprise distincte du contrôleur et une licence Windows Server déjà disponible, à confirmer.
+
+| Critère | Poids | OpenSSL hors ligne | pfSense | AD CS |
+| --- | ---: | ---: | ---: | ---: |
+| Isolation de la clé de signature | 25 | 5 | 2 | 4 |
+| Compatibilité Windows, Linux et VPN | 20 | 4 | 4 | 5 |
+| Émission, renouvellement et révocation | 15 | 3 | 5 | 5 |
+| Ressources permanentes | 15 | 5 | 5 | 2 |
+| Exploitation par une personne | 10 | 3 | 4 | 3 |
+| Maintenance et support | 5 | 4 | 4 | 4 |
+| Licence et coût | 5 | 5 | 5 | 5 |
+| Documentation | 5 | 5 | 5 | 5 |
+| Total pondéré / 5 | 100 | 4,25 | 3,90 | 4,05 |
+
+**[Autorité OpenSSL hors ligne](../docs/adr/ADR-0012-autorite-certification.md)** pour l’échantillon de la maquette. La signature manuelle limite les ressources permanentes et évite de placer la clé sur le pare-feu exposé. Si la note de ressources d’AD CS passe de 2 à 4 grâce à un serveur dédié déjà disponible, AD CS atteint 4,35/5 et passe devant OpenSSL. Réexaminer ce point avec le rôle 2. [Sources techniques des choix 9 à 11](M2-dossier-documentaire.md#proxy-vpn-et-certificats).
+
+## Validation de la tâche 07
+
+- [ ] **Réseau et virtualisation** · Confirmer `10.20.20.41` et les ressources de `PRX-01`. L’adresse `.40` revient à la supervision dans le [plan M10](M10-plan-reseau.md).
+- [ ] **Réseau et annuaire** · Vérifier le groupe `GG-VPN`, le nom DNS du contrôleur, le compte de lecture et la personne chargée de renouveler la liste de révocation. Préparer l’autorité et LDAPS en tâche 30 avant le test VPN de la tâche 29.
+- [ ] **Équipe** · Consigner la date et le lien de l’arbitrage dans chaque ADR, mettre à jour l’[index](../docs/adr/README.md) et reporter le résultat sur [#19](https://github.com/RavenJB/SAE-S7/issues/19). Les essais des tâches 28 à 30 relèvent de M10.
+
 ## Proposition d’architecture réseau liée à ces choix
 
 Le plan proposé utilise des plages RFC1918 et réserve une plage /24 aux postes, capable d’accueillir au moins 120 équipements. Les zones proposées sont : utilisateurs `10.20.10.0/24`, serveurs internes `10.20.20.0/24`, DMZ `10.20.30.0/27`, administration `10.20.40.0/27`, sauvegarde/NAS `10.20.50.0/27`, réseau de gestion des équipements `10.20.60.0/27`. Ces adresses sont des propositions et devront être vérifiées contre les contraintes de l’environnement de séance.
@@ -208,18 +270,23 @@ Ce schéma est une proposition d’étude, pas un plan de configuration : les in
 
 ## Résumé des choix proposés
 
-- [Pare-feu](../docs/adr/ADR-0001-pare-feu.md) — Évaluer pfSense CE en premier, puis OPNsense si besoin.
+- [Pare-feu](../docs/adr/ADR-0001-pare-feu.md) — OPNsense 26.7 pour l’installation hors ligne.
 - [Virtualisation](../docs/adr/ADR-0002-virtualisation.md) — Proxmox VE sur le rig `1476`, VirtualBox et VMware Workstation Pro pour les essais locaux.
 - [NAS et sauvegarde](../docs/adr/ADR-0003-nas-sauvegarde.md) — OpenMediaVault avec Restic et rest-server en mode append-only.
 - [Supervision](../docs/adr/ADR-0004-supervision.md) — Zabbix 8.0 LTS.
-- [Messagerie](../docs/adr/ADR-0005-messagerie.md) — Évaluer Modoboa en premier, puis arbitrer après mise à jour de la comparaison et essai LDAP.
+- [Messagerie](../docs/adr/ADR-0005-messagerie.md) — Proposer un essai Mailu avec ClamAV pour V3 et confirmer la priorité de V10 en équipe.
 - [Extranet](../docs/adr/ADR-0006-extranet.md) — Redmine 7.0 avec un projet privé par client, sous réserve de validation enseignante.
 - [Échange de documents](../docs/adr/ADR-0007-echange-clients.md) — Nextcloud sur HTTPS, avec SFTP en repli.
 - [Serveurs Linux](../docs/adr/ADR-0008-linux.md) — Debian 13 minimal sur les VM de services.
+- [Proxy](../docs/adr/ADR-0010-proxy.md) — Squid sur une VM Debian avec contrôle des sorties par OPNsense.
+- [OpenVPN](../docs/adr/ADR-0011-authentification-vpn.md) — Certificat personnel et compte AD membre de `GG-VPN`, vérifié via LDAPS.
+- [Autorité interne](../docs/adr/ADR-0012-autorite-certification.md) — OpenSSL hors ligne pour la maquette.
 
 ## Présentation au client
 
-Pour la revue de dix minutes, consacrer une minute au contexte et aux critères, quatre minutes aux choix 1 à 5, trois minutes au parcours client et aux choix 6 à 8, puis deux minutes aux questions. Demander en priorité la validation de l’extranet. Le [point de reprise M10](M10-etat-maquette.md) confirme l’installation de Proxmox sur le rig 1476. Avec 15,49 Gio de RAM sur le nœud, le [scénario de recette externe](../docs/adr/ADR-0008-linux.md#conséquences) prévoit cinq VM pour 9 Gio. Le stockage et la charge réelle de WEB-01 restent à contrôler.
+Le [support de la revue M3](M3-revue-choix.md) indique le déroulé de dix minutes, les décisions à consigner et les questions aux enseignants.
+
+Demander en priorité la validation de l’extranet. Le [point de reprise M10](M10-etat-maquette.md) confirme l’installation de Proxmox sur le rig 1476. Avec 15,49 Gio de RAM sur le nœud, le [scénario de recette externe](../docs/adr/ADR-0008-linux.md#conséquences) doit tenir compte des 4 Gio de FW-01. Le stockage et la charge réelle de WEB-01 restent à contrôler.
 
 ## Sources de cette première analyse
 
