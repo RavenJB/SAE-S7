@@ -16,7 +16,7 @@ La [fiche du premier test](M10-premier-test-maquette.md) donne l’adressage du 
 
 **Preuves à garder** · Identité de la session sur chaque poste et captures des écritures réussies et du refus.
 
-**Résultat obtenu** · À exécuter
+**Résultat obtenu** · À exécuter sur les deux postes. Le 17 décembre, les [contrôles locaux sur FIC-01](preuves-m10/22-partages-rig.md) ont validé les droits Linux des comptes existants. La création d’un nouveau salarié et les écritures depuis ses sessions Windows et Linux restent à vérifier.
 
 ## 02. DHCP et résolution des noms
 
@@ -42,7 +42,7 @@ La [fiche du premier test](M10-premier-test-maquette.md) donne l’adressage du 
 
 **Preuves à garder** · Captures avec l’identité du compte RH et l’écriture réussie, puis avec l’identité du consultant et le refus.
 
-**Résultat obtenu** · À exécuter
+**Résultat obtenu** · À exécuter depuis les postes. Le 17 décembre, les [droits locaux sur RH-Paie](preuves-m10/22-partages-rig.md#identités-et-autorisations-linux) correspondaient aux trois profils RH, direction et conseil. Conserver les captures et les traces SMB des accès au fichier témoin lors de la recette.
 
 ## 04. Messagerie interne, externe et webmail
 

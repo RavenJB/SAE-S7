@@ -15,6 +15,7 @@ Le [plan réseau et son schéma](livrables/M10-plan-reseau.md#schéma-réseau) d
 - [M10 – Fiche du premier test de la maquette](livrables/M10-premier-test-maquette.md)
 - [M10 – Plan réseau d’intégration](livrables/M10-plan-reseau.md)
 - [M10 – Plan de déploiement de la maquette](livrables/M10-plan-deploiement.md)
+- [M10 – Partages Samba sur FIC-01](livrables/procedures/partages.md) · [Droits attendus par compte et dossier](livrables/configs/fic-01/droits-attendus.csv)
 - [M10 – Cahier de recette de la maquette](livrables/M10-cahier-de-recette.md)
 - [M10 – Procédure de l’hyperviseur Proxmox](livrables/procedures/proxmox.md)
 
@@ -28,6 +29,7 @@ Le [plan réseau et son schéma](livrables/M10-plan-reseau.md#schéma-réseau) d
 ```sh
 node tools/check.mjs
 node --test tools/*.test.mjs
+python3 -B tools/test_partages.py
 bash livrables/M10-vms/bash/Test-Proxmox.sh
 ```
 

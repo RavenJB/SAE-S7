@@ -309,7 +309,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 22 – Créer les partages et les droits du §3.2
 
 - **Rôle** : 3, avec 2 · **Exigences** : V2, S6, Q1 · **Prérequis** : 16 · **Durée** : 4 h
-- **Où** · [FIC-01](../livrables/M10-plan-reseau.md#vlan-et-adresses)
+- **Où** · [FIC-01](../livrables/M10-plan-reseau.md#vlan-et-adresses) · [Procédure Samba](../livrables/procedures/partages.md)
 - **À faire** :
   1. Joindre Samba au domaine en membre (`security = ADS`, `realm join --membership-software=samba` ou `net ads join`). Choisir et documenter la correspondance des identifiants (`idmap`).
   2. Créer les partages : Commun, Personnels (`%U`), un par service (Commercial, Conseil, Communication), Direction, RH-Paie, Projets (un sous-dossier par projet).
