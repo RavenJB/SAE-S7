@@ -10,6 +10,12 @@ Pour respecter Q5, pfSense, Modoboa et Zabbix disposent chacun d’une identité
 
 La [tâche 17](https://github.com/RavenJB/SAE-S7/issues/37) a séparé les comptes courant et administratif du support et limité la délégation au déverrouillage des salariés (Q3). Les [contrôles sur le serveur](procedures/strategies-ad.md) confirment les deux politiques de mots de passe (Q5) et les trois GPO. Aucun poste Windows n’est encore joint. Le contrôle des GPO sur poste (S2), les lecteurs réseau, le proxy et le certificat restent à valider avec les autres services.
 
+## Séance du 17 décembre 2026 – Tâche 07
+
+Jules Baron, avec l’aide de Codex, a préparé les [comparaisons M3](M3-choix-solutions.md#choix-9--proxy-de-navigation), les [ADR 0010 à 0012](../docs/adr/README.md#tâche-07--accès-et-certificats) et les [références M2](M2-dossier-documentaire.md#proxy-vpn-et-certificats) du [ticket #19](https://github.com/RavenJB/SAE-S7/issues/19). T1 reste en cours. Les contrôles documentaires ne valident pas le déploiement de R5, R6, V7, Q4, Q6, Q7 ou Q10.
+
+Le plan M10 affecte `10.20.20.40` à la supervision. Confirmer `.41` pour le proxy et vérifier avec le rôle 2 le groupe VPN, le nom du contrôleur et la révocation des certificats. Consigner l’arbitrage d’équipe avant de fermer le ticket. Les essais sur la maquette relèvent des tâches 28 à 30.
+
 ## Séance de travail du 11 décembre 2026
 
 Auteurs : Pierre Badelek et Corentin Meersseman.
