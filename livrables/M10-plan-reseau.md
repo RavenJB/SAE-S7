@@ -2,6 +2,14 @@
 
 Cible pour la maquette Proxmox et Cisco, à relire en équipe dans le cadre du [ticket #20](https://github.com/RavenJB/SAE-S7/issues/20). Les VLAN, les passerelles et les adresses déjà configurées suivent la [maquette Packet Tracer](Valdore-Services.pkt). Les rôles ajoutés complètent cette topologie pour couvrir les exigences R1 à R4 du [cahier des charges](../docs/SAE_Cyber_Valdore_Services.md#43-exigences).
 
+## Schéma réseau
+
+Le schéma représente la topologie cible. Les blocs verts regroupent les équipements par VLAN. Le rôle `DC-01` (AD et DNS) est assuré par le [serveur physique `serveur-34`](../docs/adr/ADR-0002-virtualisation.md). Le plan prévoit de raccorder ce serveur au VLAN 20 (`10.20.20.10`) et de gérer Proxmox sur le rig `1476` via le VLAN 60 (`10.20.60.3`).
+
+Le dessin illustre `FW-01` avec pfSense CE. L’[ADR-0001](../docs/adr/ADR-0001-pare-feu.md) précise le statut du choix du pare-feu.
+
+![Du réseau Internet simulé au routeur et à FW-01, puis aux six VLAN reliés au Catalyst 3750 par le pont vmbr0 de Proxmox](M10-architecture-reseau.png)
+
 ## VLAN et adresses
 
 `FW-01` porte la passerelle de chaque VLAN. Le domaine reste `ad.valdore-services.fr` et le DNS interne reste sur `DC-01`. Le DHCP du VLAN 10 distribue 150 adresses, ce qui couvre les 120 équipements demandés.
@@ -24,12 +32,13 @@ Les scripts et la recette utilisent déjà `DC-01`, `PC-01`, `WEB-01` et `SUP-01
 | Liaison | Configuration cible |
 | --- | --- |
 | Catalyst ↔ Proxmox | Trunk 802.1Q sur le pont LAN compatible VLAN. Transporter les VLAN 10, 20, 30, 40, 50 et 60. Le Catalyst commute le trafic et utilise le VLAN 60 pour sa gestion. |
+| Catalyst ↔ `serveur-34` | Utiliser un port d’accès dans le VLAN 20 pour la carte dédiée à Active Directory. L’adresse prévue reste `10.20.20.10/24`. |
 | Pont LAN Proxmox ↔ `FW-01` | Une carte virtuelle LAN en trunk, avec les interfaces VLAN dans le pare-feu. Le routage et le filtrage inter-VLAN passent par `FW-01`. |
 | Pont LAN Proxmox ↔ autres VM | Attribuer à chaque carte le tag du VLAN de sa machine dans Proxmox. Une VM qui n’utilise qu’un VLAN reçoit son trafic sans tag. |
 | `FW-01` ↔ routeur Cisco | Carte virtuelle WAN sur un segment de transit isolé. Pare-feu en `203.0.113.2/29` avec `203.0.113.1` comme passerelle. Routeur en `203.0.113.1/29`. |
-| Routeur Cisco ↔ Internet simulé | Interface du routeur en `198.51.100.1/24`. `TEL-01`, `EXT-01` et `DNS-EXT-01` utilisent respectivement `198.51.100.20`, `198.51.100.30` et `198.51.100.53`. Leur passerelle est `198.51.100.1` et leur DNS `198.51.100.53`. `RTR-01` peut assurer ce rôle lors de l’essai sur un seul hôte. |
+| Routeur Cisco ↔ Internet simulé | Interface du routeur en `198.51.100.1/24`. `TEL-01`, `EXT-01` et `DNS-EXT-01` utilisent respectivement `198.51.100.20`, `198.51.100.30` et `198.51.100.53`. Leur passerelle est `198.51.100.1` et leur DNS `198.51.100.53`. `RTR-01` peut assurer ce rôle avec deux ponts isolés lors de l’essai sur un seul hôte. [Procédure et recette de la variante virtuelle](M10-vms/routeur-operateur.md). |
 
-Le [premier essai isolé](M10-premier-test-maquette.md) utilise les ponts séparés déjà documentés. Lors du raccordement physique, passer au trunk LAN et conserver un segment WAN séparé. Confirmer les interfaces disponibles et les ports attribués avant de choisir le câblage WAN. La console locale doit rester accessible pour valider la gestion de l’hôte sur le VLAN 60. [Ticket #13](https://github.com/RavenJB/SAE-S7/issues/13) · [Guide réseau Proxmox](https://github.com/proxmox/pve-docs/blob/master/pve-network.adoc) · [Guide Catalyst 3750](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst3750/software/release/15-0_2_se/configuration/guide/scg3750/swvlan.html) · [Interfaces VLAN pfSense](https://docs.netgate.com/pfsense/en/latest/vlan/configuration.html)
+Le [premier essai](M10-premier-test-maquette.md) utilise les ports virtuels de `vmbr0` avec un tag par carte côté Proxmox. Le profil `Complet` regroupe les VLAN internes sur le trunk de `FW-01`. La [configuration du rig](https://github.com/RavenJB/SAE-S7/pull/36) place la gestion sur `vmbr0` sans étiquette. Avant d’activer le VLAN 60 sur le pare-feu, coordonner la migration de la gestion et du port du Catalyst dans [#29](https://github.com/RavenJB/SAE-S7/issues/29), avec accès à la console locale. `vmbr90` et `vmbr91` restent internes au rig pour l’essai avec routeur virtuel. [Guide réseau Proxmox](https://github.com/proxmox/pve-docs/blob/master/pve-network.adoc) · [Guide Catalyst 3750](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst3750/software/release/15-0_2_se/configuration/guide/scg3750/swvlan.html)
 
 ## Flux à mettre en service
 

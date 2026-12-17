@@ -2,6 +2,22 @@
 
 Point de reprise de l’installation sur le rig n° `1476` et le Catalyst 3750. Mettre ce fichier à jour à la fin de chaque séance. Les adresses suivent le [plan réseau d’intégration](M10-plan-reseau.md). [Ticket #13](https://github.com/RavenJB/SAE-S7/issues/13)
 
+## État au 17 décembre 2026
+
+| Élément | État | Détail |
+| --- | --- | --- |
+| Proxmox VE | Installé et à jour | `pve-manager/9.3.1`, noyau `7.0.14-34-pve`. Nom d’hôte `pve.sae`. [Procédure](procedures/proxmox.md) |
+| Accès à Proxmox | Vérifié | Interface web et SSH joignables en `10.20.60.3` depuis le VLAN 60. |
+| Réseau de Proxmox | Fait | `vmbr0` *VLAN aware* sur `nic0`. Ponts internes `vmbr90` (transit WAN isolé) et `vmbr91` (Internet simulé isolé). 8 ports réseau, seul `nic0` câblé. [Configuration](configs/proxmox/interfaces) |
+| Dépôts et mise à jour | Faits | `pve-enterprise` désactivé, `pve-no-subscription` actif. Mise à jour par tunnel SSH le 15 décembre, puis proxy retiré. |
+| Comptes | Créés | Groupe `admins` (`Administrator` sur `/`) avec `corentin`, `pierre`, `anthony`, `jules` et `hugo` en `@pve`. Mots de passe et double authentification à définir par chacun. |
+| Isolation des VLAN | Vérifiée | Deux VM Alpine : même VLAN, le ping passe ; VLAN 10 et 20, aucune réponse. [Preuves](procedures/proxmox.md#6-contrôle--isolation-des-vlan) |
+| VM | Test | `Alpine-1` (100, VLAN 10) et `Alpine-2` (101, VLAN 20), réutilisables pour tester le pare-feu. |
+| Catalyst 3750 | En cours | Configuration en cours par la tâche 12 ([#29](https://github.com/RavenJB/SAE-S7/issues/29)). |
+| Pare-feu `FW-01` | Non commencé | Produit à confirmer avant la tâche 14 ([#31](https://github.com/RavenJB/SAE-S7/issues/31)). |
+
+Les étapes 1, 2, 6 et 7 de la reprise ci-dessous sont faites. L’étape 4 n’est plus nécessaire si `nic0` reste en accès VLAN 60 et qu’un second port porte le trunk, voir les [écarts de la procédure](procedures/proxmox.md#écarts-à-trancher).
+
 ## État au 11 décembre 2026
 
 | Élément | État | Détail |
