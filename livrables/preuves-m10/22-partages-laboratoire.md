@@ -40,4 +40,6 @@ La signature Debian du fichier SHA512SUMS et le SHA-512 de l'ISO netinst 13.8.0 
 
 Sur un autre système Debian minimal vierge, [preparer.sh](../configs/fic-01/preparer.sh) a sauvegardé la configuration et installé les paquets sans réseau. Les contrôles du type de VM et de l'adresse ainsi que les appels à `systemctl` étaient simulés. APT n'a pas pu ouvrir son journal de terminal sans pseudo-terminal. L'installation a abouti, `dpkg --audit` n'a relevé aucune anomalie et `testparm` a seulement signalé l'absence du répertoire d'exécution de Samba avant démarrage.
 
-**À vérifier sur la maquette.** Démarrage de la VM et des services, DNS du VLAN 20, jonction à `serveur-34`, accès depuis Windows et Linux et [recettes 01 et 03](../M10-cahier-de-recette.md). Suivre la [procédure](../procedures/partages.md) et conserver séparément les résultats du rig.
+Le contrôle local des droits POSIX a aussi été testé sous WSL sur une arborescence temporaire avec de vraies ACL et des identités simulées d’après le CSV des droits attendus. Les 725 vérifications ont réussi. Deux essais distincts ont permis de détecter le retrait du droit RH-Paie de Julie Fournier, puis l’ajout indu de ce droit à Léa Martin.
+
+**Suivi de la maquette.** La [procédure](../procedures/partages.md) distingue les résultats du rig des essais isolés. Les accès depuis Windows et Linux et les [recettes 01 et 03](../M10-cahier-de-recette.md) restent à vérifier.

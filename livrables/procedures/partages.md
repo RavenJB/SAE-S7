@@ -2,7 +2,7 @@
 
 [Ticket #45](https://github.com/RavenJB/SAE-S7/issues/45) · [Plan réseau](../M10-plan-reseau.md) · [Matrice des groupes AD](ad.md) · [Droits attendus](../configs/fic-01/droits-attendus.csv)
 
-**Au 17 décembre 2026**, la configuration et les droits ont été testés sur un domaine Samba isolé. La VM 1014 démarre sur son disque sous Debian 13.8. Samba et Winbind sont installés. Les services de partage restent masqués en attendant la jonction au domaine Windows et la création des dossiers. Les recettes sur les deux postes restent à réaliser. Voir les [résultats du laboratoire](../preuves-m10/22-partages-laboratoire.md).
+**Au 17 décembre 2026**, la configuration et les droits ont été testés sur un domaine Samba isolé. La VM 1014 démarre sur son disque sous Debian 13.8. Samba et Winbind sont installés. La jonction au domaine Windows et le contrôle des ACL des 31 dossiers ont réussi. Winbind est actif. Les partages restent fermés avant le contrôle par compte. Les recettes sur les deux postes restent à réaliser. Voir les [résultats du laboratoire](../preuves-m10/22-partages-laboratoire.md).
 
 ## État du rig 1476 le 17 décembre
 
@@ -58,7 +58,7 @@ Avant le premier redémarrage, le kit a été monté en lecture seule sous `/tar
 
 Le contrôleur a répondu en NTP. Le fichier `/etc/systemd/timesyncd.conf.d/20-valdore.conf` de la VM fixe `NTP=10.20.20.10` et vide `FallbackNTP=` dans la section `[Time]`. Après éjection du média, GRUB a démarré le noyau `6.12.117+deb13-amd64` et la console a affiché `Debian GNU/Linux 13 fic-01 tty1`.
 
-Après connexion, `hostname -f` a renvoyé `fic-01.ad.valdore-services.fr`. L'adresse `10.20.20.21/24`, le DNS interne et les montages `/`, `/var` et `/srv` ont persisté. Aucun service en échec. `rsyslog` est actif. Les versions de Samba et Winbind sont confirmées. `smbd`, `nmbd` et `winbind` sont toujours masqués. `testparm` signale l’absence de `/run/samba` avant le démarrage des services.
+Après connexion, `hostname -f` a renvoyé `fic-01.ad.valdore-services.fr`. L'adresse `10.20.20.21/24`, le DNS interne et les montages `/`, `/var` et `/srv` ont persisté. Aucun service en échec. `rsyslog` est actif. Les versions de Samba et Winbind sont confirmées. `smbd`, `nmbd` et `winbind` étaient alors masqués. `testparm` signale l’absence de `/run/samba` avant le démarrage des services.
 
 ### Synchronisation avec le contrôleur
 
@@ -68,7 +68,21 @@ Sur FIC-01 uniquement, le [fichier de configuration](../configs/fic-01/20-valdor
 
 Après redémarrage de `systemd-timesyncd`, le journal confirme la synchronisation initiale avec `10.20.20.10:123`. Au troisième paquet, `timedatectl timesync-status` indiquait un écart inférieur à 1 ms et `NTPSynchronized=yes` était confirmé par `timedatectl show`. Samba a mesuré 0 s d’écart à deux reprises. Le service est activé au démarrage. Refaire le contrôle au prochain redémarrage de la VM.
 
-**Reprise sur le rig** · Passer à la [jonction au domaine](#3-joindre-le-domaine-et-publier-les-dossiers). `net ads testjoin` n’a trouvé aucune identité machine et aucun ticket Kerberos valide n’était disponible pour la jonction. Les partages restent fermés.
+### Jonction à l’AD Windows et droits sur disque
+
+Le 17 décembre, les recherches Kerberos dans l’annuaire sur `sAMAccountName=FIC-01$` et `dNSHostName=fic-01.ad.valdore-services.fr` n’ont renvoyé aucun objet. Il n’y avait pas non plus d’enregistrement A pour le nom de la VM. Après la jonction à `Serv2K-25-HP`, le ticket de jonction temporaire a été détruit.
+
+| Contrôle sur FIC-01 | Résultat observé |
+| --- | --- |
+| `net ads testjoin` puis résolution du nom complet | `Join is OK`, adresse `10.20.20.21` |
+| Activation de Winbind et `wbinfo -t` | Canal sécurisé validé par RPC pour `VALDORE` |
+| Groupe `DL_RH_PAIE_RW` résolu par NSS | GID `101116` dans la plage RID du domaine |
+| Volume avant création | `/dev/sda7` monté en ext4 sur `/srv`, seul `lost+found` présent |
+| `partages.py installer` puis `partages.py verifier` | Les deux contrôles confirment les ACL d’accès et d’héritage des 31 dossiers |
+| `getfacl -cpn /srv/samba/RH-Paie` | GID `101116` en `rwx`, GID `101117` en `r-x`, mêmes règles par défaut, aucun droit pour les autres |
+| `testparm` | Configuration ADS chargée, minimum SMB 3, signature et chiffrement obligatoires, audit LOCAL5 configuré. Avertissement de GnuTLS sur les algorithmes de compatibilité disponibles. |
+
+**Reprise sur le rig** · La VM est jointe et Winbind fonctionne. Reprendre au [contrôle avant publication](#contrôle-avant-publication) sans relancer la jonction ni l’initialisation. `smbd` et `nmbd` restent masqués. Les contrôles par compte, la publication des huit partages et les essais depuis les postes restent à réaliser.
 
 ## 1. Contrôler le rig et installer Debian
 
@@ -136,6 +150,31 @@ cd /root/fic-01
 python3 partages.py installer comptes-fictifs.csv
 python3 partages.py verifier comptes-fictifs.csv
 testparm -s
+```
+
+### Contrôle avant publication
+
+Vérifier la jonction et les droits des dossiers existants avec `net ads testjoin`, `wbinfo -t` et `python3 partages.py verifier comptes-fictifs.csv` depuis `/root/fic-01`. Contrôler ensuite les appartenances effectives aux groupes avec [controle-local.py](../configs/fic-01/controle-local.py). Ce script complète le kit v2. Le média `fic-01-controle-45.iso` contient ce seul fichier. Comparer les empreintes SHA-256 avant exécution.
+
+| Fichier | SHA-256 |
+| --- | --- |
+| ISO de contrôle | `4bf717158675cfb255bc935bf63ff98b0f21d5804692ecbfde53fa22ad603ec6` |
+| Script de contrôle | `dc74dd93f47fee22aade3edfe9c2fdb7e7969dba681db77418f32837ce5cf0a5` |
+
+```bash
+cd /root/fic-01
+mount -o ro,nosuid,nodev,noexec /dev/sr0 /mnt/fic
+sha256sum /mnt/fic/controle-local.py
+# Après vérification de l’empreinte du script
+python3 -B - < /mnt/fic/controle-local.py
+umount /mnt/fic
+```
+
+Pour chaque compte, un processus distinct prend les groupes et les identifiants Unix résolus par Winbind. Il interroge le noyau sur la lecture, l’écriture et la traversée des répertoires sans ouvrir les fichiers. Attendre 725 combinaisons et zéro compte en erreur. En cas d’écart, vérifier les groupes AD et les ACL avant publication. Ce contrôle local laisse à tester le filtrage SMB, la visibilité, les transferts et l’audit depuis les postes.
+
+Éjecter le média, puis activer le service après validation.
+
+```bash
 systemctl unmask smbd.service
 systemctl enable --now smbd.service
 systemctl is-active smbd winbind rsyslog
