@@ -99,6 +99,24 @@ R24. Mailu, documentation officielle et versions publiées, vérifiées le 26 no
 
 R25. mailcow: dockerized, documentation officielle, prérequis, installation et fonctions, consultés le 26 novembre 2026. Liens : https://docs.mailcow.email/getstarted/prerequisite-system/, https://docs.mailcow.email/getstarted/install/ et https://docs.mailcow.email/. Fiabilité : documentation officielle. Apport : stack mail, webmail, LDAP/AD, TLS et stratégie de sauvegarde des volumes, mais minimum de ressources élevé ; exigences V3/V8/Q4/Q6 et comparaison M3.
 
+## Proxy, VPN et certificats
+
+Sources primaires consultées le 17 décembre 2026 pour les [choix 9 à 11 de M3](M3-choix-solutions.md#choix-9--proxy-de-navigation). Les documents des éditeurs décrivent les fonctions disponibles. Les versions et réglages effectifs seront relevés en tâches 28 à 30.
+
+| Recherche en français | Recherche en anglais |
+| --- | --- |
+| `pfSense CE Squid déprécié Debian traces HTTPS` | `pfSense Squid deprecated Debian trixie security tracker Squid access_log CONNECT` |
+| `OpenVPN certificat individuel groupe AD LDAPS` | `pfSense LDAP extended query memberOf strict user CN matching` |
+| `autorité hors ligne révocation certificat LDAPS` | `OpenSSL ca warnings external CRL pfSense AD CS LDAPS certificate requirements` |
+
+- **R36 · Netgate, [Package List](https://docs.netgate.com/pfsense/en/latest/packages/list.html).** L’avis de l’éditeur sur Squid, SquidGuard et Lightsquid conduit à écarter ces paquets sur pfSense CE. Une ancienne procédure d’installation ne prouverait pas leur maintien en sécurité (Q6, V7).
+- **R37 · Debian, [paquet squid de Trixie](https://packages.debian.org/trixie/squid) et [Security Tracker](https://security-tracker.debian.org/tracker/source-package/squid).** Le distributeur indique les révisions et le statut des corrections par branche. Vérifier la révision installée et les avis ouverts, notamment avant d’ajouter une authentification au proxy (Q6, V7).
+- **R38 · Squid, [access_log](https://www.squid-cache.org/Doc/config/access_log/) et [HTTPS](https://wiki.squid-cache.org/Features/HTTPS).** Le projet documente la destination des journaux et les limites de visibilité d’un tunnel CONNECT. Cela détermine la preuve de navigation attendue en M10 (R6, V7, Q7).
+- **R39 · Netgate, [OpenVPN Remote Access](https://docs.netgate.com/pfsense/en/latest/recipes/openvpn-ra.html), [Cryptographic Settings](https://docs.netgate.com/pfsense/en/latest/vpn/openvpn/configure-server-crypto.html) et [LDAP Authentication Servers](https://docs.netgate.com/pfsense/en/latest/usermanager/ldap.html).** La documentation pfSense explique le mode combiné, le contrôle du nom du certificat et la restriction à un groupe AD. Elle permet de cibler les tests négatifs (R5, Q1, Q4, Q10).
+- **R40 · Microsoft Learn, [certificats LDAPS pour AD DS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/configure-ldap-signing-certificates) et [AD CS](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/active-directory-certificate-services-overview).** Microsoft précise les exigences de nom, d’usage et de clé du contrôleur et les fonctions d’une autorité d’entreprise (Q4, S1, T1).
+- **R41 · Netgate, [Certificate Authority Management](https://docs.netgate.com/pfsense/en/latest/certificates/ca.html) et [Certificate Revocation List Management](https://docs.netgate.com/pfsense/en/latest/certificates/crl.html).** Le guide distingue les autorités internes et externes et détaille l’actualisation d’une liste importée sans transmettre la clé de signature au pare-feu (R5, Q4).
+- **R42 · OpenSSL 3.5, [openssl ca](https://docs.openssl.org/3.5/man1/openssl-ca/) et [extensions X.509](https://docs.openssl.org/3.5/man5/x509v3_config/).** Le manuel précise les profils d’usage et les limites de la gestion du registre. L’absence de verrouillage impose de traiter une seule demande de signature à la fois dans la maquette (Q4, T1).
+
 ## Application au premier test de la maquette M10
 
 R05 et R06 documentent les réseaux virtuels isolés selon l’hyperviseur utilisé. R04 décrit les VLAN du Catalyst 3750 pour la reprise du scénario sur le matériel Cisco.

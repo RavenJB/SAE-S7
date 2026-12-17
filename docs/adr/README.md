@@ -14,6 +14,16 @@ Les ADR documentent les décisions de la maquette Valdoré Services. Les choix d
 | [0008 – Serveurs Linux](ADR-0008-linux.md) | Debian 13 minimal sur les VM de services. | Proposé | 2026-12-15 |
 | [0009 – Référentiel de sécurité](ADR-0009-referentiel-securite.md) | Guides ANSSI pour Q1 à Q10, benchmarks CIS en complément par produit. | Proposé | 2026-12-17 |
 
+## Tâche 07 – Accès et certificats
+
+| ADR | Proposition | Statut | Date de proposition |
+| --- | --- | --- | --- |
+| [0010 – Proxy](ADR-0010-proxy.md) | Squid sur Debian 13, sortie directe bloquée par pfSense. | Proposé | 2026-12-17 |
+| [0011 – Authentification VPN](ADR-0011-authentification-vpn.md) | Certificat individuel, compte AD sur LDAPS et groupe `GG-VPN`. | Proposé | 2026-12-17 |
+| [0012 – Autorité de certification](ADR-0012-autorite-certification.md) | Autorité OpenSSL dédiée hors ligne pour la maquette. | Proposé | 2026-12-17 |
+
+## Proposer une décision
+
 Pour proposer une décision, copier le [modèle d’ADR](template.md) dans `ADR-NNNN-sujet.md` avec le prochain numéro disponible, puis ajouter l’ADR à l’index. Après l’arbitrage, reporter le statut dans les deux fichiers. Si une décision acceptée doit être remplacée, rédiger un nouvel ADR, relier les deux et marquer l’ancien **Remplacé**.
 
 ## Intégration M10

@@ -41,7 +41,7 @@ Proposition reprise du [comparatif M3](../livrables/M3-choix-solutions.md#propos
 | VLAN | Zone | Réseau | Exemples d'adresses fixes |
 |---|---|---|---|
 | 10 | Postes utilisateurs | 10.20.10.0/24 | DHCP de .50 à .250 |
-| 20 | Serveurs internes | 10.20.20.0/24 | DC .10, fichiers .20, BDD .30, proxy .40, Zabbix .50 |
+| 20 | Serveurs internes | 10.20.20.0/24 | [Plan M10](../livrables/M10-plan-reseau.md) · DC .10, BDD .20, fichiers .21, Zabbix .40, [proxy proposé .41](adr/ADR-0010-proxy.md) |
 | 30 | DMZ | 10.20.30.0/27 | web et extranet .10, échange clients .11, messagerie .12 (zone à confirmer) |
 | 40 | Administration | 10.20.40.0/27 | poste d'administration .10 |
 | 50 | Sauvegarde et NAS | 10.20.50.0/27 | OMV .10, rest-server .11 |
@@ -371,7 +371,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 22 – Créer les partages et les droits du §3.2
 
 - **Rôle** : 3, avec 2 · **Exigences** : V2, S6, Q1 · **Prérequis** : 16 · **Durée** : 4 h
-- **Où** : VM SRV-FIC01, VLAN 20, `10.20.20.20`.
+- **Où** : VM `FIC-01` (SRV-FIC01), VLAN 20, `10.20.20.21` selon le [plan M10](../livrables/M10-plan-reseau.md).
 - **À faire** :
   1. Joindre Samba au domaine en membre (`security = ADS`, `realm join --membership-software=samba` ou `net ads join`). Choisir et documenter la correspondance des identifiants (`idmap`).
   2. Créer les partages : Commun, Personnels (`%U`), un par service (Commercial, Conseil, Communication), Direction, RH-Paie, Projets (un sous-dossier par projet).
@@ -419,7 +419,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 26 – Héberger les bases de données internes
 
 - **Rôle** : 4 · **Exigences** : V6, Q1, Q4 · **Prérequis** : 06, 14 · **Durée** : 2 h 30
-- **Où** : VM SRV-BDD01, VLAN 20, `10.20.20.30`.
+- **Où** : VM `DB-01` (SRV-BDD01), VLAN 20, `10.20.20.20` selon le [plan M10](../livrables/M10-plan-reseau.md).
 - **À faire** :
   1. Installer le moteur de base requis par l'extranet. Créer deux bases : `extranet` et `comptabilite` (données fictives).
   2. Un compte par application, limité à sa base, et un compte d'administration nominatif. Écoute réseau limitée aux sources prévues et connexions chiffrées si le moteur le permet.
@@ -437,7 +437,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 28 – Mettre en place le proxy tracé
 
 - **Rôle** : 1 · **Exigences** : V7, R6, Q7 · **Prérequis** : 07, 14, 17 · **Durée** : 3 h
-- **Où** : selon l'ADR, une VM SRV-PRX01 (`10.20.20.40`) ou un plugin d'OPNsense.
+- **Où** : [ADR-0010](adr/ADR-0010-proxy.md) · VM `PRX-01` (SRV-PRX01) proposée en `10.20.20.41` sur le VLAN 20. Confirmer l’adresse avant création. `10.20.20.40` est réservée à `SUP-01`.
 - **À faire** :
   1. Installer le proxy. L'authentification par l'AD est un plus : elle permet de tracer l'utilisateur et pas seulement l'adresse.
   2. Interdire sur OPNsense la sortie web directe des postes : seul le proxy sort.
@@ -448,12 +448,12 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 29 – Déployer OpenVPN pour les télétravailleurs
 
 - **Rôle** : 1, avec 2 · **Exigences** : R5, Q3, Q4, Q10 (souhaitable) · **Prérequis** : 07, 14, 16 · **Durée** : 4 h
-- **Où** : OPNsense, et VM EXT-TT01 sur l'Internet simulé.
+- **Où** : `FW-01` et `TEL-01` (EXT-TT01) sur l’Internet simulé. Voir l’[ADR-0011](adr/ADR-0011-authentification-vpn.md).
 - **À faire** :
   1. Dans OPNsense, déclarer l'AD comme serveur d'authentification LDAP (LDAPS, compte de service en lecture seule), limité au groupe `GG-VPN`.
-  2. Créer l'autorité et le serveur OpenVPN : réseau tunnel dédié (par exemple `10.20.70.0/24`), chiffrement moderne, certificat par utilisateur et identifiants AD.
+  2. Coordonner avec la tâche 30 la création de l’autorité et des certificats LDAPS et VPN selon l’[ADR-0012](adr/ADR-0012-autorite-certification.md). Configurer le serveur OpenVPN avec un réseau de tunnel dédié (par exemple `10.20.70.0/24`), un chiffrement moderne, un certificat par utilisateur et les identifiants AD.
   3. Règles sur l'interface OpenVPN : accès au serveur de fichiers, à la messagerie et au DNS uniquement, aucun accès aux zones 40, 50 et 60.
-  4. Exporter le profil client (paquet `openvpn-client-export`) et l'installer sur EXT-TT01.
+  4. Installer le profil sur `TEL-01` avec le certificat nominatif et la clé privée locale. Si l’autorité est externe, vérifier que la procédure d’export ne requiert pas de copier les clés clientes sur le pare-feu.
   5. En option (Q10) : ajouter un second facteur (TOTP), avec son ADR.
 - **Fini quand** : depuis EXT-TT01, le télétravailleur ouvre ses dossiers et sa messagerie, mais ni l'interface d'OPNsense ni le Catalyst (scénario du §4.4). La connexion apparaît dans les journaux.
 
@@ -497,7 +497,7 @@ Ces tâches n'ont pas de prérequis technique :
 ### Tâche 33 – Superviser avec Zabbix
 
 - **Rôle** : 5 · **Exigences** : V9, Q7, M4, M7 · **Prérequis** : 05 (ADR supervision accepté), 14 · **Durée** : 5 h
-- **Où** : VM SRV-SUP01, VLAN 20, `10.20.20.50`.
+- **Où** : VM `SUP-01` (SRV-SUP01), VLAN 20, `10.20.20.40` selon le [plan M10](../livrables/M10-plan-reseau.md).
 - **À faire** :
   1. Installer Zabbix 8.0 LTS, avec sa base et son interface en HTTPS. Comptes nominatifs, avec authentification LDAP si possible.
   2. Installer l'agent 2 sur les serveurs Windows et Linux et sur les postes. Ajouter SNMPv3 pour le Catalyst, le routeur et OPNsense.
