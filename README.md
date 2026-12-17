@@ -16,6 +16,7 @@ Le [plan de maquette et de test](docs/maquette-et-tests.md) décrit l’environn
 - [M9 – Suivi du projet et échanges avec le client](livrables/M9-suivi-client.md)
 - [M10 – Fiche du premier test de la maquette](livrables/M10-premier-test-maquette.md)
 - [M10 – Plan réseau d’intégration](livrables/M10-plan-reseau.md)
+- [M10 – Plan de déploiement de la maquette](livrables/M10-plan-deploiement.md)
 - [M10 – Cahier de recette de la maquette](livrables/M10-cahier-de-recette.md)
 
 ## Suivi du projet
