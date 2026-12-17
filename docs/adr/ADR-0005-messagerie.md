@@ -10,13 +10,13 @@ Chaque salarié doit pouvoir échanger du courrier avec une adresse `prenom.nom@
 
 | Option | Atouts | Limites |
 | --- | --- | --- |
-| Modoboa (4,25/5, notation initiale) | Console d’administration intégrée et authentification LDAP documentée. | La documentation courante indique 4 CPU, 4 Go de RAM et 10 Go de disque. Le cycle de vie des comptes locaux doit être vérifié avec AD. |
-| Mailu (4,15/5, note établie sur 2.0) | Suite conteneurisée, bien notée pour les ressources dans M3. La branche stable documentée est 2024.06. | Réévaluer la note de maintenance et confirmer l’intégration AD sur cette branche. |
+| Modoboa (4,00/5) | Console d’administration intégrée et authentification LDAP documentée. | La documentation courante indique 4 CPU, 4 Go de RAM et 10 Go de disque. Le cycle de vie des comptes locaux doit être vérifié avec AD. |
+| Mailu 2024.06 (4,10/5) | Suite conteneurisée, bien notée pour les ressources dans M3. La branche stable documentée est 2024.06. | 3 Go de RAM et 1 Go de swap avec ClamAV. Intégration AD à confirmer. |
 | mailcow (4,10/5) | Intégration LDAP/AD et sauvegarde documentées. | La configuration par défaut demande au moins 6 Gio de RAM et 1 Gio de swap. |
 
 ## Décision proposée et justification
 
-Évaluer **Modoboa** en premier pour son administration intégrée et son authentification LDAP documentée. Son avance initiale est de 0,10 point. Une hausse d’un point de la note de maintenance de Mailu suffirait à l’annuler, à notes égales par ailleurs. Les prérequis révisés de Modoboa peuvent aussi peser sur la note de ressources. L’arbitrage dépend de la mise à jour de ces critères et des essais sur la maquette.
+Proposer **Mailu 2024.06 avec ClamAV** pour le premier essai V3. Mailu et mailcow obtiennent 4,10/5. Les prérequis par défaut de mailcow dépassent les 4 Gio alloués à la VM. La branche stable de Mailu reçoit des correctifs, dont [2024.06.79](https://github.com/Mailu/Mailu/releases/tag/2024.06.79). Si l’intégration AD souhaitable (V10) devient prioritaire pour l’équipe, essayer aussi Modoboa via LDAPS et relever la consommation réelle. Consigner le choix après la revue.
 
 ## Conséquences
 
@@ -25,7 +25,7 @@ Chaque salarié doit pouvoir échanger du courrier avec une adresse `prenom.nom@
 
 ## Validation avant arbitrage
 
-Revoir les notes de ressources et de maintenance avec les versions évaluées. Tester SMTP interne et vers un correspondant externe simulé, IMAP, webmail, TLS et restauration d’une boîte. Pour l’intégration AD, vérifier la connexion LDAP chiffrée et le comportement après modification ou désactivation du compte.
+Mesurer le pic de RAM de MAIL-01 pendant la recette et consigner les versions réellement essayées. Tester SMTP interne et vers un correspondant externe simulé, IMAP, webmail, TLS et restauration d’une boîte. Pour l’intégration AD, vérifier la connexion LDAP chiffrée et le comportement après modification ou désactivation du compte.
 
 ## Références et décisions liées
 
