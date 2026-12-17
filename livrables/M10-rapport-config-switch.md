@@ -11,7 +11,7 @@ Séance du 17 décembre 2026. Tâche 12 de [roles-et-taches.md](../docs/roles-et
 | Attribution des ports | Appliquée |
 | Gestion du switch (`Vlan60`, `10.20.60.2/27`) | Active |
 | Sécurisation (SSH v2, ACL, HTTP coupé) | Appliquée, mots de passe à saisir |
-| Enregistrement (`write memory`) | **Pas encore fait** |
+| Enregistrement (`write memory`) | Fait. Export sans secrets : [2026-12-17-running-config-finale.txt](../configs/catalyst/2026-12-17-running-config-finale.txt) |
 | Test depuis le poste admin (ping, SSH) | **Pas encore fait** |
 
 ## Le switch
@@ -45,16 +45,16 @@ Seuls les ports réellement branchés sont configurés. Les VM n'ont pas de port
 
 | Port | Branchement | Mode | VLAN |
 | --- | --- | --- | --- |
-| Fa5/0/1 | serveur-42, Active Directory (DC-01) | Accès | 20 |
 | Fa5/0/3 | Rig 1476, Proxmox `pve-01` | Trunk | 10 à 60, natif 60 |
 | Fa5/0/4 | Switch de répartition de l'équipe (son port Fa5/0/11), postes de l'équipe | Accès | 60 |
-| Fa5/0/2, Fa5/0/5-48, Gi5/0/1-4 | Inutilisés | Coupés | 999 |
+| Fa5/0/5 | serveur-42, Active Directory (DC-01), MAC `ecb1.d765.f19d` | Accès | 20 |
+| Fa5/0/1-2, Fa5/0/6-48, Gi5/0/1-4 | Inutilisés | Coupés | 999 |
 
-Si serveur-42 devient un hyperviseur avec des VM dans plusieurs VLAN, il faudra passer Fa5/0/1 en trunk.
+Si serveur-42 devient un hyperviseur avec des VM dans plusieurs VLAN, il faudra passer Fa5/0/5 en trunk.
 
 Réglages de l'AD sur serveur-42 : adresse `10.20.20.10/24`, passerelle `10.20.20.1`, DNS `10.20.20.10`. Tant que FW-01 n'existe pas, l'AD ne peut joindre que le VLAN 20.
 
-Commandes appliquées : [01-config-initiale-vlan.txt](../configs/catalyst/01-config-initiale-vlan.txt), [02-attribution-ports.txt](../configs/catalyst/02-attribution-ports.txt), puis [04-reduction-ports.txt](../configs/catalyst/04-reduction-ports.txt), qui coupe les ports d'accès devenus inutiles, et [05-switch-repartition-fa4.txt](../configs/catalyst/05-switch-repartition-fa4.txt), qui passe Fa5/0/4 en VLAN 60.
+Commandes appliquées : [01-config-initiale-vlan.txt](../configs/catalyst/01-config-initiale-vlan.txt), [02-attribution-ports.txt](../configs/catalyst/02-attribution-ports.txt), puis [04-reduction-ports.txt](../configs/catalyst/04-reduction-ports.txt), qui coupe les ports d'accès devenus inutiles, [05-switch-repartition-fa4.txt](../configs/catalyst/05-switch-repartition-fa4.txt), qui passe Fa5/0/4 en VLAN 60, et [07-ad-fa5.txt](../configs/catalyst/07-ad-fa5.txt), qui déplace l'AD sur Fa5/0/5, le port où il était déjà câblé. L'essai de trunk sur Fa5/0/4 ([06](../configs/catalyst/06-trunk-fa4-vlan20.txt)) a été annulé : le switch de répartition est un Cisco qui a négocié un trunk avec le VLAN natif 1, et le VLAN 60 a été bloqué.
 
 ## Trunk et routage entre VLAN
 
@@ -64,7 +64,7 @@ Le switch ne route pas. Un seul trunk suffit, celui vers le rig :
 - FW-01 (pfSense) a une carte LAN en trunk sur `vmbr0`, avec une interface par VLAN. Chacune porte la passerelle en `.1` de son VLAN.
 - Tout passage d'un VLAN à un autre traverse donc FW-01, qui filtre le trafic (exigence R4).
 
-Exemple : la VM PC-01 (tag 10) envoie un paquet à DC-01 (VLAN 20). Le paquet part sur `vmbr0` étiqueté VLAN 10 et arrive à FW-01. FW-01 le filtre, puis le renvoie étiqueté VLAN 20. Si DC-01 tourne sur serveur-42, le paquet sort du rig par le trunk Fa5/0/3 et le switch le délivre sur Fa5/0/1.
+Exemple : la VM PC-01 (tag 10) envoie un paquet à DC-01 (VLAN 20). Le paquet part sur `vmbr0` étiqueté VLAN 10 et arrive à FW-01. FW-01 le filtre, puis le renvoie étiqueté VLAN 20. Si DC-01 tourne sur serveur-42, le paquet sort du rig par le trunk Fa5/0/3 et le switch le délivre sur Fa5/0/5.
 
 Vérification :
 
@@ -147,7 +147,7 @@ ssh admin@10.20.60.2
 
 1. Isoler le switch de répartition du réseau extérieur (voir les écarts).
 2. Saisir `enable secret` et le compte `admin`.
-3. Enregistrer avec `write memory`, puis exporter la configuration sans secrets dans `configs/catalyst/`.
+3. Refaire `write memory` après la saisie des mots de passe.
 4. Tester depuis le poste admin : ping de `10.20.60.2` et `10.20.60.3`, SSH vers le switch, interface web de Proxmox. Joindre les sorties au [cahier de recette](M10-cahier-de-recette.md).
 5. Vérifier que le switch de répartition n'est relié qu'aux postes de l'équipe, pas au réseau de l'école.
 6. Décider par où FW-01 rejoint le routeur : par le Catalyst (VLAN 100 sur Fa5/0/2) ou par une 2e carte du rig.

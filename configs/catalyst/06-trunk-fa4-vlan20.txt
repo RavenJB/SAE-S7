@@ -1,0 +1,21 @@
+! ESSAI DU 17/12/2026 ANNULÉ : le switch d'en face est un Cisco en négociation automatique
+! (DTP). Il est passé en trunk avec le VLAN natif 1, et SW-01 a bloqué le VLAN 60
+! (PVID inconsistent). Fa5/0/4 a été remis en accès VLAN 60, puis coupé et relancé.
+! À refaire seulement après avoir configuré le port d'en face (trunk, VLAN natif 60, VLAN 20 et 60).
+!
+! SW-01 - ajouter le VLAN 20 sur le lien vers le switch de répartition (Fa5/0/4)
+! Natif 60 : ce qui passe sans étiquette reste dans le VLAN 60, comme avant.
+! Le VLAN 20 passe étiqueté : le poste crée une interface VLAN 20 (10.20.20.100/24).
+enable
+configure terminal
+interface FastEthernet5/0/4
+ description TRUNK-SWITCH-REPARTITION-VLAN20-60
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 60
+ switchport trunk allowed vlan 20,60
+ switchport nonegotiate
+exit
+end
+!
+show interfaces trunk

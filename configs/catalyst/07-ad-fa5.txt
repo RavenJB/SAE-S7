@@ -1,0 +1,23 @@
+! SW-01 - l'AD (serveur-42, DC-01) passe de Fa5/0/1 à Fa5/0/5, en accès VLAN 20
+! Fa5/0/1 redevient inutilisé (coupé, VLAN 999).
+enable
+configure terminal
+default interface FastEthernet5/0/5
+interface FastEthernet5/0/5
+ description SERVEUR-42-AD-DC-01
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+exit
+!
+default interface FastEthernet5/0/1
+interface FastEthernet5/0/1
+ description INUTILISE
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+end
+!
+show interfaces status
