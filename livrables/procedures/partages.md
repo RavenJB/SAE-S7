@@ -58,7 +58,9 @@ Avant le premier redémarrage, le kit a été monté en lecture seule sous `/tar
 
 Le contrôleur a répondu en NTP. Le fichier `/etc/systemd/timesyncd.conf.d/20-valdore.conf` de la VM fixe `NTP=10.20.20.10` et vide `FallbackNTP=` dans la section `[Time]`. Après éjection du média, GRUB a démarré le noyau `6.12.117+deb13-amd64` et la console a affiché `Debian GNU/Linux 13 fic-01 tty1`.
 
-**Reprise sur le rig** · Passer directement à la [jonction au domaine](#3-joindre-le-domaine-et-publier-les-dossiers). Après connexion locale, vérifier `ip -br a`, `timedatectl timesync-status`, `systemctl is-active rsyslog` et `net ads info` avant tout ticket Kerberos. Ne pas relancer l’installation.
+Après connexion, `hostname -f` a renvoyé `fic-01.ad.valdore-services.fr`. L'adresse `10.20.20.21/24`, le DNS interne et les montages `/`, `/var` et `/srv` ont persisté. Aucun service en échec. `rsyslog` est actif. Les versions de Samba et Winbind sont confirmées. `smbd`, `nmbd` et `winbind` sont toujours masqués. `testparm` signale l’absence de `/run/samba` avant le démarrage des services.
+
+**Reprise sur le rig** · La synchronisation est à corriger avant la [jonction au domaine](#3-joindre-le-domaine-et-publier-les-dossiers). Après redémarrage, `net ads info` a de nouveau mesuré −3 512 s et `timedatectl` indiquait `NTPSynchronized=no`. Le serveur NTP répond, mais la [dispersion NTP](https://www.rfc-editor.org/rfc/rfc5905.html#section-7.3) annoncée, environ 10 s, dépasse à elle seule la [limite de distance](https://manpages.debian.org/trixie/systemd-timesyncd/timesyncd.conf.5.en.html) de 5 s relevée sur la VM. Contrôler le journal de `systemd-timesyncd` et vérifier la source de temps de la maquette. Exiger une synchronisation effective et contrôler l’écart après redémarrage. Ne pas relancer l’installation.
 
 ## 1. Contrôler le rig et installer Debian
 
