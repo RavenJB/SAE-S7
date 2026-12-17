@@ -2,7 +2,7 @@
 
 [Ticket #45](https://github.com/RavenJB/SAE-S7/issues/45) · [Plan réseau](../M10-plan-reseau.md) · [Matrice des groupes AD](ad.md) · [Droits attendus](../configs/fic-01/droits-attendus.csv)
 
-**Au 17 décembre 2026**, la configuration et les droits ont été testés sur un domaine Samba isolé. Le kit hors ligne a été importé sur le rig. L’installation de la VM, la jonction au contrôleur Windows et les recettes des deux postes restent à réaliser. Voir les [résultats du laboratoire](../preuves-m10/22-partages-laboratoire.md).
+**Au 17 décembre 2026**, la configuration et les droits ont été testés sur un domaine Samba isolé. La VM `fic-01` est créée et l’installateur Debian communique avec le contrôleur Windows. L’installation sur disque, la jonction au domaine et les recettes des deux postes restent à réaliser. Voir les [résultats du laboratoire](../preuves-m10/22-partages-laboratoire.md).
 
 ## État du rig 1476 le 17 décembre
 
@@ -15,6 +15,24 @@ L’import de `local:iso/fic-01-samba-45.iso` (109,78 Mio) a abouti. Proxmox a v
 ```
 
 Après une interruption de la liaison de gestion, le second transfert de `debian-13.8.0-amd64-netinst.iso` (758 Mio) a abouti. Proxmox a vérifié le SHA-512 du média Debian et affiché `TASK OK`. Avant la création, le VMID 1014 était libre. Les seuls disques de `local-lvm` appartenaient aux VM 100 à 105. Le stockage utilisait 5,85 Go sur 70,62 Go et le nœud 6,43 Gio de mémoire sur 15,49 Gio.
+
+### VM créée et contrôles depuis l’installateur
+
+Le journal Proxmox indique `VM 1014 - Create OK` puis `VM 1014 - Start OK`. La VM `fic-01` porte l’étiquette `sae-s7-m10`. Le panneau Matériel confirme 2 cœurs, 2 048 Mio, un disque neuf `local-lvm:vm-1014-disk-0` de 24 Gio sur `scsi0` et une carte VirtIO sur `vmbr0` avec `tag=20,firewall=1`. Le lecteur `ide2` a démarré sur le média Debian. Les VM 100 à 105 et les ponts existants n’ont pas été modifiés.
+
+L’installateur a démarré avec `netcfg/disable_autoconfig=true`. La console de la VM a donné les résultats suivants avant l’installation sur disque.
+
+| Contrôle sur `ens18` | Résultat observé |
+| --- | --- |
+| Détection d’un doublon avant attribution avec `busybox arping -D -I ens18 -c 3 -w 5 10.20.20.21` | 3 sondes, aucune réponse |
+| `ip addr show ens18`, `ip route` et `cat /etc/resolv.conf` | `10.20.20.21/24`, route par défaut via `10.20.20.1`, DNS `10.20.20.10` |
+| `ping -c 2 -w 4 10.20.20.10` | 2 réponses sur 2 |
+| `ping -c 1 -w 4 serv2k-25-hp.ad.valdore-services.fr` | Résolution en `10.20.20.10`, 1 réponse sur 1 |
+| `ping -c 2 -w 4 10.20.20.1` et `ip neigh` | 0 réponse ICMP sur 2. Voisin de la passerelle à l’état `REACHABLE` |
+
+Le contrôleur est joignable sur le même sous-réseau. Le routage entre VLAN reste à tester depuis les postes. L’horloge de l’installateur affichait environ une heure d’avance sur le poste de gestion en UTC. Comparer l’heure de la VM à celle du contrôleur avant Kerberos, sans modifier l’horloge de l’hôte Proxmox.
+
+L’installation s’est poursuivie avec le nom `fic-01`, le domaine DNS `ad.valdore-services.fr` et le choix d’un compte nominatif avec `sudo`. Reprendre à la création du compte local.
 
 ## 1. Contrôler le rig et installer Debian
 
